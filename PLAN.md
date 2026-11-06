@@ -103,9 +103,9 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
 | 9 | Put it online, backups, final testing |
 
 ## 6. Progress
-- [ ] Step 0: setup
+- [x] Step 0: setup
   - [x] Node.js installed (v26.13.0 LTS)
   - [x] Next.js project created (Next.js 16, TypeScript, Tailwind, `src/` folder)
   - [x] App runs on the computer (`npm run dev` → http://localhost:3000)
   - [x] Git set up
-  - [ ] Online database (Neon) connected
+  - [x] Online database (Neon) connected: project `dental-clinic` (royal-brook-87089451), branch `production`, PostgreSQL 18. Connection details live in `.env.local` (not in Git; refresh with `neon env pull`). Driver: `pg` (node-postgres), shared pool in `src/lib/db.ts`. Check it any time at `/api/health/db`.
