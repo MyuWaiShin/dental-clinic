@@ -1,0 +1,111 @@
+# Dental Clinic Reception App: Plan
+
+A web app (possibly a desktop app later) for a small dental clinic in Myanmar.
+It is used by one receptionist to manage patients, bookings, dentist schedules and payments.
+**Goals: fast to use at the front desk, and hard to make mistakes with.**
+
+---
+
+## 1. Decisions made
+
+| Topic | Decision |
+|---|---|
+| Users | One receptionist login, plus an admin login (for prices, booking types, dentists) |
+| Language | English and Burmese. English is built first, with Burmese added after (text is kept separate from code from day one) |
+| Dentists | Several dentists, each working on different days. Every appointment is assigned to a dentist, automatically where possible |
+| Payments | Recorded only (cash, card, KBZPay, WavePay and others). No online payment processing |
+| Hosting | Cloud |
+| Currency | Myanmar Kyat (MMK), stored as whole numbers, so there is no rounding |
+| Dates and phone | DD/MM/YYYY; Myanmar phone numbers (09… / +959…) checked when entered |
+
+## 2. Tech stack (kept simple: one project, one language)
+
+- **Next.js** with **TypeScript**: the screens and the server code together in one project
+- **PostgreSQL** database, hosted online (Neon or Supabase, both have free tiers)
+- **Prisma**: a readable file that describes all the data, used to talk to the database
+- **Tailwind CSS + shadcn/ui**: clean, ready-made interface components
+- **next-intl**: English and Burmese translations
+- Later, if wanted: the desktop app (an installable web app or Tauri)
+
+## 3. Features (MVP)
+
+### Patients
+- Name (Burmese text supported), date of birth, gender, phone, address, emergency contact
+- **Medical alerts** (allergies, conditions, medications), shown prominently at booking and check-in
+- Notes, visit history, outstanding balance
+- **Duplicate warning** when a new patient matches an existing one (same phone, or same name and date of birth)
+- Fast search by name or phone
+
+### Dentists and their shifts
+- List of dentists: name, colour on the calendar, active or inactive
+- **Weekly schedule** for each dentist (e.g. Dr. A: Mon/Wed/Fri 9:00–17:00, Dr. B: Tue/Thu/Sat 10:00–18:00)
+- **Exceptions**: leave or days off, and extra one-off shifts
+- Shifts are **shown on the calendar** as shaded working hours, so the receptionist can see straight away who is working when
+
+### Booking types
+- Name (e.g. Checkup, Scaling, Filling, Extraction, Root Canal), default length, default price, colour
+- Optional: which dentists can do this treatment
+
+### Calendar and booking
+- Day and week views, **one column per dentist working that day**
+- **Automatic dentist assignment.** The receptionist picks the patient, booking type and time, and the app suggests a dentist who:
+  1. is working at that time (based on shifts)
+  2. is free for the whole length of the appointment
+  3. can do that treatment
+  4. is preferably the patient's usual dentist, or otherwise the one with fewer bookings that day
+  The receptionist can always change the suggestion
+- **"Find next available slot"** button for a given booking type and dentist (optional)
+- **Double booking is blocked by the database itself**, not only by the screen
+- Warning when booking outside a dentist's shift
+- Status flow: Booked → Arrived → In treatment → Completed, or No-show / Cancelled (a reason is required)
+- Drag and drop to reschedule (the same checks apply)
+
+### Invoices and payments
+- One invoice per visit, made of line items (treatments, with prices filled in from booking types and editable)
+- Discounts, part payments, several payment methods
+- **Payments are never edited or deleted.** Mistakes are fixed with a reversal entry, so totals always add up
+- Printable receipt
+- Outstanding balance for each patient, plus a list of everyone who owes money
+
+### Today screen (the receptionist's home page)
+- Today's appointments for each dentist, with one-click check-in
+- Late arrivals and no-shows highlighted
+- Medical alerts and unpaid balances flagged
+- **Daily summary**: money received today by payment method, for closing up at the end of the day
+
+### Safety and accuracy (applies to everything)
+- Every form checked before saving, with clear error messages
+- Confirmation before cancelling or removing anything
+- Records are hidden rather than deleted
+- **Audit log**: who changed what, and when
+- Daily database backups
+
+## 4. Later (after the MVP)
+- SMS or Viber appointment reminders
+- Reports: income per month, per dentist, per treatment; no-show rate
+- Tooth chart and treatment records
+- Online booking for patients
+- Desktop app
+
+## 5. Build steps
+
+| Step | What we build |
+|---|---|
+| 0 | Install Node.js; create the Next.js project; connect the online database; set up Git |
+| 1 | Login (receptionist and admin) |
+| 2 | Patients: list, search, add/edit, duplicate warning, medical alerts |
+| 3 | Dentists, weekly shifts and leave |
+| 4 | Booking types |
+| 5 | Calendar showing shifts, booking, double-booking protection, automatic dentist assignment |
+| 6 | Invoices and payments, receipts, balances |
+| 7 | Today screen and the daily summary |
+| 8 | Burmese translation |
+| 9 | Put it online, backups, final testing |
+
+## 6. Progress
+- [ ] Step 0: setup
+  - [x] Node.js installed (v26.13.0 LTS)
+  - [x] Next.js project created (Next.js 16, TypeScript, Tailwind, `src/` folder)
+  - [x] App runs on the computer (`npm run dev` → http://localhost:3000)
+  - [x] Git set up
+  - [ ] Online database (Neon) connected
