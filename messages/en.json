@@ -1,0 +1,47 @@
+{
+  "metadata": {
+    "title": "Dental Clinic",
+    "description": "Reception app for the dental clinic"
+  },
+  "common": {
+    "loading": "Loading…"
+  },
+  "roles": {
+    "admin": "Admin",
+    "receptionist": "Receptionist"
+  },
+  "nav": {
+    "home": "Home",
+    "admin": "Admin",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {name} ({role})"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "subtitle": "Dental Clinic reception",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "errors": {
+      "emailRequired": "Enter your email address.",
+      "emailInvalid": "Enter a valid email address, for example name@example.com.",
+      "passwordRequired": "Enter your password.",
+      "invalidCredentials": "Wrong email or password. Please try again.",
+      "tooManyAttempts": "Too many attempts. Please wait a minute, then try again.",
+      "serverError": "Could not reach the login service. Check the internet connection and try again."
+    }
+  },
+  "home": {
+    "title": "Welcome, {name}",
+    "placeholder": "The Today screen will appear here (Step 7)."
+  },
+  "admin": {
+    "title": "Admin settings",
+    "placeholder": "Dentists, booking types and prices will be managed here (Steps 3 and 4)."
+  },
+  "noAccess": {
+    "title": "No access",
+    "body": "You are signed in, but your account has not been given a role yet. Ask the clinic admin to set it up."
+  }
+}

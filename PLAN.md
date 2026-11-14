@@ -109,3 +109,16 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
   - [x] App runs on the computer (`npm run dev` → http://localhost:3000)
   - [x] Git set up
   - [x] Online database (Neon) connected: project `dental-clinic` (royal-brook-87089451), branch `production`, PostgreSQL 18. Connection details live in `.env.local` (not in Git; refresh with `neon env pull`). Driver: `pg` (node-postgres), shared pool in `src/lib/db.ts`. Check it any time at `/api/health/db`.
+- [x] Step 1: login (receptionist and admin)
+  - [x] Neon Auth (managed Better Auth) switched on in `neon.ts`; passwords and sessions are stored by Neon in the `neon_auth` schema
+  - [x] Sign-in page (`/auth/sign-in`) with checked inputs and clear error messages; sign-out button
+  - [x] Every page locked by `src/proxy.ts`; every page also checks the user and role on the server (`src/lib/auth/staff.ts`)
+  - [x] Roles: `admin` (Admin page) and `receptionist`. Any other role, including the default `user`, gets "No access"
+  - [x] Public sign-up switched OFF in Neon Auth (tested: refused directly and through the app)
+  - [x] Translations set up with next-intl (`messages/en.json`); shadcn/ui components added
+  - [x] Accounts: Myu (admin), Marcel (receptionist)
+  - [x] Tested in a real browser (Edge): sign-in, wrong password, roles, admin page blocked for receptionist, no-role account, reload, sign-out
+  - Notes:
+    - To add a staff member later: `neon neon-auth config email-password update --disable-sign-up false`, then `npm run create-staff` in your own terminal, then `neon neon-auth user set-role <user-id> --roles receptionist` (or `admin`), then switch sign-up off again with `--disable-sign-up true`. (A "Staff" admin screen can replace this later.)
+    - A role change can take up to 5 minutes to reach someone who is already signed in (the login is cached in their cookie). Signing them out and in again applies it at once.
+    - The cookie secret `NEON_AUTH_COOKIE_SECRET` is in `.env.local` only. When the app goes online (Step 9) it must be set there too.
