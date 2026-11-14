@@ -49,7 +49,13 @@
   },
   "admin": {
     "title": "Admin settings",
-    "placeholder": "Dentists, booking types and prices will be managed here (Steps 3 and 4)."
+    "placeholder": "Dentists, booking types and prices will be managed here (Steps 3 and 4).",
+    "deletedPatients": "Deleted patients",
+    "deletedPatientsIntro": "Patients deleted by staff. Restore one if it was deleted by mistake.",
+    "deletedNone": "No deleted patients.",
+    "deletedOn": "Deleted",
+    "deletedBy": "By",
+    "backToAdmin": "Back to admin"
   },
   "noAccess": {
     "title": "No access",
@@ -82,7 +88,6 @@
     "searchLabel": "Search patients",
     "searchPlaceholder": "Name, phone, or number (e.g. P-12)",
     "search": "Search",
-    "showHidden": "Include hidden patients",
     "recent": "Recently updated",
     "resultsFor": "Results for “{query}”",
     "noResults": "No patients found. Check the spelling, or add a new patient.",
@@ -93,7 +98,6 @@
     "birthAndAge": "Date of birth",
     "alerts": "Alerts",
     "alertCount": "{count, plural, one {# alert} other {# alerts}}",
-    "hidden": "Hidden",
     "age": "{age, plural, one {# year} other {# years}}"
   },
   "patientForm": {
@@ -119,20 +123,18 @@
       "phone": "Same phone number",
       "nameAndBirth": "Same name and date of birth"
     },
-    "duplicateHidden": "hidden",
     "duplicateOpen": "Open",
     "duplicatesConfirm": "I have checked: this is a different person. Save anyway.",
     "formErrors": {
       "saveFailed": "The patient could not be saved. Check the internet connection and try again.",
       "notFound": "This patient no longer exists.",
-      "isHidden": "This patient is hidden. Restore them before editing.",
+      "isDeleted": "This patient has been deleted.",
       "changedElsewhere": "Someone else changed this patient while you were editing. Reload the page to see their changes, then make yours again."
-    }
+    },
+    "duplicateDeleted": "deleted: ask the admin to restore this patient instead"
   },
   "patient": {
     "number": "Patient {number}",
-    "hiddenBanner": "This patient is hidden. They don't appear in searches unless “Include hidden patients” is ticked.",
-    "hiddenSince": "Hidden on {date}",
     "details": "Details",
     "contact": "Contact",
     "emergencyContact": "Emergency contact",
@@ -149,9 +151,6 @@
     "alertRemove": "Remove",
     "alertRemoveTitle": "Remove this medical alert?",
     "alertRemoveBody": "“{details}” will no longer be shown. It stays in the patient's history.",
-    "hide": "Hide patient",
-    "hideTitle": "Hide {name}?",
-    "hideBody": "The patient will no longer appear in searches or bookings. Nothing is deleted, and you can restore them at any time.",
     "restore": "Restore patient",
     "restoreTitle": "Restore {name}?",
     "restoreBody": "The patient will appear in searches and bookings again.",
@@ -164,7 +163,7 @@
       "patients": {
         "CREATE": "Registered the patient",
         "UPDATE": "Changed: {fields}",
-        "ARCHIVE": "Hid the patient",
+        "ARCHIVE": "Deleted the patient",
         "RESTORE": "Restored the patient"
       },
       "medical_alerts": {
@@ -175,6 +174,12 @@
       }
     },
     "createdAt": "Registered {date}",
-    "updatedAt": "Last changed {date}"
+    "updatedAt": "Last changed {date}",
+    "delete": "Delete patient",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "{name} will be removed from all screens and searches. If this was a mistake, the admin can restore the patient from “Deleted patients”.",
+    "deletedTitle": "This patient was deleted on {date}",
+    "deletedBody": "They don't appear in searches or bookings. Restore them to use the record again.",
+    "deletedNotice": "This patient has been deleted. Ask the admin if they need to be restored."
   }
 }

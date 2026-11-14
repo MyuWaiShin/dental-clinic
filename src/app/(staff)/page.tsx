@@ -5,6 +5,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { getStaff } from "@/lib/auth/staff";
 import { StaffHeader } from "@/components/staff-header";
 
+// Every staff page checks the login on the server before showing anything,
+// so it waits for the server on purpose (no instant navigation).
+export const instant = false;
+
 export default async function HomePage() {
   const staff = await getStaff();
   const t = await getTranslations("home");

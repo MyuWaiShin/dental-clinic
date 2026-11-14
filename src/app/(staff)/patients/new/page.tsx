@@ -4,6 +4,10 @@ import { StaffHeader } from "@/components/staff-header";
 import { createPatientAction } from "../actions";
 import { PatientForm } from "../patient-form";
 
+// Every staff page checks the login on the server before showing anything,
+// so it waits for the server on purpose (no instant navigation).
+export const instant = false;
+
 export default async function NewPatientPage() {
   const staff = await getStaff();
   const t = await getTranslations("patientForm");

@@ -20,14 +20,16 @@ import {
 import { ageInYears, formatCalendarDate } from "@/lib/dates";
 import { patientLabel } from "@/lib/patients/format";
 
+// Every staff page checks the login on the server before showing anything,
+// so it waits for the server on purpose (no instant navigation).
+export const instant = false;
+
 export default async function PatientsPage({ searchParams }: PageProps<"/patients">) {
   const staff = await getStaff();
   const t = await getTranslations("patients");
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
-  const includeHidden = params.hidden === "1";
-
-  const patients = await searchPatients(q, includeHidden);
+  const patients = await searchPatients(q);
 
   return (
     <>
@@ -57,10 +59,6 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
           <Button type="submit" variant="outline">
             {t("search")}
           </Button>
-          <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <input type="checkbox" name="hidden" value="1" defaultChecked={includeHidden} className="size-4" />
-            {t("showHidden")}
-          </label>
         </form>
 
         <p className="text-sm text-muted-foreground">
@@ -82,17 +80,12 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
             </TableHeader>
             <TableBody>
               {patients.map((p) => (
-                <TableRow key={p.id} className={p.archivedAt ? "opacity-60" : undefined}>
+                <TableRow key={p.id}>
                   <TableCell className="font-mono text-xs">{patientLabel(p.patientNumber)}</TableCell>
                   <TableCell>
                     <Link href={`/patients/${p.id}`} className="font-medium underline-offset-4 hover:underline">
                       {p.fullName}
                     </Link>
-                    {p.archivedAt && (
-                      <Badge variant="outline" className="ml-2">
-                        {t("hidden")}
-                      </Badge>
-                    )}
                   </TableCell>
                   <TableCell>{p.phone}</TableCell>
                   <TableCell>

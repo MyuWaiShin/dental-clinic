@@ -76,7 +76,7 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
 ### Safety and accuracy (applies to everything)
 - Every form checked before saving, with clear error messages
 - Confirmation before cancelling or removing anything
-- Records are hidden rather than deleted
+- Deleting a record removes it from every screen, but it is kept in the database so the admin can restore it ("Deleted patients")
 - **Audit log**: who changed what, and when
 - Daily database backups
 
@@ -126,11 +126,11 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
   - [x] Prisma 7.10.1 added (`prisma/schema.prisma`, `prisma.config.ts`), connected through `pg` with `@prisma/adapter-pg`. Migrations use the direct connection (`DATABASE_URL_UNPOOLED`)
   - [x] Tables: `patients`, `medical_alerts`, `audit_log` (migration `20261114193852_patients_and_audit`)
   - [x] Database rules: name not blank; phones stored as `09` + 7–9 digits; patients and alerts can't be deleted; audit log can't be changed, deleted or emptied (all tested)
-  - [x] Patient list with search by name (Burmese works), phone (09… or +959…), or number (P-12); "include hidden" option
+  - [x] Patient list with search by name (Burmese works), phone (09… or +959…), or number (P-12); deleted patients never appear
   - [x] Add / edit form: every field checked with clear messages; DD/MM/YYYY dates (impossible and future dates refused); phones normalised to 09…
   - [x] Duplicate warning (same phone, or same name and date of birth); must tick "different person" to save anyway
   - [x] Medical alerts (allergy / condition / medication / other) shown first in a red box; removing one asks for confirmation and keeps it in history
-  - [x] Hide and restore patients (with confirmation); nothing is deleted
+  - [x] Delete patient (any staff, with a confirmation pop-up): removed from every screen, but kept in the database. Only the admin can see and restore deleted patients (Admin → Deleted patients)
   - [x] Audit log written in the same transaction as every change; history shown on the patient page
   - [x] Two people editing the same patient: the second is warned instead of overwriting
   - [x] Tested on a Neon test branch `e2e-step2` (43 browser checks, all passed); production data untouched

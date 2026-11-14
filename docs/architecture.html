@@ -112,7 +112,7 @@
       <h3>Rules that apply everywhere</h3>
       <ul>
         <li>Every form is checked before saving, with clear error messages</li>
-        <li>Records are <b>hidden, never deleted</b></li>
+        <li><b>Deleted records can be restored</b> by the admin; nothing is erased</li>
         <li><b>Audit log</b>: who changed what, and when</li>
         <li>Money stored as whole Kyat (MMK), so there is no rounding</li>
         <li>Dates shown as DD/MM/YYYY, Myanmar time (Asia/Yangon)</li>
@@ -262,7 +262,7 @@
 <section class="page">
   <p class="kicker">4 · Data model (planned; details may change while building)</p>
   <h2>What the database stores, and how it connects</h2>
-  <p class="lead">Each box is a table. Lines show "belongs to". Every table also gets created/updated times; hidden records keep an <i>archivedAt</i> date instead of being deleted.</p>
+  <p class="lead">Each box is a table. Lines show "belongs to". Every table also gets created/updated times; deleted records keep an <i>archivedAt</i> date (kept, but removed from every screen) so the admin can restore them.</p>
   <svg viewBox="0 0 1100 560" width="100%" style="flex:1; max-height:140mm">
     <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6876"/></marker></defs>
     <g font-size="11.5" fill="#13212e">
@@ -270,7 +270,7 @@
       <!-- Patient -->
       <rect x="20" y="20" width="240" height="132" rx="8" fill="#fff" stroke="#7a5cc2"/><rect x="20" y="20" width="240" height="26" rx="8" fill="#efeaf8"/>
       <text x="32" y="38" font-weight="700" font-size="13">Patient</text><text x="250" y="38" text-anchor="end" fill="#7a5cc2" font-size="10">Step 2</text>
-      <text x="32" y="64">name (Burmese supported)</text><text x="32" y="80">dateOfBirth · gender</text><text x="32" y="96">phone (09… / +959…)</text><text x="32" y="112">address · emergencyContact</text><text x="32" y="128">usualDentist · notes</text><text x="32" y="144" fill="#5a6876">archivedAt (hidden, not deleted)</text>
+      <text x="32" y="64">name (Burmese supported)</text><text x="32" y="80">dateOfBirth · gender</text><text x="32" y="96">phone (09… / +959…)</text><text x="32" y="112">address · emergencyContact</text><text x="32" y="128">usualDentist · notes</text><text x="32" y="144" fill="#5a6876">archivedAt (deleted = kept, restorable)</text>
       <!-- MedicalAlert -->
       <rect x="20" y="185" width="240" height="84" rx="8" fill="#fff" stroke="#b3261e"/><rect x="20" y="185" width="240" height="26" rx="8" fill="#fbe9e7"/>
       <text x="32" y="203" font-weight="700" font-size="13">MedicalAlert</text><text x="250" y="203" text-anchor="end" fill="#b3261e" font-size="10">Step 2</text>
@@ -363,7 +363,7 @@
     <tr><td><b>No double bookings</b></td><td>Database "exclusion" rule: two active bookings for the same dentist can't overlap in time. The screen warns first; the database refuses anyway</td><td><span class="tag t-screen">SCREEN</span> <span class="tag t-db">DATABASE</span></td></tr>
     <tr><td><b>Totals always add up</b></td><td>Payments are insert-only (a database trigger refuses changes and deletes). Mistakes are fixed by a reversal payment linked to the original, with a reason</td><td><span class="tag t-server">SERVER</span> <span class="tag t-db">DATABASE</span></td></tr>
     <tr><td><b>No rounding errors</b></td><td>Money stored as whole Kyat (integers), never decimals</td><td><span class="tag t-db">DATABASE</span></td></tr>
-    <tr><td><b>Nothing is lost</b></td><td>Records are hidden (archivedAt) instead of deleted; audit log of who changed what; Neon point-in-time restore and daily backups</td><td><span class="tag t-db">DATABASE</span> <span class="tag t-db">NEON</span></td></tr>
+    <tr><td><b>Nothing is lost</b></td><td>"Delete" removes a record from every screen but keeps it, so the admin can restore it; audit log of who changed what; Neon point-in-time restore and daily backups</td><td><span class="tag t-db">DATABASE</span> <span class="tag t-db">NEON</span></td></tr>
     <tr><td><b>Clean input</b></td><td>Every form checked with clear messages (Myanmar phone format, DD/MM/YYYY dates, required fields); checked again on the server before saving</td><td><span class="tag t-screen">SCREEN</span> <span class="tag t-server">SERVER</span></td></tr>
     <tr><td><b>Duplicate patients spotted</b></td><td>Warning when the phone, or the name and date of birth, already exist (the receptionist decides)</td><td><span class="tag t-server">SERVER</span></td></tr>
     <tr><td><b>Medical alerts not missed</b></td><td>Shown prominently at booking, check-in and on the Today screen</td><td><span class="tag t-screen">SCREEN</span></td></tr>
@@ -438,7 +438,7 @@
         <li>Add / edit form: every field checked (Myanmar phone, DD/MM/YYYY date of birth)</li>
         <li>Duplicate warning (same phone, or same name and birth date)</li>
         <li>Medical alerts shown in red, impossible to miss</li>
-        <li>Hide (archive) instead of delete; every change recorded in the audit log</li>
+        <li>Delete with confirmation (admin can restore); every change recorded in the audit log</li>
       </ul></div>
     <div class="card"><h3>After the first version (later ideas)</h3>
       <ul>

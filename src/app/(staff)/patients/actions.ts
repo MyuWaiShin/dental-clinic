@@ -5,7 +5,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getStaff } from "@/lib/auth/staff";
+import { getStaff, requireAdmin } from "@/lib/auth/staff";
 import { prisma } from "@/lib/prisma";
 import { diff, snapshot, writeAudit } from "@/lib/audit";
 import { findDuplicates } from "@/lib/patients/queries";
@@ -73,7 +73,7 @@ export async function updatePatientAction(
 
   const current = await prisma.patient.findUnique({ where: { id: patientId } });
   if (!current) return { values, formError: "notFound" };
-  if (current.archivedAt) return { values, formError: "isHidden" };
+  if (current.archivedAt) return { values, formError: "isDeleted" };
 
   // The form remembers when it was opened. If someone else saved the patient
   // since then, stop instead of silently overwriting their change.
@@ -117,9 +117,12 @@ export async function updatePatientAction(
 
 class ChangedElsewhere extends Error {}
 
-// ------------------------------------------------------- hide / restore ----
+// ------------------------------------------------------ delete / restore ----
+// "Delete" removes the patient from every screen and search. The record is
+// kept in the database (archived_at is set), so payments and history stay
+// correct and the admin can restore it. Any staff member can delete.
 
-export async function archivePatientAction(patientId: string): Promise<void> {
+export async function deletePatientAction(patientId: string): Promise<void> {
   const staff = await getStaff();
   await prisma.$transaction(async (tx) => {
     const { count } = await tx.patient.updateMany({
@@ -128,11 +131,13 @@ export async function archivePatientAction(patientId: string): Promise<void> {
     });
     if (count === 1) await writeAudit(tx, staff, "ARCHIVE", "patients", patientId);
   });
-  revalidatePath(`/patients/${patientId}`);
+  revalidatePath("/patients");
+  redirect("/patients");
 }
 
+/** Only the admin can bring a deleted patient back. */
 export async function restorePatientAction(patientId: string): Promise<void> {
-  const staff = await getStaff();
+  const staff = await requireAdmin();
   await prisma.$transaction(async (tx) => {
     const { count } = await tx.patient.updateMany({
       where: { id: patientId, archivedAt: { not: null } },
@@ -141,6 +146,7 @@ export async function restorePatientAction(patientId: string): Promise<void> {
     if (count === 1) await writeAudit(tx, staff, "RESTORE", "patients", patientId);
   });
   revalidatePath(`/patients/${patientId}`);
+  revalidatePath("/admin/deleted-patients");
 }
 
 // -------------------------------------------------------- medical alerts ----
@@ -157,7 +163,7 @@ export async function addMedicalAlertAction(
   try {
     await prisma.$transaction(async (tx) => {
       const patient = await tx.patient.findUnique({ where: { id: patientId } });
-      if (!patient || patient.archivedAt) throw new Error("Patient missing or hidden");
+      if (!patient || patient.archivedAt) throw new Error("Patient missing or deleted");
       const alert = await tx.medicalAlert.create({
         data: {
           patientId,

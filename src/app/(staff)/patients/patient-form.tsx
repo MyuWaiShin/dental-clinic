@@ -74,10 +74,14 @@ export function PatientForm({ action, initialValues = {}, version, cancelHref }:
                   </span>
                   <span>{d.phone}</span>
                   {d.dateOfBirth && <span>{formatCalendarDate(new Date(d.dateOfBirth))}</span>}
-                  <span className="text-xs">({t(`duplicateReason.${d.reason}`)}{d.hidden ? `, ${t("duplicateHidden")}` : ""})</span>
-                  <Link href={`/patients/${d.id}`} target="_blank" className="ml-auto underline">
-                    {t("duplicateOpen")}
-                  </Link>
+                  <span className="text-xs">({t(`duplicateReason.${d.reason}`)})</span>
+                  {d.deleted ? (
+                    <span className="ml-auto text-xs font-medium">{t("duplicateDeleted")}</span>
+                  ) : (
+                    <Link href={`/patients/${d.id}`} target="_blank" className="ml-auto underline">
+                      {t("duplicateOpen")}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

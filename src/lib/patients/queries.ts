@@ -11,10 +11,10 @@ export type PatientListItem = Awaited<ReturnType<typeof searchPatients>>[number]
 /**
  * Search by name, phone, or patient number (e.g. "P-12" or "#12").
  * Empty search shows the most recently updated patients.
+ * Deleted patients never appear here.
  */
-export async function searchPatients(query: string, includeHidden: boolean) {
+export async function searchPatients(query: string) {
   const q = query.trim();
-  const hiddenFilter = includeHidden ? {} : { archivedAt: null };
 
   let where = {};
   const numberMatch = q.match(/^(?:p-?|#)(\d+)$/i);
@@ -33,7 +33,7 @@ export async function searchPatients(query: string, includeHidden: boolean) {
   }
 
   return prisma.patient.findMany({
-    where: { ...hiddenFilter, ...where },
+    where: { archivedAt: null, ...where },
     orderBy: q ? [{ fullName: "asc" }] : [{ updatedAt: "desc" }],
     take: SEARCH_LIMIT,
     select: {
@@ -42,7 +42,6 @@ export async function searchPatients(query: string, includeHidden: boolean) {
       fullName: true,
       phone: true,
       dateOfBirth: true,
-      archivedAt: true,
       _count: { select: { medicalAlerts: { where: { archivedAt: null } } } },
     },
   });
@@ -67,14 +66,14 @@ export type DuplicateMatch = {
   fullName: string;
   phone: string;
   dateOfBirth: string | null; // ISO, for sending to the browser
-  hidden: boolean;
+  deleted: boolean;
   reason: "phone" | "nameAndBirth";
 };
 
 /**
  * Possible duplicates: same phone, or same name (ignoring case and spaces)
- * and same date of birth. Hidden patients are included (flagged), so the
- * receptionist can restore one instead of creating a copy.
+ * and same date of birth. Deleted patients are included (flagged), so a
+ * patient deleted by mistake can be restored instead of registered twice.
  */
 export async function findDuplicates(
   input: { fullName: string; phone: string; dateOfBirth: Date | null },
@@ -100,7 +99,7 @@ export async function findDuplicates(
     fullName: p.fullName,
     phone: p.phone,
     dateOfBirth: p.dateOfBirth?.toISOString() ?? null,
-    hidden: p.archivedAt !== null,
+    deleted: p.archivedAt !== null,
     reason: p.phone === input.phone ? "phone" : "nameAndBirth",
   }));
 }
@@ -123,4 +122,23 @@ export async function getPatientHistory(patientId: string) {
     orderBy: { at: "desc" },
     take: 15,
   });
+}
+
+/** For the admin: deleted patients, most recent first, with who deleted them. */
+export async function listDeletedPatients() {
+  const patients = await prisma.patient.findMany({
+    where: { archivedAt: { not: null } },
+    orderBy: { archivedAt: "desc" },
+    take: 200,
+    select: { id: true, patientNumber: true, fullName: true, phone: true, archivedAt: true },
+  });
+  // Who deleted each one comes from the audit log (latest "delete" entry).
+  const logs = await prisma.auditLog.findMany({
+    where: { entity: "patients", action: "ARCHIVE", entityId: { in: patients.map((p) => p.id) } },
+    orderBy: { at: "desc" },
+    select: { entityId: true, actorName: true },
+  });
+  const deletedBy = new Map<string, string>();
+  for (const log of logs) if (!deletedBy.has(log.entityId)) deletedBy.set(log.entityId, log.actorName);
+  return patients.map((p) => ({ ...p, deletedBy: deletedBy.get(p.id) ?? "—" }));
 }

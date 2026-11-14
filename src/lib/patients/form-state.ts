@@ -7,7 +7,7 @@ export type PatientFormState = {
   errors?: Partial<Record<PatientField, FieldError>>;
   /** Possible duplicates the receptionist must look at before saving. */
   duplicates?: DuplicateMatch[];
-  formError?: "saveFailed" | "notFound" | "isHidden" | "changedElsewhere";
+  formError?: "saveFailed" | "notFound" | "isDeleted" | "changedElsewhere";
 };
 
 export type AlertFormState = {

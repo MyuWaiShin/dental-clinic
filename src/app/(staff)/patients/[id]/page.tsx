@@ -15,11 +15,15 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   addMedicalAlertAction,
-  archivePatientAction,
+  deletePatientAction,
   removeMedicalAlertAction,
   restorePatientAction,
 } from "../actions";
 import { AlertForm } from "./alert-form";
+
+// Every staff page checks the login on the server before showing anything,
+// so it waits for the server on purpose (no instant navigation).
+export const instant = false;
 
 export default async function PatientPage({ params }: PageProps<"/patients/[id]">) {
   const staff = await getStaff();
@@ -35,9 +39,27 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
   const tGender = await getTranslations("gender");
   const tCommon = await getTranslations("common");
 
-  const hidden = patient.archivedAt !== null;
+  const deleted = patient.archivedAt !== null;
   const alerts = patient.medicalAlerts;
   const dash = "—";
+
+  // A deleted patient: only the admin may see the record (to restore it).
+  if (deleted && staff.role !== "admin") {
+    return (
+      <>
+        <StaffHeader staff={staff} />
+        <main className="flex flex-col items-start gap-3 p-4">
+          <h1 className="text-2xl font-semibold">{patient.fullName}</h1>
+          <Alert>
+            <AlertDescription>{t("deletedNotice")}</AlertDescription>
+          </Alert>
+          <Link href="/patients" className={buttonVariants({ variant: "outline" })}>
+            {tCommon("back")}
+          </Link>
+        </main>
+      </>
+    );
+  }
 
   const fieldLabel = (field: string) =>
     tForm.has(field as never) ? tForm(field as never) : field;
@@ -54,12 +76,12 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
             <h1 className="text-2xl font-semibold">{patient.fullName}</h1>
           </div>
           <div className="ml-auto flex flex-wrap gap-2">
-            {!hidden && (
+            {!deleted && (
               <Link href={`/patients/${patient.id}/edit`} className={buttonVariants({ variant: "outline" })}>
                 {tCommon("edit")}
               </Link>
             )}
-            {hidden ? (
+            {deleted ? (
               <ConfirmAction
                 action={restorePatientAction.bind(null, patient.id)}
                 trigger={t("restore")}
@@ -70,11 +92,11 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
               />
             ) : (
               <ConfirmAction
-                action={archivePatientAction.bind(null, patient.id)}
-                trigger={t("hide")}
-                title={t("hideTitle", { name: patient.fullName })}
-                description={t("hideBody")}
-                confirm={t("hide")}
+                action={deletePatientAction.bind(null, patient.id)}
+                trigger={t("delete")}
+                title={t("deleteTitle", { name: patient.fullName })}
+                description={t("deleteBody", { name: patient.fullName })}
+                confirm={t("delete")}
                 cancel={tCommon("cancel")}
                 destructive
               />
@@ -82,10 +104,10 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           </div>
         </div>
 
-        {hidden && (
-          <Alert>
-            <AlertTitle>{t("hiddenSince", { date: formatMoment(patient.archivedAt!) })}</AlertTitle>
-            <AlertDescription>{t("hiddenBanner")}</AlertDescription>
+        {deleted && (
+          <Alert variant="destructive">
+            <AlertTitle>{t("deletedTitle", { date: formatMoment(patient.archivedAt!) })}</AlertTitle>
+            <AlertDescription>{t("deletedBody")}</AlertDescription>
           </Alert>
         )}
 
@@ -110,7 +132,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
                 <li key={a.id} className="flex flex-wrap items-center gap-3">
                   <Badge variant="destructive">{tKind(a.kind)}</Badge>
                   <span className="font-medium text-destructive">{a.details}</span>
-                  {!hidden && (
+                  {!deleted && (
                     <span className="ml-auto">
                       <ConfirmAction
                         action={removeMedicalAlertAction.bind(null, patient.id, a.id)}
@@ -128,7 +150,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
               ))}
             </ul>
           )}
-          {!hidden && (
+          {!deleted && (
             <div className="mt-4 border-t pt-4">
               <AlertForm action={addMedicalAlertAction.bind(null, patient.id)} />
             </div>

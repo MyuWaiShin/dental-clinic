@@ -8,12 +8,16 @@ import { StaffHeader } from "@/components/staff-header";
 import { updatePatientAction } from "../../actions";
 import { PatientForm } from "../../patient-form";
 
+// Every staff page checks the login on the server before showing anything,
+// so it waits for the server on purpose (no instant navigation).
+export const instant = false;
+
 export default async function EditPatientPage({ params }: PageProps<"/patients/[id]/edit">) {
   const staff = await getStaff();
   const { id } = await params;
   const patient = await getPatient(id);
   if (!patient) notFound();
-  // Hidden patients must be restored before they can be edited.
+  // Deleted patients can't be edited (the admin can restore them first).
   if (patient.archivedAt) redirect(`/patients/${id}`);
 
   const t = await getTranslations("patientForm");
