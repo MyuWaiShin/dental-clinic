@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dental Clinic Reception App: Technical Plan and Architecture</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  :root {
+    --ink: #13212e; --muted: #5a6876; --line: #d5dde5; --bg: #f5f8fa;
+    --navy: #16324f; --teal: #0f7b7b; --teal-soft: #e3f3f2;
+    --amber: #b86e00; --amber-soft: #fdf1dc; --red: #b3261e; --red-soft: #fbe9e7;
+    --green: #1e7a3c; --green-soft: #e4f4e8; --blue-soft: #e7eff8; --violet-soft: #efeaf8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color: var(--ink); background: #fff; font-size: 12.5px; line-height: 1.45; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 297mm; height: 210mm; padding: 13mm 15mm 11mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .kicker { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin: 0 0 3px; }
+  h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; color: var(--navy); }
+  h2 { font-size: 23px; margin: 0 0 4px; color: var(--navy); }
+  h3 { font-size: 14px; margin: 0 0 6px; color: var(--navy); }
+  p { margin: 0 0 8px; }
+  .lead { font-size: 14px; color: var(--muted); max-width: 230mm; margin-bottom: 10px; }
+  .footer { position: absolute; left: 15mm; right: 15mm; bottom: 6mm; display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 4px; }
+  .grid { display: grid; gap: 10px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
+  .card.tint { background: var(--bg); }
+  .card ul { margin: 4px 0 0; padding-left: 16px; } .card li { margin: 1px 0; }
+  .tag { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; vertical-align: middle; letter-spacing: .02em; }
+  .t-done { background: var(--green-soft); color: var(--green); }
+  .t-next { background: var(--amber-soft); color: var(--amber); }
+  .t-plan { background: var(--blue-soft); color: var(--navy); }
+  .t-screen { background: var(--violet-soft); color: #5b3a9a; }
+  .t-server { background: var(--teal-soft); color: var(--teal); }
+  .t-db { background: var(--amber-soft); color: var(--amber); }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg); color: var(--navy); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; }
+  .yes { color: var(--green); font-weight: 700; } .no { color: #9aa5b0; }
+  .muted { color: var(--muted); }
+  svg text { font-family: "Segoe UI", system-ui, Arial, sans-serif; }
+  .cover { background: linear-gradient(135deg, #16324f 0%, #0f5f6b 100%); color: #fff; }
+  .cover h1 { color: #fff; font-size: 44px; margin-top: 18mm; }
+  .cover .lead { color: #d6e6ef; font-size: 17px; max-width: 200mm; }
+  .cover .kicker { color: #8fd6d0; }
+  .glance { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: auto; }
+  .glance div { background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.18); border-radius: 10px; padding: 10px 12px; }
+  .glance b { display: block; color: #8fd6d0; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 3px; }
+  .goals { display: flex; gap: 10px; margin: 8px 0 0; }
+  .goals span { background: rgba(255,255,255,.12); border-radius: 999px; padding: 5px 14px; font-weight: 600; }
+  .steps { counter-reset: s; display: grid; gap: 6px; }
+  .step { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+  .step::before { counter-increment: s; content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 12px; }
+  .road { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 6px; }
+  .road > div { border-radius: 9px; padding: 9px 9px; border: 1px solid var(--line); font-size: 11.5px; min-height: 120px; }
+  .road .n { margin-bottom: 6px; }
+  .p2 .card { padding: 8px 11px; } .p2 .card li { margin: 0; } .p2 th, .p2 td { padding: 3px 8px; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
+  .flow > div { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; position: relative; font-size: 11.5px; }
+  .flow > div:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 40%; color: var(--navy); font-weight: 700; background: #fff; }
+  .road .n { font-size: 20px; font-weight: 800; color: var(--navy); line-height: 1; }
+  .road .done { background: var(--green-soft); border-color: #b9e0c4; }
+  .road .now { background: var(--amber-soft); border-color: #efd29d; }
+  .callout { border-left: 4px solid var(--teal); background: var(--teal-soft); padding: 8px 12px; border-radius: 0 8px 8px 0; }
+  .callout.warn { border-color: var(--amber); background: var(--amber-soft); }
+</style>
+</head>
+<body>
+
+<!-- 1. COVER -->
+<section class="page cover">
+  <p class="kicker">Technical plan &amp; architecture · November 2026</p>
+  <h1>Dental Clinic<br>Reception App</h1>
+  <p class="lead">A web app for a small dental clinic in Myanmar. One receptionist uses it to manage patients, bookings, dentist schedules and payments, in English and Burmese.</p>
+  <div class="goals"><span>Fast at the front desk</span><span>Hard to make mistakes with</span><span>Records you can trust</span></div>
+  <div class="glance">
+    <div><b>Users</b>One receptionist and one admin. Accounts are created by the clinic only, with no public sign-up.</div>
+    <div><b>Built with</b>Next.js and TypeScript (one project for screens and server), PostgreSQL database on Neon</div>
+    <div><b>Runs in</b>The cloud, Singapore region (closest to Myanmar). Opens in any browser on a PC or tablet.</div>
+    <div><b>Status</b>Steps 0 and 1 of 10 done: foundation, database, staff login. Next: patients.</div>
+  </div>
+</section>
+
+<!-- 2. WHAT IT DOES -->
+<section class="page p2">
+  <p class="kicker">1 · What we are building</p>
+  <h2>Six parts for the front desk, plus safety built into everything</h2>
+  <p class="lead">Each part is built and tested in its own step, so the clinic can see progress early.</p>
+  <div class="grid g3">
+    <div class="card"><h3>👤 Patients <span class="tag t-next">Step 2</span></h3><ul><li>Name (Burmese text), date of birth, phone, address, emergency contact</li><li><b>Medical alerts</b> (allergies, conditions, medicines) shown at booking and check-in</li><li>Duplicate warning (same phone, or same name and birth date)</li><li>Fast search by name or phone</li></ul></div>
+    <div class="card"><h3>🩺 Dentists &amp; shifts <span class="tag t-plan">Step 3</span></h3><ul><li>Dentists with a calendar colour, active or inactive</li><li>Weekly schedule (for example Mon/Wed/Fri 9:00–17:00)</li><li>Exceptions: leave, days off, extra shifts</li><li>Working hours shaded on the calendar</li></ul></div>
+    <div class="card"><h3>🦷 Booking types <span class="tag t-plan">Step 4</span></h3><ul><li>Checkup, Scaling, Filling, Extraction, Root Canal…</li><li>Default length, price (Kyat) and colour</li><li>Optional: which dentists can do each treatment</li></ul></div>
+    <div class="card"><h3>📅 Calendar &amp; booking <span class="tag t-plan">Step 5</span></h3><ul><li>Day and week views, one column per dentist</li><li><b>Suggests a dentist</b> who is working, free and able to do the treatment</li><li><b>Double booking blocked by the database itself</b></li><li>Booked → Arrived → In treatment → Completed / No-show / Cancelled (with a reason)</li></ul></div>
+    <div class="card"><h3>💵 Invoices &amp; payments <span class="tag t-plan">Step 6</span></h3><ul><li>One invoice per visit, made of treatment lines</li><li>Discounts, part payments, cash / card / KBZPay / WavePay</li><li><b>Payments never edited or deleted</b>: mistakes are fixed with a reversal</li><li>Printable receipt; who owes money</li></ul></div>
+    <div class="card"><h3>☀️ Today screen <span class="tag t-plan">Step 7</span></h3><ul><li>Today's appointments per dentist, one-click check-in</li><li>Late arrivals, no-shows, alerts and unpaid balances flagged</li><li><b>Daily summary</b>: money received by payment method, for closing up</li></ul></div>
+  </div>
+  <div class="grid g2" style="margin-top:10px">
+    <div class="card tint">
+      <h3>Who can do what</h3>
+      <table>
+        <tr><th>Task</th><th>Receptionist</th><th>Admin</th></tr>
+        <tr><td>Sign in and out</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Patients, bookings, check-in, payments</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Reverse a payment (reason required)</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Prices, booking types, dentists, shifts</td><td class="no">✕</td><td class="yes">✓</td></tr>
+        <tr><td>Create staff accounts (setup commands for now)</td><td class="no">✕</td><td class="yes">✓</td></tr>
+      </table>
+    </div>
+    <div class="card tint">
+      <h3>Rules that apply everywhere</h3>
+      <ul>
+        <li>Every form is checked before saving, with clear error messages</li>
+        <li>Records are <b>hidden, never deleted</b></li>
+        <li><b>Audit log</b>: who changed what, and when</li>
+        <li>Money stored as whole Kyat (MMK), so there is no rounding</li>
+        <li>Dates shown as DD/MM/YYYY, Myanmar time (Asia/Yangon)</li>
+        <li>Phone numbers checked: 09… or +959…</li>
+        <li>All screen text in translation files: English first, Burmese in Step 8</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Dental Clinic Reception App · Technical plan</span><span>2</span></div>
+</section>
+
+<!-- 3. ARCHITECTURE -->
+<section class="page">
+  <p class="kicker">2 · Architecture</p>
+  <h2>How the pieces fit together</h2>
+  <p class="lead">One Next.js project contains both the screens and the server code. All data lives in one PostgreSQL database on Neon. Every request passes through three locks: the door (proxy), the role check, and the database rules.</p>
+  <svg viewBox="0 0 1100 470" width="100%" style="flex:1; max-height:128mm">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16324f"/></marker>
+    </defs>
+    <!-- Browser -->
+    <rect x="10" y="150" width="190" height="170" rx="14" fill="#efeaf8" stroke="#b9a7dd"/>
+    <text x="105" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="#16324f">Front desk</text>
+    <text x="105" y="200" text-anchor="middle" font-size="12" fill="#5a6876">Any web browser</text>
+    <text x="105" y="216" text-anchor="middle" font-size="12" fill="#5a6876">PC or tablet</text>
+    <rect x="30" y="232" width="150" height="70" rx="8" fill="#fff" stroke="#b9a7dd"/>
+    <text x="105" y="255" text-anchor="middle" font-size="12" fill="#13212e">Receptionist</text>
+    <text x="105" y="272" text-anchor="middle" font-size="12" fill="#13212e">Admin</text>
+    <text x="105" y="290" text-anchor="middle" font-size="10.5" fill="#5a6876">English / Burmese</text>
+
+    <!-- Next.js app -->
+    <rect x="260" y="10" width="480" height="400" rx="14" fill="#f5f8fa" stroke="#16324f" stroke-width="1.5"/>
+    <text x="280" y="36" font-size="15" font-weight="700" fill="#16324f">Next.js app</text>
+    <text x="280" y="53" font-size="11.5" fill="#5a6876">TypeScript · one project · hosted in the cloud (planned: Vercel, Singapore)</text>
+
+    <rect x="280" y="66" width="440" height="52" rx="9" fill="#fff" stroke="#c9a14a"/>
+    <text x="296" y="88" font-size="13" font-weight="700" fill="#13212e">🔒 1. Door lock (proxy.ts)</text>
+    <text x="296" y="106" font-size="11.5" fill="#5a6876">Not signed in? Sent to the sign-in page before any page loads</text>
+
+    <rect x="280" y="128" width="440" height="52" rx="9" fill="#fff" stroke="#b9a7dd"/>
+    <text x="296" y="150" font-size="13" font-weight="700" fill="#13212e">Screens</text>
+    <text x="296" y="168" font-size="11.5" fill="#5a6876">React pages · shadcn/ui parts · next-intl text (EN, then MY)</text>
+
+    <rect x="280" y="190" width="440" height="66" rx="9" fill="#fff" stroke="#0f7b7b"/>
+    <text x="296" y="212" font-size="13" font-weight="700" fill="#13212e">🔒 2. Server actions &amp; route handlers</text>
+    <text x="296" y="230" font-size="11.5" fill="#5a6876">Run on the server only: check who you are and your role,</text>
+    <text x="296" y="246" font-size="11.5" fill="#5a6876">check every input, then save. The browser can't skip this.</text>
+
+    <rect x="280" y="266" width="212" height="58" rx="9" fill="#fff" stroke="#0f7b7b"/>
+    <text x="294" y="288" font-size="12.5" font-weight="700" fill="#13212e">Login helper</text>
+    <text x="294" y="306" font-size="11" fill="#5a6876">lib/auth: who + role</text>
+
+    <rect x="508" y="266" width="212" height="58" rx="9" fill="#fff" stroke="#0f7b7b"/>
+    <text x="522" y="288" font-size="12.5" font-weight="700" fill="#13212e">Data access</text>
+    <text x="522" y="306" font-size="11" fill="#5a6876">Prisma (from Step 2) + pg</text>
+
+    <rect x="280" y="336" width="440" height="58" rx="9" fill="#fff" stroke="#d5dde5" stroke-dasharray="4 3"/>
+    <text x="296" y="358" font-size="12.5" font-weight="700" fill="#13212e">Translations · messages/en.json (+ my.json in Step 8)</text>
+    <text x="296" y="376" font-size="11" fill="#5a6876">No text written directly in screens, so Burmese is a file, not a rewrite</text>
+
+    <!-- Neon -->
+    <rect x="800" y="10" width="290" height="400" rx="14" fill="#fdf8ef" stroke="#b86e00" stroke-width="1.5"/>
+    <text x="820" y="36" font-size="15" font-weight="700" fill="#16324f">Neon (cloud database)</text>
+    <text x="820" y="53" font-size="11.5" fill="#5a6876">Singapore · aws-ap-southeast-1</text>
+
+    <rect x="820" y="68" width="250" height="80" rx="9" fill="#fff" stroke="#b86e00"/>
+    <text x="836" y="90" font-size="13" font-weight="700" fill="#13212e">Neon Auth</text>
+    <text x="836" y="108" font-size="11.5" fill="#5a6876">Staff accounts, scrambled passwords,</text>
+    <text x="836" y="124" font-size="11.5" fill="#5a6876">sessions, roles. Public sign-up: OFF</text>
+    <text x="836" y="140" font-size="11.5" fill="#5a6876">(stored in the neon_auth schema)</text>
+
+    <rect x="820" y="160" width="250" height="150" rx="9" fill="#fff" stroke="#b86e00"/>
+    <text x="836" y="182" font-size="13" font-weight="700" fill="#13212e">PostgreSQL 18</text>
+    <text x="836" y="200" font-size="11.5" fill="#5a6876">Patients, dentists, shifts, bookings,</text>
+    <text x="836" y="216" font-size="11.5" fill="#5a6876">invoices, payments, audit log</text>
+    <text x="836" y="240" font-size="12" font-weight="700" fill="#b86e00">🔒 3. Database rules</text>
+    <text x="836" y="258" font-size="11.5" fill="#5a6876">• no overlapping bookings per dentist</text>
+    <text x="836" y="274" font-size="11.5" fill="#5a6876">• payments can't be changed or deleted</text>
+    <text x="836" y="290" font-size="11.5" fill="#5a6876">• required fields and valid values</text>
+
+    <rect x="820" y="322" width="250" height="72" rx="9" fill="#fff" stroke="#d5dde5"/>
+    <text x="836" y="344" font-size="12.5" font-weight="700" fill="#13212e">Safety net</text>
+    <text x="836" y="362" font-size="11.5" fill="#5a6876">Point-in-time restore + daily backups;</text>
+    <text x="836" y="378" font-size="11.5" fill="#5a6876">test copies ("branches") for changes</text>
+
+    <!-- arrows -->
+    <line x1="200" y1="235" x2="278" y2="95" stroke="#16324f" stroke-width="1.6" marker-end="url(#ar)"/>
+    <text x="196" y="150" font-size="11" fill="#16324f" font-weight="600">HTTPS</text>
+    <path d="M386 324 V330 H770 V110 H818" fill="none" stroke="#16324f" stroke-width="1.6" marker-end="url(#ar)" stroke-dasharray="5 3"/>
+    <text x="776" y="96" font-size="11" fill="#16324f" font-weight="600">check login</text>
+    <line x1="720" y1="290" x2="818" y2="290" stroke="#16324f" stroke-width="1.6" marker-end="url(#ar)"/>
+    <text x="782" y="283" font-size="11" fill="#16324f" font-weight="600">SQL</text>
+
+    <!-- GitHub band -->
+    <rect x="260" y="425" width="830" height="40" rx="10" fill="#fff" stroke="#d5dde5"/>
+    <text x="280" y="450" font-size="12" fill="#13212e"><tspan font-weight="700">Code &amp; delivery:</tspan> developer laptop → Git → <tspan font-weight="700">GitHub (private)</tspan> → automatic deploy to the cloud (Step 9). Secrets stay in .env.local, never in Git.</text>
+  </svg>
+  <div class="grid g3" style="margin-top:4px">
+    <div class="callout"><b>Why one project?</b> Screens and server code share one language (TypeScript) and one place to deploy. Simpler for a small team to look after.</div>
+    <div class="callout"><b>Why Neon?</b> Standard PostgreSQL with free start, automatic backups, and instant test copies of the data. Login is included.</div>
+    <div class="callout"><b>Why rules in the database?</b> Even if two clicks happen at the same moment, or the screen has a bug, bad data is refused.</div>
+  </div>
+  <div class="footer"><span>Dental Clinic Reception App · Technical plan</span><span>3</span></div>
+</section>
+
+<!-- 4. FLOWS -->
+<section class="page">
+  <p class="kicker">3 · How a request travels</p>
+  <h2>Two everyday actions, step by step</h2>
+  <p class="lead">The coloured tags show where each check runs: <span class="tag t-screen">SCREEN</span> in the browser (helpful), <span class="tag t-server">SERVER</span> (trusted), <span class="tag t-db">DATABASE</span> (last line of defence).</p>
+  <div class="grid g2">
+    <div>
+      <h3>Signing in <span class="tag t-done">Built</span></h3>
+      <div class="steps">
+        <div class="step"><div><b>Open the app.</b> No login yet, so the door lock sends the browser to the sign-in page.</div><span class="tag t-server">SERVER</span></div>
+        <div class="step"><div><b>Type email and password.</b> Empty or badly written email is caught straight away with a clear message.</div><span class="tag t-server">SERVER</span></div>
+        <div class="step"><div><b>Neon Auth checks the password.</b> Wrong email or password gives one message for both, so nobody can test which emails exist. Too many tries are slowed down.</div><span class="tag t-db">NEON AUTH</span></div>
+        <div class="step"><div><b>A signed login cookie is saved</b> in the browser. It is signed with a secret key, so it can't be faked.</div><span class="tag t-server">SERVER</span></div>
+        <div class="step"><div><b>Role check on every page.</b> Admin sees Admin settings; receptionist doesn't; an account with no role sees "No access".</div><span class="tag t-server">SERVER</span></div>
+      </div>
+    </div>
+    <div>
+      <h3>Booking an appointment <span class="tag t-plan">Step 5</span></h3>
+      <div class="steps">
+        <div class="step"><div><b>Pick patient, booking type and time.</b> Medical alerts for that patient appear on screen.</div><span class="tag t-screen">SCREEN</span></div>
+        <div class="step"><div><b>Server checks login, role and every field</b> (patient exists, type is active, sensible time).</div><span class="tag t-server">SERVER</span></div>
+        <div class="step"><div><b>Suggest a dentist</b> who is (1) on shift, (2) free for the whole visit, (3) able to do the treatment, (4) preferably the patient's usual dentist, or the least busy one. The receptionist can change it.</div><span class="tag t-server">SERVER</span></div>
+        <div class="step"><div><b>Save.</b> The database refuses any booking that overlaps another booking for that dentist, even if two people click at the same moment.</div><span class="tag t-db">DATABASE</span></div>
+        <div class="step"><div><b>Record who did it</b> in the audit log; the calendar updates.</div><span class="tag t-db">DATABASE</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:18px">
+    <h3>Fixing a payment mistake <span class="tag t-plan">Step 6</span> <span class="muted" style="font-weight:400">(payments are never edited or deleted, so the history always adds up)</span></h3>
+    <div class="flow">
+      <div><b>1. Choose "Reverse"</b> on the wrong payment (e.g. 50,000 Ks entered instead of 5,000 Ks) and type a reason.<br><span class="tag t-screen">SCREEN</span></div>
+      <div><b>2. Server checks</b> login, that the payment exists and isn't already reversed, and that a reason is given.<br><span class="tag t-server">SERVER</span></div>
+      <div><b>3. A new payment of −50,000 Ks</b> is added, linked to the original. The original stays untouched.<br><span class="tag t-db">DATABASE</span></div>
+      <div><b>4. The correct payment</b> of 5,000 Ks is recorded as normal.<br><span class="tag t-server">SERVER</span></div>
+      <div><b>5. Balance and daily summary</b> add up correctly, and both steps show in the audit log.<br><span class="tag t-db">DATABASE</span></div>
+    </div>
+  </div>
+  <div class="footer"><span>Dental Clinic Reception App · Technical plan</span><span>4</span></div>
+</section>
+
+<!-- 5. DATA MODEL -->
+<section class="page">
+  <p class="kicker">4 · Data model (planned; details may change while building)</p>
+  <h2>What the database stores, and how it connects</h2>
+  <p class="lead">Each box is a table. Lines show "belongs to". Every table also gets created/updated times; hidden records keep an <i>archivedAt</i> date instead of being deleted.</p>
+  <svg viewBox="0 0 1100 560" width="100%" style="flex:1; max-height:140mm">
+    <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6876"/></marker></defs>
+    <g font-size="11.5" fill="#13212e">
+      <!-- helper: header rect + body -->
+      <!-- Patient -->
+      <rect x="20" y="20" width="240" height="132" rx="8" fill="#fff" stroke="#7a5cc2"/><rect x="20" y="20" width="240" height="26" rx="8" fill="#efeaf8"/>
+      <text x="32" y="38" font-weight="700" font-size="13">Patient</text><text x="250" y="38" text-anchor="end" fill="#7a5cc2" font-size="10">Step 2</text>
+      <text x="32" y="64">name (Burmese supported)</text><text x="32" y="80">dateOfBirth · gender</text><text x="32" y="96">phone (09… / +959…)</text><text x="32" y="112">address · emergencyContact</text><text x="32" y="128">usualDentist · notes</text><text x="32" y="144" fill="#5a6876">archivedAt (hidden, not deleted)</text>
+      <!-- MedicalAlert -->
+      <rect x="20" y="185" width="240" height="84" rx="8" fill="#fff" stroke="#b3261e"/><rect x="20" y="185" width="240" height="26" rx="8" fill="#fbe9e7"/>
+      <text x="32" y="203" font-weight="700" font-size="13">MedicalAlert</text><text x="250" y="203" text-anchor="end" fill="#b3261e" font-size="10">Step 2</text>
+      <text x="32" y="229">patient</text><text x="32" y="245">kind: allergy / condition / medicine</text><text x="32" y="261">details</text>
+      <!-- Invoice -->
+      <rect x="20" y="300" width="240" height="100" rx="8" fill="#fff" stroke="#1e7a3c"/><rect x="20" y="300" width="240" height="26" rx="8" fill="#e4f4e8"/>
+      <text x="32" y="318" font-weight="700" font-size="13">Invoice</text><text x="250" y="318" text-anchor="end" fill="#1e7a3c" font-size="10">Step 6</text>
+      <text x="32" y="344">patient · appointment</text><text x="32" y="360">discount (MMK, whole number)</text><text x="32" y="376">total = lines − discount</text><text x="32" y="392">balance = total − payments</text>
+      <!-- InvoiceLine -->
+      <rect x="20" y="440" width="240" height="84" rx="8" fill="#fff" stroke="#1e7a3c"/><rect x="20" y="440" width="240" height="26" rx="8" fill="#e4f4e8"/>
+      <text x="32" y="458" font-weight="700" font-size="13">InvoiceLine</text>
+      <text x="32" y="484">invoice · bookingType</text><text x="32" y="500">description · quantity</text><text x="32" y="516">price (MMK, from booking type, editable)</text>
+
+      <!-- Appointment -->
+      <rect x="300" y="20" width="240" height="148" rx="8" fill="#fff" stroke="#0f7b7b" stroke-width="1.6"/><rect x="300" y="20" width="240" height="26" rx="8" fill="#e3f3f2"/>
+      <text x="312" y="38" font-weight="700" font-size="13">Appointment</text><text x="530" y="38" text-anchor="end" fill="#0f7b7b" font-size="10">Step 5</text>
+      <text x="312" y="64">patient · dentist · bookingType</text><text x="312" y="80">startsAt · endsAt (Myanmar time)</text><text x="312" y="96">status: booked → arrived →</text><text x="312" y="112">  in treatment → completed</text><text x="312" y="128">  / no-show / cancelled</text><text x="312" y="144">cancelReason (required if cancelled)</text><text x="312" y="160" fill="#5a6876">createdBy</text>
+
+      <!-- Rules box -->
+      <rect x="300" y="200" width="240" height="200" rx="8" fill="#fdf1dc" stroke="#b86e00" stroke-dasharray="5 3"/>
+      <text x="312" y="222" font-weight="700" font-size="13" fill="#b86e00">🔒 Rules inside the database</text>
+      <text x="312" y="246">• A dentist can't have two</text><text x="312" y="262">  active bookings that overlap</text>
+      <text x="312" y="284">• Payments: insert only. Changes</text><text x="312" y="300">  and deletes are refused</text>
+      <text x="312" y="322">• Money is whole Kyat; amounts</text><text x="312" y="338">  can't be blank</text>
+      <text x="312" y="360">• Ends after starts; a cancelled</text><text x="312" y="376">  booking must have a reason</text>
+
+      <!-- Payment -->
+      <rect x="300" y="430" width="240" height="116" rx="8" fill="#fff" stroke="#1e7a3c" stroke-width="1.6"/><rect x="300" y="430" width="240" height="26" rx="8" fill="#e4f4e8"/>
+      <text x="312" y="448" font-weight="700" font-size="13">Payment</text><text x="530" y="448" text-anchor="end" fill="#1e7a3c" font-size="10">Step 6</text>
+      <text x="312" y="474">invoice · amount (MMK, + or −)</text><text x="312" y="490">method: cash / card / KBZPay /</text><text x="312" y="506">  WavePay / other</text><text x="312" y="522">reverses (for corrections) · reason</text><text x="312" y="538" fill="#5a6876">receivedBy · receivedAt</text>
+
+      <!-- Dentist -->
+      <rect x="580" y="20" width="230" height="84" rx="8" fill="#fff" stroke="#16324f"/><rect x="580" y="20" width="230" height="26" rx="8" fill="#e7eff8"/>
+      <text x="592" y="38" font-weight="700" font-size="13">Dentist</text><text x="800" y="38" text-anchor="end" fill="#16324f" font-size="10">Step 3</text>
+      <text x="592" y="64">name · calendar colour</text><text x="592" y="80">active / inactive</text><text x="592" y="96" fill="#5a6876">archivedAt</text>
+      <!-- BookingType -->
+      <rect x="580" y="200" width="230" height="100" rx="8" fill="#fff" stroke="#16324f"/><rect x="580" y="200" width="230" height="26" rx="8" fill="#e7eff8"/>
+      <text x="592" y="218" font-weight="700" font-size="13">BookingType</text><text x="800" y="218" text-anchor="end" fill="#16324f" font-size="10">Step 4</text>
+      <text x="592" y="244">name (Checkup, Filling…)</text><text x="592" y="260">default length (minutes)</text><text x="592" y="276">default price (MMK) · colour</text><text x="592" y="292" fill="#5a6876">active</text>
+      <!-- Staff -->
+      <rect x="580" y="340" width="230" height="84" rx="8" fill="#fff" stroke="#5a6876"/><rect x="580" y="340" width="230" height="26" rx="8" fill="#f5f8fa"/>
+      <text x="592" y="358" font-weight="700" font-size="13">Staff (Neon Auth)</text><text x="800" y="358" text-anchor="end" fill="#1e7a3c" font-size="10">Built</text>
+      <text x="592" y="384">name · email · password (scrambled)</text><text x="592" y="400">role: admin / receptionist</text><text x="592" y="416" fill="#5a6876">neon_auth schema</text>
+      <!-- AuditLog -->
+      <rect x="580" y="454" width="230" height="92" rx="8" fill="#fff" stroke="#5a6876"/><rect x="580" y="454" width="230" height="26" rx="8" fill="#f5f8fa"/>
+      <text x="592" y="472" font-weight="700" font-size="13">AuditLog</text><text x="800" y="472" text-anchor="end" fill="#5a6876" font-size="10">Step 2 →</text>
+      <text x="592" y="498">who (staff) · when</text><text x="592" y="514">what: table, record, action</text><text x="592" y="530">before → after</text>
+
+      <!-- WeeklyShift -->
+      <rect x="850" y="20" width="230" height="84" rx="8" fill="#fff" stroke="#16324f"/><rect x="850" y="20" width="230" height="26" rx="8" fill="#e7eff8"/>
+      <text x="862" y="38" font-weight="700" font-size="13">WeeklyShift</text>
+      <text x="862" y="64">dentist · weekday</text><text x="862" y="80">start time · end time</text><text x="862" y="96" fill="#5a6876">e.g. Mon 09:00–17:00</text>
+      <!-- ShiftException -->
+      <rect x="850" y="120" width="230" height="84" rx="8" fill="#fff" stroke="#16324f"/><rect x="850" y="120" width="230" height="26" rx="8" fill="#e7eff8"/>
+      <text x="862" y="138" font-weight="700" font-size="13">ShiftException</text>
+      <text x="862" y="164">dentist · date</text><text x="862" y="180">kind: leave / day off / extra shift</text><text x="862" y="196">times (for extra shifts)</text>
+      <!-- BookingTypeDentist -->
+      <rect x="850" y="216" width="230" height="68" rx="8" fill="#fff" stroke="#16324f"/><rect x="850" y="216" width="230" height="26" rx="8" fill="#e7eff8"/>
+      <text x="862" y="234" font-weight="700" font-size="13">BookingTypeDentist</text>
+      <text x="862" y="260">booking type · dentist</text><text x="862" y="276" fill="#5a6876">"who can do this treatment"</text>
+    </g>
+    <g stroke="#5a6876" stroke-width="1.4" fill="none">
+      <path d="M140 152 V183" marker-end="url(#ar2)"/>
+      <path d="M260 70 H298" marker-end="url(#ar2)"/>
+      <path d="M540 60 H578" marker-end="url(#ar2)"/>
+      <path d="M540 140 H560 V240 H578" marker-end="url(#ar2)"/>
+      <path d="M810 55 H848" marker-end="url(#ar2)"/>
+      <path d="M810 85 H830 V160 H848" marker-end="url(#ar2)"/>
+      <path d="M810 250 H848" marker-end="url(#ar2)"/>
+      <path d="M810 95 H838 V236 H848"/>
+      <path d="M20 120 H8 V350 H18" marker-end="url(#ar2)"/>
+      <path d="M300 150 H280 V340 H262" marker-end="url(#ar2)"/>
+      <path d="M140 400 V438" marker-end="url(#ar2)"/>
+      <path d="M262 380 H286 V485 H298" marker-end="url(#ar2)"/>
+      <path d="M695 424 V452" marker-end="url(#ar2)"/>
+    </g>
+  </svg>
+  <div class="footer"><span>Dental Clinic Reception App · Technical plan</span><span>5</span></div>
+</section>
+
+<!-- 6. SAFETY -->
+<section class="page">
+  <p class="kicker">5 · Safety and accuracy</p>
+  <h2>How each promise is kept, and where</h2>
+  <p class="lead">Important rules are enforced in more than one place. If a screen has a bug, the server catches it; if two things happen at once, the database catches it.</p>
+  <table>
+    <tr><th style="width:26%">Promise</th><th>How it is enforced</th><th style="width:22%">Where</th></tr>
+    <tr><td><b>Only staff get in</b></td><td>Door lock on every page; public sign-up switched off; login cookie signed with a secret key; accounts without a role see "No access"</td><td><span class="tag t-server">SERVER</span> <span class="tag t-db">NEON AUTH</span></td></tr>
+    <tr><td><b>Only admin changes prices and setup</b></td><td>Role checked on the server for every admin page and action, not only by hiding buttons</td><td><span class="tag t-server">SERVER</span></td></tr>
+    <tr><td><b>No double bookings</b></td><td>Database "exclusion" rule: two active bookings for the same dentist can't overlap in time. The screen warns first; the database refuses anyway</td><td><span class="tag t-screen">SCREEN</span> <span class="tag t-db">DATABASE</span></td></tr>
+    <tr><td><b>Totals always add up</b></td><td>Payments are insert-only (a database trigger refuses changes and deletes). Mistakes are fixed by a reversal payment linked to the original, with a reason</td><td><span class="tag t-server">SERVER</span> <span class="tag t-db">DATABASE</span></td></tr>
+    <tr><td><b>No rounding errors</b></td><td>Money stored as whole Kyat (integers), never decimals</td><td><span class="tag t-db">DATABASE</span></td></tr>
+    <tr><td><b>Nothing is lost</b></td><td>Records are hidden (archivedAt) instead of deleted; audit log of who changed what; Neon point-in-time restore and daily backups</td><td><span class="tag t-db">DATABASE</span> <span class="tag t-db">NEON</span></td></tr>
+    <tr><td><b>Clean input</b></td><td>Every form checked with clear messages (Myanmar phone format, DD/MM/YYYY dates, required fields); checked again on the server before saving</td><td><span class="tag t-screen">SCREEN</span> <span class="tag t-server">SERVER</span></td></tr>
+    <tr><td><b>Duplicate patients spotted</b></td><td>Warning when the phone, or the name and date of birth, already exist (the receptionist decides)</td><td><span class="tag t-server">SERVER</span></td></tr>
+    <tr><td><b>Medical alerts not missed</b></td><td>Shown prominently at booking, check-in and on the Today screen</td><td><span class="tag t-screen">SCREEN</span></td></tr>
+    <tr><td><b>Correct times</b></td><td>Stored with time zone, always shown in Myanmar time (Asia/Yangon)</td><td><span class="tag t-db">DATABASE</span> <span class="tag t-screen">SCREEN</span></td></tr>
+    <tr><td><b>Secrets stay secret</b></td><td>Passwords scrambled by Neon Auth; database and cookie secrets only in .env.local (not in Git); GitHub repository is private</td><td><span class="tag t-server">SERVER</span></td></tr>
+  </table>
+  <div class="footer"><span>Dental Clinic Reception App · Technical plan</span><span>6</span></div>
+</section>
+
+<!-- 7. STACK & OPERATIONS -->
+<section class="page">
+  <p class="kicker">6 · Technology and running it</p>
+  <h2>The tools, in plain words</h2>
+  <div class="grid g2" style="margin-top:6px">
+    <table>
+      <tr><th>Tool</th><th>What it does for us</th></tr>
+      <tr><td><b>Next.js 16</b></td><td>Builds the screens and the server code in one project</td></tr>
+      <tr><td><b>TypeScript</b></td><td>JavaScript with checks that catch many mistakes before the app runs</td></tr>
+      <tr><td><b>React</b></td><td>The way screens are made from reusable parts</td></tr>
+      <tr><td><b>Tailwind CSS + shadcn/ui</b></td><td>Clean, consistent buttons, forms and layouts</td></tr>
+      <tr><td><b>next-intl</b></td><td>Keeps all text in translation files (English, then Burmese)</td></tr>
+      <tr><td><b>PostgreSQL 18 on Neon</b></td><td>The database: reliable, standard, with backups and test copies</td></tr>
+      <tr><td><b>Neon Auth</b></td><td>Staff accounts, passwords and sessions, managed for us</td></tr>
+      <tr><td><b>Prisma</b> <span class="tag t-next">Step 2</span></td><td>A readable file that describes every table; creates and updates the tables safely ("migrations")</td></tr>
+      <tr><td><b>Git + GitHub</b></td><td>Saves every version of the code; private online copy</td></tr>
+      <tr><td><b>Playwright + Edge</b></td><td>Automatic browser tests that click through the app like a person</td></tr>
+    </table>
+    <div class="grid" style="gap:10px; align-content:start">
+      <div class="card tint"><h3>Where things run</h3>
+        <ul>
+          <li><b>Now:</b> on the developer's computer (http://localhost:3000), using the real Neon database</li>
+          <li><b>Step 9:</b> online on a cloud host (planned: Vercel, Singapore), with automatic deploys from GitHub</li>
+          <li><b>Database:</b> Neon project <i>dental-clinic</i>, branch <i>production</i>, Singapore</li>
+        </ul></div>
+      <div class="card tint"><h3>Changing the database safely</h3>
+        <ul>
+          <li>Table changes are written as code (Prisma migrations) and saved in Git</li>
+          <li>Tried first on a Neon <b>test branch</b>, a copy of the data, then applied to production</li>
+        </ul></div>
+      <div class="card tint"><h3>Backups and recovery</h3>
+        <ul>
+          <li>Neon keeps history, so the database can be restored to an earlier moment</li>
+          <li>Plus a scheduled daily backup copy (set up in Step 9)</li>
+        </ul></div>
+      <div class="callout warn"><b>Costs:</b> Neon, Vercel and GitHub all have free plans that fit a small clinic to start. Production email for password resets (custom SMTP) and paid plans for longer backup history may be added later.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Dental Clinic Reception App · Technical plan</span><span>7</span></div>
+</section>
+
+<!-- 8. ROADMAP -->
+<section class="page">
+  <p class="kicker">7 · Roadmap</p>
+  <h2>Ten steps, each finished and tested before the next</h2>
+  <div class="road">
+    <div class="done"><div class="n">0</div><b>Setup</b><br>Project, Git, GitHub, Neon database<br><span class="tag t-done">Done</span></div>
+    <div class="done"><div class="n">1</div><b>Login</b><br>Admin &amp; receptionist roles, sign-up off<br><span class="tag t-done">Done</span></div>
+    <div class="now"><div class="n">2</div><b>Patients</b><br>List, search, add/edit, duplicates, medical alerts<br><span class="tag t-next">Next</span></div>
+    <div><div class="n">3</div><b>Dentists</b><br>Weekly shifts, leave and extra shifts</div>
+    <div><div class="n">4</div><b>Booking types</b><br>Length, price, colour, who can do it</div>
+    <div><div class="n">5</div><b>Calendar</b><br>Booking, no double booking, dentist suggestion</div>
+    <div><div class="n">6</div><b>Payments</b><br>Invoices, reversals, receipts, balances</div>
+    <div><div class="n">7</div><b>Today</b><br>Front-desk home screen, daily money summary</div>
+    <div><div class="n">8</div><b>Burmese</b><br>Full translation, Myanmar font</div>
+    <div><div class="n">9</div><b>Go live</b><br>Online hosting, backups, final testing</div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>Next up: Step 2, Patients</h3>
+      <ul>
+        <li>Add Prisma and create the first tables: <b>Patient</b>, <b>MedicalAlert</b>, <b>AuditLog</b></li>
+        <li>Patient list with fast search by name or phone</li>
+        <li>Add / edit form: every field checked (Myanmar phone, DD/MM/YYYY date of birth)</li>
+        <li>Duplicate warning (same phone, or same name and birth date)</li>
+        <li>Medical alerts shown in red, impossible to miss</li>
+        <li>Hide (archive) instead of delete; every change recorded in the audit log</li>
+      </ul></div>
+    <div class="card"><h3>After the first version (later ideas)</h3>
+      <ul>
+        <li>SMS or Viber appointment reminders</li>
+        <li>Reports: income per month, per dentist, per treatment; no-show rate</li>
+        <li>Tooth chart and treatment records</li>
+        <li>Online booking for patients</li>
+        <li>Installable desktop app</li>
+        <li>A "Staff" screen for the admin to add accounts and reset passwords</li>
+      </ul></div>
+  </div>
+  <div class="footer"><span>Dental Clinic Reception App · Technical plan · github.com/MyuWaiShin/dental-clinic (private)</span><span>8</span></div>
+</section>
+
+</body>
+</html>
