@@ -4,7 +4,16 @@
     "description": "Reception app for the dental clinic"
   },
   "common": {
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "back": "Back",
+    "notRecorded": "Not recorded",
+    "errorTitle": "Something went wrong",
+    "errorBody": "The change was not saved. Check the internet connection and try again.",
+    "tryAgain": "Try again"
   },
   "roles": {
     "admin": "Admin",
@@ -12,6 +21,7 @@
   },
   "nav": {
     "home": "Home",
+    "patients": "Patients",
     "admin": "Admin",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {name} ({role})"
@@ -34,7 +44,8 @@
   },
   "home": {
     "title": "Welcome, {name}",
-    "placeholder": "The Today screen will appear here (Step 7)."
+    "placeholder": "The Today screen will appear here (Step 7).",
+    "goToPatients": "Go to patients"
   },
   "admin": {
     "title": "Admin settings",
@@ -43,5 +54,127 @@
   "noAccess": {
     "title": "No access",
     "body": "You are signed in, but your account has not been given a role yet. Ask the clinic admin to set it up."
+  },
+  "fieldErrors": {
+    "required": "This is required.",
+    "tooLong": "This is too long.",
+    "phoneInvalid": "Enter a Myanmar phone number starting with 09 or +959, for example 09 123 456 789.",
+    "dateFormat": "Use the format DD/MM/YYYY, for example 05/09/1985.",
+    "dateInvalid": "This date does not exist. Check the day and month.",
+    "dateInFuture": "The date of birth can't be in the future.",
+    "dateTooOld": "This date is more than 130 years ago. Check the year.",
+    "invalidChoice": "Choose one of the options."
+  },
+  "gender": {
+    "FEMALE": "Female",
+    "MALE": "Male",
+    "OTHER": "Other"
+  },
+  "alertKind": {
+    "ALLERGY": "Allergy",
+    "CONDITION": "Condition",
+    "MEDICATION": "Medication",
+    "OTHER": "Other"
+  },
+  "patients": {
+    "title": "Patients",
+    "newPatient": "New patient",
+    "searchLabel": "Search patients",
+    "searchPlaceholder": "Name, phone, or number (e.g. P-12)",
+    "search": "Search",
+    "showHidden": "Include hidden patients",
+    "recent": "Recently updated",
+    "resultsFor": "Results for “{query}”",
+    "noResults": "No patients found. Check the spelling, or add a new patient.",
+    "limitNote": "Showing the first {count}. Type more to narrow the search.",
+    "number": "No.",
+    "name": "Name",
+    "phone": "Phone",
+    "birthAndAge": "Date of birth",
+    "alerts": "Alerts",
+    "alertCount": "{count, plural, one {# alert} other {# alerts}}",
+    "hidden": "Hidden",
+    "age": "{age, plural, one {# year} other {# years}}"
+  },
+  "patientForm": {
+    "newTitle": "New patient",
+    "editTitle": "Edit patient {number}",
+    "fullName": "Full name",
+    "fullNameHint": "As the patient writes it. Burmese or English.",
+    "dateOfBirth": "Date of birth",
+    "dateOfBirthHint": "DD/MM/YYYY. Leave empty if not known.",
+    "gender": "Gender",
+    "phone": "Phone",
+    "phoneHint": "09… or +959…",
+    "address": "Address",
+    "emergencyContactName": "Emergency contact name",
+    "emergencyContactPhone": "Emergency contact phone",
+    "notes": "Notes",
+    "notesHint": "Anything the front desk should know. Medical alerts go on the patient page.",
+    "required": "required",
+    "fixErrors": "Please correct the highlighted fields.",
+    "duplicatesTitle": "This may be a patient who is already registered",
+    "duplicatesBody": "Check the list below. If one of these is the same person, open their record instead of creating a copy.",
+    "duplicateReason": {
+      "phone": "Same phone number",
+      "nameAndBirth": "Same name and date of birth"
+    },
+    "duplicateHidden": "hidden",
+    "duplicateOpen": "Open",
+    "duplicatesConfirm": "I have checked: this is a different person. Save anyway.",
+    "formErrors": {
+      "saveFailed": "The patient could not be saved. Check the internet connection and try again.",
+      "notFound": "This patient no longer exists.",
+      "isHidden": "This patient is hidden. Restore them before editing.",
+      "changedElsewhere": "Someone else changed this patient while you were editing. Reload the page to see their changes, then make yours again."
+    }
+  },
+  "patient": {
+    "number": "Patient {number}",
+    "hiddenBanner": "This patient is hidden. They don't appear in searches unless “Include hidden patients” is ticked.",
+    "hiddenSince": "Hidden on {date}",
+    "details": "Details",
+    "contact": "Contact",
+    "emergencyContact": "Emergency contact",
+    "noAlerts": "No medical alerts recorded.",
+    "alertsTitle": "Medical alerts",
+    "addAlert": "Add medical alert",
+    "alertKind": "Type",
+    "alertKindChoose": "Choose…",
+    "alertDetails": "Details",
+    "alertDetailsPlaceholder": "e.g. Penicillin: rash and swelling",
+    "alertAdd": "Add alert",
+    "alertAdding": "Adding…",
+    "alertSaveFailed": "The alert could not be saved. Try again.",
+    "alertRemove": "Remove",
+    "alertRemoveTitle": "Remove this medical alert?",
+    "alertRemoveBody": "“{details}” will no longer be shown. It stays in the patient's history.",
+    "hide": "Hide patient",
+    "hideTitle": "Hide {name}?",
+    "hideBody": "The patient will no longer appear in searches or bookings. Nothing is deleted, and you can restore them at any time.",
+    "restore": "Restore patient",
+    "restoreTitle": "Restore {name}?",
+    "restoreBody": "The patient will appear in searches and bookings again.",
+    "visitsTitle": "Visits and balance",
+    "visitsPlaceholder": "Visit history arrives with the calendar (Step 5); balances with payments (Step 6).",
+    "historyTitle": "History",
+    "historyEmpty": "No changes recorded yet.",
+    "historyItem": "{date} · {who}",
+    "historyAction": {
+      "patients": {
+        "CREATE": "Registered the patient",
+        "UPDATE": "Changed: {fields}",
+        "ARCHIVE": "Hid the patient",
+        "RESTORE": "Restored the patient"
+      },
+      "medical_alerts": {
+        "CREATE": "Added a medical alert",
+        "UPDATE": "Changed a medical alert",
+        "ARCHIVE": "Removed a medical alert",
+        "RESTORE": "Restored a medical alert"
+      }
+    },
+    "createdAt": "Registered {date}",
+    "updatedAt": "Last changed {date}"
   }
 }

@@ -1,0 +1,96 @@
+// The description of every table in our database.
+// After changing this file, run `npx prisma migrate dev --name <what-changed>`.
+//
+// Conventions:
+// - Records are never deleted. Hidden records get an `archivedAt` date.
+//   (The database itself also refuses deletes; see the migration SQL.)
+// - Staff are stored by Neon Auth. We keep their id (and name in the audit log).
+// - Money (from Step 6) is whole Kyat in Int columns.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  FEMALE
+  MALE
+  OTHER
+}
+
+enum MedicalAlertKind {
+  ALLERGY
+  CONDITION
+  MEDICATION
+  OTHER
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  ARCHIVE
+  RESTORE
+}
+
+model Patient {
+  id                    String         @id @default(uuid()) @db.Uuid
+  /// Short number shown to staff, e.g. P-000012
+  patientNumber         Int            @unique @default(autoincrement()) @map("patient_number")
+  fullName              String         @map("full_name")
+  dateOfBirth           DateTime?      @map("date_of_birth") @db.Date
+  gender                Gender?
+  /// Always stored as 09… (digits only)
+  phone                 String
+  address               String?
+  emergencyContactName  String?        @map("emergency_contact_name")
+  emergencyContactPhone String?        @map("emergency_contact_phone")
+  notes                 String?
+  archivedAt            DateTime?      @map("archived_at") @db.Timestamptz(3)
+  archivedById          String?        @map("archived_by_id")
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById           String         @map("created_by_id")
+  updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedById           String         @map("updated_by_id")
+  medicalAlerts         MedicalAlert[]
+
+  @@index([phone])
+  @@index([archivedAt, fullName])
+  @@map("patients")
+}
+
+model MedicalAlert {
+  id           String           @id @default(uuid()) @db.Uuid
+  patientId    String           @map("patient_id") @db.Uuid
+  patient      Patient          @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  kind         MedicalAlertKind
+  details      String
+  archivedAt   DateTime?        @map("archived_at") @db.Timestamptz(3)
+  archivedById String?          @map("archived_by_id")
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById  String           @map("created_by_id")
+
+  @@index([patientId])
+  @@map("medical_alerts")
+}
+
+/// Who changed what, and when. Rows can only be added, never changed or deleted.
+model AuditLog {
+  id        BigInt      @id @default(autoincrement())
+  at        DateTime    @default(now()) @db.Timestamptz(3)
+  actorId   String      @map("actor_id")
+  actorName String      @map("actor_name")
+  action    AuditAction
+  /// Table name, e.g. "patients"
+  entity    String
+  entityId  String      @map("entity_id")
+  /// For updates: { field: [before, after] }. For creates: the new values.
+  changes   Json?
+
+  @@index([entity, entityId])
+  @@index([at])
+  @@map("audit_log")
+}

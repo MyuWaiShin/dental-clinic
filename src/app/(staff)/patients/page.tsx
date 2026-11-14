@@ -1,0 +1,121 @@
+// Patient list with search. The search box is a plain form, so it works
+// with Enter and the browser's back button.
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { getStaff } from "@/lib/auth/staff";
+import { searchPatients } from "@/lib/patients/queries";
+import { StaffHeader } from "@/components/staff-header";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ageInYears, formatCalendarDate } from "@/lib/dates";
+import { patientLabel } from "@/lib/patients/format";
+
+export default async function PatientsPage({ searchParams }: PageProps<"/patients">) {
+  const staff = await getStaff();
+  const t = await getTranslations("patients");
+  const params = await searchParams;
+  const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
+  const includeHidden = params.hidden === "1";
+
+  const patients = await searchPatients(q, includeHidden);
+
+  return (
+    <>
+      <StaffHeader staff={staff} />
+      <main className="flex flex-col gap-4 p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <Link href="/patients/new" className={buttonVariants({ className: "ml-auto" })}>
+            {t("newPatient")}
+          </Link>
+        </div>
+
+        <form role="search" className="flex flex-wrap items-center gap-3" action="/patients">
+          <label htmlFor="q" className="sr-only">
+            {t("searchLabel")}
+          </label>
+          <Input
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder={t("searchPlaceholder")}
+            autoFocus
+            autoComplete="off"
+            className="max-w-md"
+          />
+          <Button type="submit" variant="outline">
+            {t("search")}
+          </Button>
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <input type="checkbox" name="hidden" value="1" defaultChecked={includeHidden} className="size-4" />
+            {t("showHidden")}
+          </label>
+        </form>
+
+        <p className="text-sm text-muted-foreground">
+          {q ? t("resultsFor", { query: q }) : t("recent")}
+        </p>
+
+        {patients.length === 0 ? (
+          <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("noResults")}</p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t("number")}</TableHead>
+                <TableHead>{t("name")}</TableHead>
+                <TableHead>{t("phone")}</TableHead>
+                <TableHead>{t("birthAndAge")}</TableHead>
+                <TableHead>{t("alerts")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {patients.map((p) => (
+                <TableRow key={p.id} className={p.archivedAt ? "opacity-60" : undefined}>
+                  <TableCell className="font-mono text-xs">{patientLabel(p.patientNumber)}</TableCell>
+                  <TableCell>
+                    <Link href={`/patients/${p.id}`} className="font-medium underline-offset-4 hover:underline">
+                      {p.fullName}
+                    </Link>
+                    {p.archivedAt && (
+                      <Badge variant="outline" className="ml-2">
+                        {t("hidden")}
+                      </Badge>
+                    )}
+                  </TableCell>
+                  <TableCell>{p.phone}</TableCell>
+                  <TableCell>
+                    {p.dateOfBirth
+                      ? `${formatCalendarDate(p.dateOfBirth)} (${t("age", { age: ageInYears(p.dateOfBirth) })})`
+                      : "—"}
+                  </TableCell>
+                  <TableCell>
+                    {p._count.medicalAlerts > 0 && (
+                      <Badge variant="destructive">
+                        ⚠ {t("alertCount", { count: p._count.medicalAlerts })}
+                      </Badge>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+        {patients.length === 50 && (
+          <p className="text-sm text-muted-foreground">{t("limitNote", { count: 50 })}</p>
+        )}
+      </main>
+    </>
+  );
+}

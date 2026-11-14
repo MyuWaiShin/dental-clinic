@@ -1,5 +1,7 @@
 // Home page for signed-in staff. The Today screen replaces this in Step 7.
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { buttonVariants } from "@/components/ui/button";
 import { getStaff } from "@/lib/auth/staff";
 import { StaffHeader } from "@/components/staff-header";
 
@@ -15,6 +17,9 @@ export default async function HomePage() {
           {t("title", { name: staff.name })}
         </h1>
         <p className="text-muted-foreground">{t("placeholder")}</p>
+        <Link href="/patients" className={buttonVariants({ className: "self-start" })}>
+          {t("goToPatients")}
+        </Link>
       </main>
     </>
   );

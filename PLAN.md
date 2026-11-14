@@ -122,3 +122,19 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
     - To add a staff member later: `neon neon-auth config email-password update --disable-sign-up false`, then `npm run create-staff` in your own terminal, then `neon neon-auth user set-role <user-id> --roles receptionist` (or `admin`), then switch sign-up off again with `--disable-sign-up true`. (A "Staff" admin screen can replace this later.)
     - A role change can take up to 5 minutes to reach someone who is already signed in (the login is cached in their cookie). Signing them out and in again applies it at once.
     - The cookie secret `NEON_AUTH_COOKIE_SECRET` is in `.env.local` only. When the app goes online (Step 9) it must be set there too.
+- [x] Step 2: patients
+  - [x] Prisma 7.10.1 added (`prisma/schema.prisma`, `prisma.config.ts`), connected through `pg` with `@prisma/adapter-pg`. Migrations use the direct connection (`DATABASE_URL_UNPOOLED`)
+  - [x] Tables: `patients`, `medical_alerts`, `audit_log` (migration `20261114193852_patients_and_audit`)
+  - [x] Database rules: name not blank; phones stored as `09` + 7–9 digits; patients and alerts can't be deleted; audit log can't be changed, deleted or emptied (all tested)
+  - [x] Patient list with search by name (Burmese works), phone (09… or +959…), or number (P-12); "include hidden" option
+  - [x] Add / edit form: every field checked with clear messages; DD/MM/YYYY dates (impossible and future dates refused); phones normalised to 09…
+  - [x] Duplicate warning (same phone, or same name and date of birth); must tick "different person" to save anyway
+  - [x] Medical alerts (allergy / condition / medication / other) shown first in a red box; removing one asks for confirmation and keeps it in history
+  - [x] Hide and restore patients (with confirmation); nothing is deleted
+  - [x] Audit log written in the same transaction as every change; history shown on the patient page
+  - [x] Two people editing the same patient: the second is warned instead of overwriting
+  - [x] Tested on a Neon test branch `e2e-step2` (43 browser checks, all passed); production data untouched
+  - Notes:
+    - After changing `prisma/schema.prisma`: `npx prisma migrate dev --name <what-changed>` (creates and applies a migration), then commit the new folder in `prisma/migrations`.
+    - Test on a branch first: `neon checkout <name> --create`, test, then `neon checkout production` to switch back. New branches delete themselves after 7 days (`neon.ts`).
+    - `npm install` runs `prisma generate` automatically (the generated code in `src/generated/` is not in Git).

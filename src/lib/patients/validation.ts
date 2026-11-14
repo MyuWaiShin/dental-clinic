@@ -1,0 +1,153 @@
+// Checks the patient form. Runs on the server before anything is saved.
+// Each problem is a short code (e.g. "phoneInvalid"); the screen turns the
+// code into a translated message, so no English text lives here.
+import { z } from "zod";
+import { Gender } from "@/generated/prisma/enums";
+import { normalizeMyanmarPhone } from "@/lib/phone";
+import { ageInYears, parseDayMonthYear, todayInClinic } from "@/lib/dates";
+
+export const PATIENT_FIELDS = [
+  "fullName",
+  "dateOfBirth",
+  "gender",
+  "phone",
+  "address",
+  "emergencyContactName",
+  "emergencyContactPhone",
+  "notes",
+] as const;
+
+export type PatientField = (typeof PATIENT_FIELDS)[number];
+
+export type FieldError =
+  | "required"
+  | "tooLong"
+  | "phoneInvalid"
+  | "dateFormat"
+  | "dateInvalid"
+  | "dateInFuture"
+  | "dateTooOld"
+  | "invalidChoice";
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, "tooLong")
+    .transform((s) => (s === "" ? null : s));
+
+const requiredText = (max: number) =>
+  z.string().trim().min(1, "required").max(max, "tooLong");
+
+const myanmarPhone = z
+  .string()
+  .trim()
+  .min(1, "required")
+  .transform((value, ctx) => {
+    const phone = normalizeMyanmarPhone(value);
+    if (!phone) {
+      ctx.addIssue({ code: "custom", message: "phoneInvalid" });
+      return z.NEVER;
+    }
+    return phone;
+  });
+
+const optionalMyanmarPhone = z
+  .string()
+  .trim()
+  .transform((value, ctx) => {
+    if (value === "") return null;
+    const phone = normalizeMyanmarPhone(value);
+    if (!phone) {
+      ctx.addIssue({ code: "custom", message: "phoneInvalid" });
+      return z.NEVER;
+    }
+    return phone;
+  });
+
+const dateOfBirth = z
+  .string()
+  .trim()
+  .transform((value, ctx) => {
+    if (value === "") return null;
+    const parsed = parseDayMonthYear(value);
+    if (!parsed.ok) {
+      ctx.addIssue({ code: "custom", message: parsed.error });
+      return z.NEVER;
+    }
+    const today = todayInClinic();
+    if (parsed.date > today) {
+      ctx.addIssue({ code: "custom", message: "dateInFuture" });
+      return z.NEVER;
+    }
+    if (ageInYears(parsed.date, today) > 130) {
+      ctx.addIssue({ code: "custom", message: "dateTooOld" });
+      return z.NEVER;
+    }
+    return parsed.date;
+  });
+
+const gender = z
+  .string()
+  .transform((value, ctx) => {
+    if (value === "") return null;
+    if (!(Object.values(Gender) as string[]).includes(value)) {
+      ctx.addIssue({ code: "custom", message: "invalidChoice" });
+      return z.NEVER;
+    }
+    return value as Gender;
+  });
+
+const patientSchema = z.object({
+  fullName: requiredText(200),
+  dateOfBirth,
+  gender,
+  phone: myanmarPhone,
+  address: optionalText(500),
+  emergencyContactName: optionalText(200),
+  emergencyContactPhone: optionalMyanmarPhone,
+  notes: optionalText(2000),
+});
+
+export type PatientInput = z.output<typeof patientSchema>;
+
+/** Reads the form fields as text (missing fields become ""). */
+export function readPatientForm(formData: FormData): Record<PatientField, string> {
+  return Object.fromEntries(
+    PATIENT_FIELDS.map((f) => [f, String(formData.get(f) ?? "")]),
+  ) as Record<PatientField, string>;
+}
+
+export function validatePatient(
+  values: Record<PatientField, string>,
+):
+  | { ok: true; data: PatientInput }
+  | { ok: false; errors: Partial<Record<PatientField, FieldError>> } {
+  const result = patientSchema.safeParse(values);
+  if (result.success) return { ok: true, data: result.data };
+
+  const errors: Partial<Record<PatientField, FieldError>> = {};
+  for (const issue of result.error.issues) {
+    const field = issue.path[0] as PatientField;
+    if (!errors[field]) errors[field] = issue.message as FieldError;
+  }
+  return { ok: false, errors };
+}
+
+// ---- Medical alerts ----
+
+export type AlertField = "kind" | "details";
+
+export function validateAlert(formData: FormData):
+  | { ok: true; data: { kind: string; details: string } }
+  | { ok: false; errors: Partial<Record<AlertField, FieldError>> } {
+  const kind = String(formData.get("kind") ?? "");
+  const details = String(formData.get("details") ?? "").trim();
+  const errors: Partial<Record<AlertField, FieldError>> = {};
+  if (!["ALLERGY", "CONDITION", "MEDICATION", "OTHER"].includes(kind)) {
+    errors.kind = kind ? "invalidChoice" : "required";
+  }
+  if (!details) errors.details = "required";
+  else if (details.length > 500) errors.details = "tooLong";
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: { kind, details } };
+}
