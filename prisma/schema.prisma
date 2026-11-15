@@ -94,3 +94,78 @@ model AuditLog {
   @@index([at])
   @@map("audit_log")
 }
+
+// ---------------------------------------------------------------------------
+// Step 3: dentists and when they work
+// ---------------------------------------------------------------------------
+// Times of day are stored as "minutes after midnight" in clinic time
+// (Asia/Yangon): 9:00 = 540, 17:30 = 1050. Whole numbers, no time zones.
+
+enum DentistExceptionKind {
+  /// Not working: a whole day, several days, or part of one day
+  LEAVE
+  /// Working extra hours on one date, outside the weekly schedule
+  EXTRA_SHIFT
+}
+
+model Dentist {
+  id           String             @id @default(uuid()) @db.Uuid
+  name         String
+  /// Colour on the calendar, e.g. "#2563eb" (chosen from a fixed list)
+  color        String
+  /// Inactive dentists (e.g. left the clinic) get no new bookings but stay in history
+  active       Boolean            @default(true)
+  archivedAt   DateTime?          @map("archived_at") @db.Timestamptz(3)
+  archivedById String?            @map("archived_by_id")
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById  String             @map("created_by_id")
+  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedById  String             @map("updated_by_id")
+  shifts       DentistShift[]
+  exceptions   DentistException[]
+
+  @@index([archivedAt, name])
+  @@map("dentists")
+}
+
+/// The weekly schedule: one row per working block, e.g. Monday 09:00-17:00.
+/// Changing hours = remove the old block and add a new one (history is kept).
+model DentistShift {
+  id           String    @id @default(uuid()) @db.Uuid
+  dentistId    String    @map("dentist_id") @db.Uuid
+  dentist      Dentist   @relation(fields: [dentistId], references: [id], onDelete: Restrict)
+  /// 1 = Monday … 7 = Sunday
+  weekday      Int
+  startMinute  Int       @map("start_minute")
+  endMinute    Int       @map("end_minute")
+  archivedAt   DateTime? @map("archived_at") @db.Timestamptz(3)
+  archivedById String?   @map("archived_by_id")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById  String    @map("created_by_id")
+
+  @@index([dentistId])
+  @@map("dentist_shifts")
+}
+
+/// Changes to the weekly schedule on particular dates: leave, or an extra shift.
+model DentistException {
+  id           String               @id @default(uuid()) @db.Uuid
+  dentistId    String               @map("dentist_id") @db.Uuid
+  dentist      Dentist              @relation(fields: [dentistId], references: [id], onDelete: Restrict)
+  kind         DentistExceptionKind
+  /// First and last date (the same date for a single day)
+  startDate    DateTime             @map("start_date") @db.Date
+  endDate      DateTime             @map("end_date") @db.Date
+  /// Empty for whole days. Set for an extra shift, or leave for part of a day.
+  startMinute  Int?                 @map("start_minute")
+  endMinute    Int?                 @map("end_minute")
+  note         String?
+  archivedAt   DateTime?            @map("archived_at") @db.Timestamptz(3)
+  archivedById String?              @map("archived_by_id")
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById  String               @map("created_by_id")
+
+  @@index([dentistId, startDate])
+  @@index([startDate, endDate])
+  @@map("dentist_exceptions")
+}

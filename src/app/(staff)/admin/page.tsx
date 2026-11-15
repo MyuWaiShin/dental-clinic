@@ -19,9 +19,17 @@ export default async function AdminPage() {
       <main className="flex flex-col gap-2 p-4">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("placeholder")}</p>
-        <Link href="/admin/deleted-patients" className={buttonVariants({ variant: "outline", className: "self-start" })}>
-          {t("deletedPatients")}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/dentists" className={buttonVariants({ variant: "outline" })}>
+            {t("manageDentists")}
+          </Link>
+          <Link href="/admin/deleted-patients" className={buttonVariants({ variant: "outline" })}>
+            {t("deletedPatients")}
+          </Link>
+          <Link href="/admin/deleted-dentists" className={buttonVariants({ variant: "outline" })}>
+            {t("deletedDentists")}
+          </Link>
+        </div>
       </main>
     </>
   );

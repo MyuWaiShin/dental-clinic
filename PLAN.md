@@ -139,3 +139,18 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
     - Test on a branch first: `neon checkout <name> --create`, test, then `neon checkout production` to switch back. New branches delete themselves after 7 days (`neon.ts`).
     - `npm install` runs `prisma generate` automatically (the generated code in `src/generated/` is not in Git).
     - Neon sleeps after 5 idle minutes and takes ~3–5 s to wake. Prisma now waits up to 10 s for a connection (`src/lib/prisma.ts`), so the first save of the day no longer fails. Re-check any time with `npx tsx --env-file=.env.local scripts/check-cold-start.mts 10000` (read-only).
+- [x] Step 3: dentists, weekly shifts and leave
+  - [x] Dentist list (`/dentists`) with name, calendar colour (fixed list of 10; no red, which means "medical alert"), active / inactive
+  - [x] Admin only: add / edit dentists and weekly hours. Any staff: record leave and extra shifts (the front desk is usually first to hear "Dr. A is ill today")
+  - [x] Weekly hours: the same times on several days in one go (e.g. Mon/Wed/Fri 09:00–17:00); a lunch break = two blocks. Times are chosen from a list (every 15 min, 06:00–22:00), so they can't be mistyped
+  - [x] Leave: one day, several days, or part of one day. Extra shifts: one date with times. Leave always wins over an extra shift
+  - [x] "Who is working" for any date (today by default, previous / next day buttons), and a 14-day view on each dentist's page
+  - [x] The rules are worked out in one place, `src/lib/dentists/schedule.ts` (`workingIntervals`, `isWorkingDuring`); the calendar and automatic dentist choice in Step 5 will use the same code
+  - [x] Database rules: no overlapping weekly hours or extra shifts for the same dentist, no two dentists with the same name, times within the day, nothing can be deleted (removed hours / leave keep their row with `archived_at`)
+  - [x] Delete dentist (admin, asks first) and restore from Admin → Deleted dentists; restore is refused if another dentist now has the same name
+  - [x] History on each dentist page (who added / removed which hours or leave)
+  - [x] Tested: 27 automatic tests (`npm test`), 12 database rule checks, 35 browser checks on test branch `e2e-step3`; all passed
+  - Notes:
+    - `npm test` runs the automatic tests (files ending in `.test.ts`).
+    - Changing a dentist's hours = remove the old block and add a new one, so history is kept.
+    - For Step 5: removing hours, adding leave or making a dentist inactive should warn if they already have appointments in that time.

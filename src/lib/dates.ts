@@ -73,3 +73,13 @@ export function ageInYears(birth: Date, today: Date = todayInClinic()): number {
   if (beforeBirthday) age -= 1;
   return age;
 }
+
+/** A calendar date moved by a number of days (negative goes back). */
+export function addDays(date: Date, days: number): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + days));
+}
+
+/** A calendar date for a web address, e.g. ?date=16-11-2026. */
+export function toDateParam(date: Date): string {
+  return formatCalendarDate(date).replaceAll("/", "-");
+}

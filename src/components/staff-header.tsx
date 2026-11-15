@@ -14,6 +14,7 @@ export async function StaffHeader({ staff }: { staff: Staff }) {
       <nav className="flex items-center gap-4 font-medium">
         <Link href="/">{t("home")}</Link>
         <Link href="/patients">{t("patients")}</Link>
+        <Link href="/dentists">{t("dentists")}</Link>
         {staff.role === "admin" && <Link href="/admin">{t("admin")}</Link>}
       </nav>
       <div className="ml-auto flex items-center gap-3 text-sm">

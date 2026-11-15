@@ -24,7 +24,8 @@
     "patients": "Patients",
     "admin": "Admin",
     "signOut": "Sign out",
-    "signedInAs": "Signed in as {name} ({role})"
+    "signedInAs": "Signed in as {name} ({role})",
+    "dentists": "Dentists"
   },
   "signIn": {
     "title": "Sign in",
@@ -49,13 +50,19 @@
   },
   "admin": {
     "title": "Admin settings",
-    "placeholder": "Dentists, booking types and prices will be managed here (Steps 3 and 4).",
+    "placeholder": "Booking types and prices will be managed here (Step 4).",
     "deletedPatients": "Deleted patients",
     "deletedPatientsIntro": "Patients deleted by staff. Restore one if it was deleted by mistake.",
     "deletedNone": "No deleted patients.",
     "deletedOn": "Deleted",
     "deletedBy": "By",
-    "backToAdmin": "Back to admin"
+    "backToAdmin": "Back to admin",
+    "manageDentists": "Dentists and working hours",
+    "deletedDentists": "Deleted dentists",
+    "deletedDentistsIntro": "Dentists deleted by the admin. Restore one if it was deleted by mistake.",
+    "deletedDentistsNone": "No deleted dentists.",
+    "dentistName": "Name",
+    "restoreNameTaken": "This dentist can't be restored: another dentist now has the same name. Rename one of them first."
   },
   "noAccess": {
     "title": "No access",
@@ -69,7 +76,15 @@
     "dateInvalid": "This date does not exist. Check the day and month.",
     "dateInFuture": "The date of birth can't be in the future.",
     "dateTooOld": "This date is more than 130 years ago. Check the year.",
-    "invalidChoice": "Choose one of the options."
+    "invalidChoice": "Choose one of the options.",
+    "nameTaken": "There is already a dentist with this name.",
+    "chooseDay": "Choose at least one day.",
+    "endBeforeStart": "The end time must be after the start time.",
+    "endDateBeforeStart": "The last day can't be before the first day.",
+    "rangeTooLong": "This is longer than a year. Check the dates.",
+    "dateTooFar": "This is more than two years ahead. Check the year.",
+    "dateInPast": "This date has already passed.",
+    "timesOneDay": "Part-day leave is for one day only. Leave the last day empty, or tick “Whole day”."
   },
   "gender": {
     "FEMALE": "Female",
@@ -181,5 +196,168 @@
     "deletedTitle": "This patient was deleted on {date}",
     "deletedBody": "They don't appear in searches or bookings. Restore them to use the record again.",
     "deletedNotice": "This patient has been deleted. Ask the admin if they need to be restored."
+  },
+  "colors": {
+    "blue": "Blue",
+    "green": "Green",
+    "purple": "Purple",
+    "orange": "Orange",
+    "pink": "Pink",
+    "teal": "Teal",
+    "indigo": "Indigo",
+    "brown": "Brown",
+    "olive": "Olive",
+    "grey": "Grey"
+  },
+  "weekday": {
+    "short": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "long": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    }
+  },
+  "dentists": {
+    "title": "Dentists",
+    "newDentist": "New dentist",
+    "rosterTitle": "Who is working: {day} {date}",
+    "today": "Today",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "goToDate": "Go to date",
+    "show": "Show",
+    "noActiveDentists": "No active dentists yet.",
+    "nobodyWorking": "No dentist is working on this day.",
+    "partLeave": "Leave for part of the day",
+    "notWorking": "Not working:",
+    "onLeave": "on leave",
+    "allDentists": "All dentists",
+    "none": "No dentists yet. The admin adds them.",
+    "noneAdmin": "No dentists yet. Add the first one with “New dentist”.",
+    "name": "Name",
+    "weeklyHours": "Weekly hours",
+    "status": "Status",
+    "noHours": "No hours set",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "dentistForm": {
+    "newTitle": "New dentist",
+    "editTitle": "Edit {name}",
+    "name": "Name",
+    "nameHint": "As it should appear on the calendar, e.g. Dr. Aye Aye.",
+    "color": "Colour on the calendar",
+    "active": "Active",
+    "activeHint": "Untick when the dentist no longer works here. Their past appointments stay; they won't be offered for new ones.",
+    "required": "required",
+    "fixErrors": "Please correct the highlighted fields.",
+    "formErrors": {
+      "saveFailed": "The dentist could not be saved. Check the internet connection and try again.",
+      "notFound": "This dentist no longer exists.",
+      "isDeleted": "This dentist has been deleted.",
+      "changedElsewhere": "Someone else changed this dentist while you were editing. Reload the page to see their changes, then make yours again."
+    }
+  },
+  "dentist": {
+    "deletedNotice": "This dentist has been deleted. Ask the admin if they need to be restored.",
+    "restore": "Restore dentist",
+    "restoreTitle": "Restore {name}?",
+    "restoreBody": "The dentist will appear in the list and on the calendar again.",
+    "delete": "Delete dentist",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "{name} will be removed from all screens. If this was a mistake, restore them from Admin → Deleted dentists. If they have just left the clinic, choose Edit and untick “Active” instead.",
+    "deletedTitle": "This dentist was deleted on {date}",
+    "deletedBody": "They don't appear in the list or on the calendar. Restore them to use the record again.",
+    "inactiveNotice": "This dentist is inactive: they are not shown as working and can't get new appointments.",
+    "nextDays": "Next {count} days",
+    "onLeave": "On leave",
+    "notWorking": "Not working",
+    "partLeave": "Leave for part of the day",
+    "weeklyTitle": "Weekly hours",
+    "weeklyNone": "No weekly hours set yet.",
+    "weeklyAdminOnly": "Only the admin can change weekly hours.",
+    "remove": "Remove",
+    "removeShiftTitle": "Remove these weekly hours?",
+    "removeShiftBody": "{day} {hours} will be removed from the weekly schedule from now on. It stays in the history.",
+    "addShift": "Add weekly hours",
+    "shiftDays": "Days",
+    "from": "From",
+    "to": "To",
+    "adding": "Adding…",
+    "addShiftButton": "Add hours",
+    "shiftOverlap": "These hours overlap hours already set on: {days}. Remove the old hours first, or choose other times.",
+    "shiftErrors": {
+      "saveFailed": "The hours could not be saved. Check the internet connection and try again.",
+      "notFound": "This dentist no longer exists."
+    },
+    "exceptionsTitle": "Leave and extra shifts",
+    "exceptionsNone": "No leave or extra shifts coming up.",
+    "kind": {
+      "LEAVE": "Leave",
+      "EXTRA_SHIFT": "Extra shift"
+    },
+    "past": "past",
+    "removeExceptionTitle": {
+      "LEAVE": "Remove this leave?",
+      "EXTRA_SHIFT": "Remove this extra shift?"
+    },
+    "removeExceptionBody": "{what} will be removed. It stays in the history.",
+    "addException": "Add leave or an extra shift",
+    "exceptionKind": "Type",
+    "firstDay": "First day",
+    "date": "Date",
+    "required": "required",
+    "lastDay": "Last day",
+    "lastDayHint": "Leave empty for a single day.",
+    "wholeDay": "Whole day",
+    "note": "Note",
+    "noteHint": "Optional, e.g. “sick” or “conference”.",
+    "addLeaveButton": "Add leave",
+    "addExtraButton": "Add extra shift",
+    "exceptionErrors": {
+      "saveFailed": "This could not be saved. Check the internet connection and try again.",
+      "notFound": "This dentist no longer exists.",
+      "overlapsExtra": "This overlaps another extra shift on the same day. Remove that one first, or choose other times."
+    },
+    "historyTitle": "History",
+    "historyEmpty": "No changes recorded yet.",
+    "historyItem": "{date} · {who}",
+    "field": {
+      "name": "name",
+      "color": "colour",
+      "active": "active/inactive"
+    },
+    "historyAction": {
+      "dentists": {
+        "CREATE": "Added the dentist",
+        "UPDATE": "Changed: {what}",
+        "ARCHIVE": "Deleted the dentist",
+        "RESTORE": "Restored the dentist"
+      },
+      "dentist_shifts": {
+        "CREATE": "Added weekly hours: {what}",
+        "UPDATE": "Changed weekly hours: {what}",
+        "ARCHIVE": "Removed weekly hours: {what}",
+        "RESTORE": "Restored weekly hours: {what}"
+      },
+      "dentist_exceptions": {
+        "CREATE": "Added {what}",
+        "UPDATE": "Changed {what}",
+        "ARCHIVE": "Removed {what}",
+        "RESTORE": "Restored {what}"
+      }
+    }
   }
 }
