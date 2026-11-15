@@ -138,3 +138,4 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
     - After changing `prisma/schema.prisma`: `npx prisma migrate dev --name <what-changed>` (creates and applies a migration), then commit the new folder in `prisma/migrations`.
     - Test on a branch first: `neon checkout <name> --create`, test, then `neon checkout production` to switch back. New branches delete themselves after 7 days (`neon.ts`).
     - `npm install` runs `prisma generate` automatically (the generated code in `src/generated/` is not in Git).
+    - Neon sleeps after 5 idle minutes and takes ~3–5 s to wake. Prisma now waits up to 10 s for a connection (`src/lib/prisma.ts`), so the first save of the day no longer fails. Re-check any time with `npx tsx --env-file=.env.local scripts/check-cold-start.mts 10000` (read-only).
