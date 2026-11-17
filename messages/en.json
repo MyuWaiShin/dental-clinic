@@ -27,7 +27,8 @@
     "signOut": "Sign out",
     "signedInAs": "Signed in as {name} ({role})",
     "dentists": "Dentists",
-    "bookingTypes": "Booking types"
+    "bookingTypes": "Booking types",
+    "menu": "Main menu"
   },
   "signIn": {
     "title": "Sign in",

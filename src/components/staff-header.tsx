@@ -1,8 +1,9 @@
-// The bar at the top of every signed-in page: who is signed in, links, sign out.
-import Link from "next/link";
+// The bar at the top of every signed-in page: the menu (with the current
+// section highlighted), who is signed in, and sign out.
 import { getTranslations } from "next-intl/server";
 import { signOutAction } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
+import { NavLinks } from "@/components/nav-links";
 import type { Staff } from "@/lib/auth/staff";
 
 export async function StaffHeader({ staff }: { staff: Staff }) {
@@ -11,13 +12,16 @@ export async function StaffHeader({ staff }: { staff: Staff }) {
 
   return (
     <header className="flex flex-wrap items-center gap-4 border-b px-4 py-3">
-      <nav className="flex items-center gap-4 font-medium">
-        <Link href="/">{t("home")}</Link>
-        <Link href="/patients">{t("patients")}</Link>
-        <Link href="/dentists">{t("dentists")}</Link>
-        <Link href="/booking-types">{t("bookingTypes")}</Link>
-        {staff.role === "admin" && <Link href="/admin">{t("admin")}</Link>}
-      </nav>
+      <NavLinks
+        label={t("menu")}
+        items={[
+          { href: "/", label: t("home") },
+          { href: "/patients", label: t("patients") },
+          { href: "/dentists", label: t("dentists") },
+          { href: "/booking-types", label: t("bookingTypes") },
+          ...(staff.role === "admin" ? [{ href: "/admin", label: t("admin") }] : []),
+        ]}
+      />
       <div className="ml-auto flex items-center gap-3 text-sm">
         <span className="text-muted-foreground">
           {t("signedInAs", { name: staff.name, role: tRoles(staff.role) })}
