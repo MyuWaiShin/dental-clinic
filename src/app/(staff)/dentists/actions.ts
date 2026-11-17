@@ -17,6 +17,7 @@ import { PG_OVERLAP, PG_UNIQUE, pgErrorCode } from "@/lib/db-errors";
 import {
   readDentistForm,
   readExceptionForm,
+  readShiftForm,
   validateDentist,
   validateException,
   validateShifts,
@@ -180,17 +181,19 @@ export async function addShiftsAction(
   formData: FormData,
 ): Promise<ShiftFormState> {
   const staff = await requireAdmin();
-  const keep = { savedCount: prev.savedCount };
-  const result = validateShifts(formData);
+  const values = readShiftForm(formData);
+  const keep = { values, savedCount: prev.savedCount };
+  const result = validateShifts(values);
   if (!result.ok) return { ...keep, errors: result.errors };
-  const { weekdays, startMinute, endMinute } = result.data;
+  const { weekdays, startMinute, endMinute, validFrom, validUntil } = result.data;
 
   try {
     await prisma.$transaction(async (tx) => {
       const dentist = await tx.dentist.findUnique({ where: { id: dentistId } });
       if (!dentist || dentist.archivedAt) throw new Missing();
 
-      // Overlaps with hours already set? Name the days, so it's easy to fix.
+      // Overlaps with hours already set for the same period? Name the days,
+      // so it's easy to fix. (The database checks this too.)
       const clashes = await tx.dentistShift.findMany({
         where: {
           dentistId,
@@ -198,6 +201,9 @@ export async function addShiftsAction(
           weekday: { in: weekdays },
           startMinute: { lt: endMinute },
           endMinute: { gt: startMinute },
+          // the two periods share at least one day
+          ...(validUntil ? { validFrom: { lte: validUntil } } : {}),
+          OR: [{ validUntil: null }, { validUntil: { gte: validFrom } }],
         },
         select: { weekday: true },
       });
@@ -205,13 +211,11 @@ export async function addShiftsAction(
 
       for (const weekday of weekdays) {
         const shift = await tx.dentistShift.create({
-          data: { dentistId, weekday, startMinute, endMinute, createdById: staff.id },
+          data: { dentistId, weekday, startMinute, endMinute, validFrom, validUntil, createdById: staff.id },
         });
         await writeAudit(tx, staff, "CREATE", "dentist_shifts", shift.id, {
           dentistId,
-          weekday,
-          startMinute,
-          endMinute,
+          ...snapshot({ weekday, startMinute, endMinute, validFrom, validUntil }),
         });
       }
     });

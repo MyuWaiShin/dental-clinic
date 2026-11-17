@@ -72,20 +72,52 @@ test("refused: unknown type, note too long", () => {
   assert.equal(errorsOf(check({ startDate: "20/11/2026", note: "x".repeat(201) })).note, "tooLong");
 });
 
+const shiftBase = { weekdays: ["1"], startMinute: "540", endMinute: "1020", validFrom: "", until: "none", untilDate: "" };
+const shift = (v: Partial<typeof shiftBase>) => validateShifts({ ...shiftBase, ...v }, TODAY);
+const shiftErrors = (r: ReturnType<typeof shift>) => (r.ok ? {} : r.errors);
+const iso = (d: Date | null) => d && d.toISOString().slice(0, 10);
+
 test("weekly hours: days and times checked", () => {
-  const fd = (entries: [string, string][]) => {
-    const f = new FormData();
-    for (const [k, v] of entries) f.append(k, v);
-    return f;
-  };
-  const ok = validateShifts(fd([["weekday", "1"], ["weekday", "3"], ["weekday", "5"], ["startMinute", "540"], ["endMinute", "1020"]]));
+  const ok = shift({ weekdays: ["1", "3", "5"] });
   assert.ok(ok.ok);
   assert.deepEqual(ok.data.weekdays, [1, 3, 5]);
-  const none = validateShifts(fd([["startMinute", "540"], ["endMinute", "1020"]]));
-  assert.equal(none.ok ? null : none.errors.weekdays, "chooseDay");
-  const bad = validateShifts(fd([["weekday", "8"], ["startMinute", "1020"], ["endMinute", "540"]]));
-  assert.equal(bad.ok ? null : bad.errors.weekdays, "invalidChoice");
-  assert.equal(bad.ok ? null : bad.errors.endMinute, "endBeforeStart");
+  assert.equal(shiftErrors(shift({ weekdays: [] })).weekdays, "chooseDay");
+  const bad = shift({ weekdays: ["8"], startMinute: "1020", endMinute: "540" });
+  assert.equal(shiftErrors(bad).weekdays, "invalidChoice");
+  assert.equal(shiftErrors(bad).endMinute, "endBeforeStart");
+});
+
+test("weekly hours: start today, no end date by default", () => {
+  const r = shift({});
+  assert.ok(r.ok);
+  assert.equal(iso(r.data.validFrom), "2026-11-15");
+  assert.equal(r.data.validUntil, null);
+});
+
+test("weekly hours: for a period, from a chosen first day", () => {
+  const month = shift({ until: "1m" });
+  assert.ok(month.ok);
+  assert.equal(iso(month.data.validUntil), "2026-12-14");
+  const later = shift({ validFrom: "01/12/2026", until: "2w" });
+  assert.ok(later.ok);
+  assert.equal(iso(later.data.validFrom), "2026-12-01");
+  assert.equal(iso(later.data.validUntil), "2026-12-14");
+});
+
+test("weekly hours: until a typed date", () => {
+  const r = shift({ until: "date", untilDate: "31/01/2027" });
+  assert.ok(r.ok);
+  assert.equal(iso(r.data.validUntil), "2027-01-31");
+  assert.equal(shiftErrors(shift({ until: "date" })).untilDate, "required");
+  assert.equal(shiftErrors(shift({ until: "date", untilDate: "31/02/2027" })).untilDate, "dateInvalid");
+  assert.equal(shiftErrors(shift({ validFrom: "01/12/2026", until: "date", untilDate: "30/11/2026" })).untilDate, "endDateBeforeStart");
+  assert.equal(shiftErrors(shift({ until: "date", untilDate: "31/01/2037" })).untilDate, "untilTooFar");
+});
+
+test("weekly hours refused: start in the past, unknown 'until' choice", () => {
+  assert.equal(shiftErrors(shift({ validFrom: "14/11/2026" })).validFrom, "dateInPast");
+  assert.equal(shiftErrors(shift({ until: "5y" })).until, "invalidChoice");
+  assert.equal(shiftErrors(shift({ until: "" })).until, "required");
 });
 
 test("dentist: name tidied, colour must be from the list", () => {

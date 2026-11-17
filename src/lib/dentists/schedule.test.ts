@@ -2,11 +2,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  calendarHourRange,
   formatMinutes,
   isWorkingDuring,
   isoWeekday,
   mergeIntervals,
   parseTimeOfDay,
+  periodEnd,
+  weeksOfMonth,
+  startOfWeek,
   subtractIntervals,
   workingIntervals,
   type ScheduleException,
@@ -133,4 +137,48 @@ test("times are shown and read as HH:mm", () => {
   assert.equal(parseTimeOfDay("24:15"), null);
   assert.equal(parseTimeOfDay("12:60"), null);
   assert.equal(parseTimeOfDay("noon"), null);
+});
+
+test("startOfWeek: any day goes back to that week's Monday", () => {
+  assert.deepEqual(startOfWeek(MON), MON);
+  assert.deepEqual(startOfWeek(TUE), MON);
+  assert.deepEqual(startOfWeek(SUN), MON);
+  // Across a month and a year end: Thu 01/01/2026 → Mon 29/12/2025
+  assert.deepEqual(startOfWeek(date(2026, 1, 1)), date(2025, 12, 29));
+});
+
+test("calendarHourRange: whole hours, at least 08:00-18:00", () => {
+  assert.deepEqual(calendarHourRange([]), { start: 480, end: 1080 });
+  assert.deepEqual(calendarHourRange([{ start: 540, end: 1020 }]), { start: 480, end: 1080 });
+  // 07:30-19:15 widens to 07:00-20:00
+  assert.deepEqual(calendarHourRange([{ start: 450, end: 600 }, { start: 900, end: 1155 }]), { start: 420, end: 1200 });
+});
+test("weekly hours only count between their first and last day", () => {
+  const limited: WeeklyShift[] = [
+    { weekday: 1, startMinute: 540, endMinute: 1020, validFrom: date(2026, 11, 16), validUntil: date(2026, 11, 30) },
+  ];
+  assert.deepEqual(workingIntervals(date(2026, 11, 9), limited, []), []); // before the first day
+  assert.deepEqual(workingIntervals(MON, limited, []), [{ start: 540, end: 1020 }]); // first day
+  assert.deepEqual(workingIntervals(date(2026, 11, 30), limited, []), [{ start: 540, end: 1020 }]); // last day
+  assert.deepEqual(workingIntervals(date(2026, 12, 7), limited, []), []); // after the last day
+  // No end date: keeps going
+  const open: WeeklyShift[] = [{ ...limited[0], validUntil: null }];
+  assert.deepEqual(workingIntervals(date(2027, 6, 7), open, []), [{ start: 540, end: 1020 }]);
+});
+
+test("periodEnd: last day of 1 week / months / a year", () => {
+  assert.deepEqual(periodEnd(MON, "1w"), SUN);
+  assert.deepEqual(periodEnd(MON, "2w"), date(2026, 11, 29));
+  assert.deepEqual(periodEnd(MON, "1m"), date(2026, 12, 15));
+  assert.deepEqual(periodEnd(MON, "3m"), date(2027, 2, 15));
+  assert.deepEqual(periodEnd(MON, "1y"), date(2027, 11, 15));
+  assert.deepEqual(periodEnd(date(2026, 1, 1), "1m"), date(2026, 1, 31));
+  // 31 January + 1 month: February has no 31st, so the last day is 28/02
+  assert.deepEqual(periodEnd(date(2026, 1, 31), "1m"), date(2026, 2, 28));
+  assert.equal(periodEnd(MON, "none"), null);
+});
+
+test("weeksOfMonth: Mondays of every week touching the month", () => {
+  // November 2026 starts on a Sunday, so the first week starts Mon 26/10.
+  assert.deepEqual(weeksOfMonth(2026, 11).map((d) => d.getUTCDate()), [26, 2, 9, 16, 23, 30]);
 });

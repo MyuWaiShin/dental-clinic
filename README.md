@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dental Clinic Reception App
 
-## Getting Started
+A web app for a small dental clinic in Myanmar: patients, dentists and their
+working hours, bookings and payments, used by the front desk.
 
-First, run the development server:
+The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Built with
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Next.js 16** with **TypeScript**: screens and server code in one project
+- **PostgreSQL** on **Neon**, through **Prisma** (`prisma/schema.prisma`)
+- **Neon Auth** for staff login (admin and receptionist)
+- **Tailwind CSS** and **shadcn/ui** for the interface
+- **next-intl** for translations (`messages/en.json`; Burmese comes later)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Running it on your computer
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install Node.js, then the packages: `npm install`
+2. Get the database connection details: `neon env pull` (writes `.env.local`, which is never put in Git).
+   In `.env.local`, use `sslmode=verify-full` in both database addresses.
+3. Bring the database up to date: `npx prisma migrate deploy`
+4. Start the app: `npm run dev`, then open http://localhost:3000
 
-## Learn More
+## Everyday commands
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the app on your computer |
+| `npm test` | Runs the automatic tests (files ending in `.test.ts`) |
+| `npm run lint` | Checks the code for common mistakes |
+| `npx prisma migrate status` | Shows whether the database has every change the code expects |
+| `npx prisma migrate deploy` | Applies database changes that haven't been applied yet |
+| `npx prisma migrate dev --name <what-changed>` | After editing `prisma/schema.prisma`: creates a new database change and applies it |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+If a page shows *"The table … does not exist"* or *"The column … does not exist"*,
+the database is missing a change: run `npx prisma migrate deploy`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Safety rules (apply everywhere)
 
-## Deploy on Vercel
+- Every input is checked; double bookings are blocked by the database itself.
+- Nothing is ever erased: "deleting" hides a record (`archived_at`) and the admin can restore it.
+- Payments are never edited or deleted; mistakes are fixed with reversal entries.
+- Money is stored as whole Kyat (MMK). Dates are shown as DD/MM/YYYY, in Myanmar time (Asia/Yangon).
+- All on-screen text comes from the translation files.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Try database changes on a Neon test branch first: `neon checkout <name> --create`,
+test, then `neon checkout production`. Test branches delete themselves after 7 days.

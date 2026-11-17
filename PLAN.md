@@ -144,7 +144,13 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
   - [x] Admin only: add / edit dentists and weekly hours. Any staff: record leave and extra shifts (the front desk is usually first to hear "Dr. A is ill today")
   - [x] Weekly hours: the same times on several days in one go (e.g. Mon/Wed/Fri 09:00–17:00); a lunch break = two blocks. Times are chosen from a list (every 15 min, 06:00–22:00), so they can't be mistyped
   - [x] Leave: one day, several days, or part of one day. Extra shifts: one date with times. Leave always wins over an extra shift
-  - [x] "Who is working" for any date (today by default, previous / next day buttons), and a 14-day view on each dentist's page
+  - [x] A 14-day view on each dentist's page (the one-day "Who is working" box was replaced by the calendar below)
+  - [x] Dentists page in two tabs: **Calendar** (default; a week Mon–Sun, each dentist's hours as a block in their colour, leave taken out and named under the day, "Everyone" or one dentist only, previous / this / next week, go to date) and **All dentists** (the list). Replaces the one-day "Who is working" box (`getWeekRoster` in `queries.ts`, calendar in `dentists/week-calendar.tsx`)
+  - [x] Calendar controls in one panel with three labelled rows: **Go to** (Month / Year / Week dropdowns that jump straight there, plus a DD/MM/YYYY box), **Week** (Previous / This / Next week), **Dentist** (Everyone or one dentist). Dropdowns in `dentists/week-picker.tsx`
+  - [x] Weekly hours have a first day ("Starting", empty = today) and an end: no end date, 1 or 2 weeks, 1, 2, 3 or 6 months, 1 year, or a chosen date. The form shows the resulting last day before saving. After the last day the hours leave the calendar, the list and the dentist page (they stay in the database and history). Migration `20261115175536_shift_valid_dates`; hours entered before it start on the day they were added, with no end
+  - [x] Database: last day can't be before the first; the no-overlap rule now also compares dates (e.g. "Mon 09–17 until 31/12" and "Mon 10–18 from 01/01" can both exist). Tested on branch `e2e-shift-dates` (7 rule checks + calendar query); 36 automatic tests
+  - [x] Migration `20261115175536_shift_valid_dates` applied to production (all 11 existing rows got a first day)
+  - [x] Connection uses `sslmode=verify-full` in `.env.local` (same security as before; stops the pg "SECURITY WARNING" in the console)
   - [x] The rules are worked out in one place, `src/lib/dentists/schedule.ts` (`workingIntervals`, `isWorkingDuring`); the calendar and automatic dentist choice in Step 5 will use the same code
   - [x] Database rules: no overlapping weekly hours or extra shifts for the same dentist, no two dentists with the same name, times within the day, nothing can be deleted (removed hours / leave keep their row with `archived_at`)
   - [x] Delete dentist (admin, asks first) and restore from Admin → Deleted dentists; restore is refused if another dentist now has the same name
@@ -154,3 +160,7 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
     - `npm test` runs the automatic tests (files ending in `.test.ts`).
     - Changing a dentist's hours = remove the old block and add a new one, so history is kept.
     - For Step 5: removing hours, adding leave or making a dentist inactive should warn if they already have appointments in that time.
+    - **A new migration must be applied before the new code works.** If a page shows "The table / column … does not exist", run `npx prisma migrate status`, then `npx prisma migrate deploy`. (This is what broke the Dentists page twice in Step 3.)
+    - `neon checkout <branch>` rewrites `.env.local` with `sslmode=require`. After switching branches, change it back to `sslmode=verify-full` (or switch with `--no-env-pull` and keep a copy of `.env.local`).
+    - Weekly hours can't start in the past (that would change what the calendar showed on days that already happened). To change hours from a date: give the old hours an end date by removing them and adding them again with "Until", then add the new hours "Starting" the next day.
+    - Tested after the additions: 36 automatic tests, 7 database rule checks and the week query on branch `e2e-shift-dates`. The new calendar controls and the "Until" form have not had a full browser test run yet.

@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { getDentist, getDentistHistory } from "@/lib/dentists/queries";
 import { isoWeekday, workingIntervals } from "@/lib/dentists/schedule";
-import { formatDateRange, formatInterval, formatIntervals } from "@/lib/dentists/format";
+import { describeShiftPeriod, formatDateRange, formatInterval, formatIntervals } from "@/lib/dentists/format";
 import { addDays, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
 import { ConfirmAction } from "@/components/confirm-action";
@@ -75,7 +75,11 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
     return { date, intervals: workingIntervals(date, dentist.shifts, dentist.exceptions), onLeave };
   });
 
-  const describeException = (e: { kind: string; startDate: Date; endDate: Date; startMinute: number | null; endMinute: number | null }) =>
+  // "from 01/12/2026", "until 31/12/2026", both, or nothing (started, no end).
+  const shiftPeriod = (s: { validFrom: Date; validUntil: Date | null }) =>
+    describeShiftPeriod(s, today, tList);
+
+  const describeException =(e: { kind: string; startDate: Date; endDate: Date; startMinute: number | null; endMinute: number | null }) =>
     `${formatDateRange(e.startDate, e.endDate)} · ${
       e.startMinute !== null && e.endMinute !== null ? formatInterval(e.startMinute, e.endMinute) : t("wholeDay")
     }`;
@@ -171,6 +175,7 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
                     <li key={s.id} className="flex items-center gap-3">
                       <span className="w-24 font-medium">{tDay(`long.${s.weekday}`)}</span>
                       <span>{formatInterval(s.startMinute, s.endMinute)}</span>
+                      {shiftPeriod(s) && <span className="text-muted-foreground">{shiftPeriod(s)}</span>}
                       {isAdmin && editable && (
                         <span className="ml-auto">
                           <ConfirmAction

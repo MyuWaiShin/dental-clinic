@@ -1,5 +1,5 @@
 // Shapes of the data passed between the dentist forms and the server actions.
-import type { DentistField, DentistFieldError, ExceptionField, ShiftField } from "./validation";
+import type { DentistField, DentistFieldError, ExceptionField, ShiftField, ShiftFormValues } from "./validation";
 
 export type DentistFormState = {
   values?: Partial<Record<DentistField, string>>;
@@ -8,6 +8,8 @@ export type DentistFormState = {
 };
 
 export type ShiftFormState = {
+  /** What was typed, shown again after an error */
+  values?: ShiftFormValues;
   errors?: Partial<Record<ShiftField, DentistFieldError>>;
   /** Weekdays (1-7) where the new times overlap hours already set */
   overlapDays?: number[];

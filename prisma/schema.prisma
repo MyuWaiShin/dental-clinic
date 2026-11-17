@@ -138,6 +138,10 @@ model DentistShift {
   weekday      Int
   startMinute  Int       @map("start_minute")
   endMinute    Int       @map("end_minute")
+  /// First day these hours apply (a calendar date)
+  validFrom    DateTime  @map("valid_from") @db.Date
+  /// Last day these hours apply; empty = no end date
+  validUntil   DateTime? @map("valid_until") @db.Date
   archivedAt   DateTime? @map("archived_at") @db.Timestamptz(3)
   archivedById String?   @map("archived_by_id")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
