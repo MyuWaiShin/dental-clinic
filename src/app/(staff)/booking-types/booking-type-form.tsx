@@ -24,7 +24,9 @@ type Props = {
 const EMPTY: BookingTypeFormValues = {
   name: "",
   durationMinutes: "30",
-  price: "",
+  priceKind: "FIXED",
+  priceMin: "",
+  priceMax: "",
   color: "",
   active: "on",
   restricted: "any",
@@ -70,6 +72,7 @@ function Fields({
   const errors = state.errors ?? {};
   const err = (f: BookingTypeField) => (errors[f] ? tErr(errors[f]) : undefined);
   const [restricted, setRestricted] = useState(values.restricted === "some" ? "some" : "any");
+  const [priceKind, setPriceKind] = useState<"FIXED" | "RANGE">(values.priceKind === "RANGE" ? "RANGE" : "FIXED");
 
   return (
     <form action={formAction} noValidate className="flex max-w-2xl flex-col gap-5">
@@ -108,22 +111,56 @@ function Fields({
             </select>
           )}
         </FormField>
-        <FormField
-          id="price"
-          label={t("price")}
-          hint={t("priceHint")}
-          requiredLabel={t("required")}
-          error={err("price")}
-          className="w-56"
-        >
-          {(p) => (
-            <div className="flex items-center gap-2">
-              <Input {...p} defaultValue={values.price} inputMode="numeric" autoComplete="off" placeholder="25,000" />
-              <span className="text-sm text-muted-foreground">{tTypes("currency")}</span>
-            </div>
-          )}
-        </FormField>
       </div>
+
+      {/* Price: one fixed amount, or a range ("from", and an optional "to"). */}
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-1.5 flex items-center gap-2 text-sm font-medium">
+          {t("price")}
+          <span className="text-xs font-normal text-muted-foreground">({t("required")})</span>
+        </legend>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          {(["FIXED", "RANGE"] as const).map((kind) => (
+            <label key={kind} className="flex items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="priceKind"
+                value={kind}
+                checked={priceKind === kind}
+                onChange={() => setPriceKind(kind)}
+                className="size-4"
+              />
+              {t(`priceKind.${kind}`)}
+            </label>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-start gap-4">
+          <FormField
+            id="priceMin"
+            label={priceKind === "RANGE" ? t("priceFrom") : t("priceFixed")}
+            hint={t("priceHint")}
+            error={err("priceMin")}
+            className="w-56"
+          >
+            {(p) => (
+              <div className="flex items-center gap-2">
+                <Input {...p} defaultValue={values.priceMin} inputMode="numeric" autoComplete="off" placeholder="25,000" />
+                <span className="text-sm text-muted-foreground">{tTypes("currency")}</span>
+              </div>
+            )}
+          </FormField>
+          {priceKind === "RANGE" && (
+            <FormField id="priceMax" label={t("priceTo")} hint={t("priceToHint")} error={err("priceMax")} className="w-56">
+              {(p) => (
+                <div className="flex items-center gap-2">
+                  <Input {...p} defaultValue={values.priceMax} inputMode="numeric" autoComplete="off" placeholder="4,000,000" />
+                  <span className="text-sm text-muted-foreground">{tTypes("currency")}</span>
+                </div>
+              )}
+            </FormField>
+          )}
+        </div>
+      </fieldset>
 
       {/* Colour: a row of swatches. Each one is a radio button with its name. */}
       <fieldset

@@ -94,7 +94,8 @@
     "timesOneDay": "Part-day leave is for one day only. Leave the last day empty, or tick “Whole day”.",
     "priceInvalid": "Enter the price in whole Kyat, using numbers only, for example 25000 or 25,000.",
     "priceTooHigh": "This is more than 100,000,000 Kyat. Check the number of zeros.",
-    "chooseDentist": "Tick at least one dentist, or choose “Any dentist”."
+    "chooseDentist": "Tick at least one dentist, or choose “Any dentist”.",
+    "priceMaxNotAbove": "The “To” price must be higher than the “From” price."
   },
   "gender": {
     "FEMALE": "Female",
@@ -433,7 +434,10 @@
     "amount": "{amount} MMK",
     "durationMinutes": "{minutes} min",
     "durationHours": "{hours} h",
-    "durationHoursMinutes": "{hours} h {minutes} min"
+    "durationHoursMinutes": "{hours} h {minutes} min",
+    "amountRange": "{min} – {max} MMK",
+    "amountFrom": "From {min} MMK",
+    "noUpperLimit": "no upper limit"
   },
   "bookingTypeForm": {
     "newTitle": "New booking type",
@@ -442,7 +446,7 @@
     "nameHint": "As it should appear when booking, e.g. Scaling or Root canal.",
     "required": "required",
     "duration": "Usual length",
-    "price": "Usual price",
+    "price": "Price",
     "priceHint": "Whole Kyat. Use 0 for a free visit.",
     "color": "Colour on the calendar",
     "whoCanDo": "Who can do it",
@@ -452,7 +456,7 @@
     "active": "Active",
     "activeHint": "Untick to stop offering this for new bookings. Past bookings keep it.",
     "fixErrors": "Please correct the highlighted fields.",
-    "priceChangeNote": "Changing the price or length only affects new bookings. Bookings already made keep the price they were made with.",
+    "priceChangeNote": "Changing the price or length only affects new bookings. Bookings already made keep the price they were made with. For a price range, the actual price is entered when booking.",
     "delete": "Delete booking type",
     "deleteTitle": "Delete {name}?",
     "deleteBody": "{name} will be removed from all screens and can't be chosen for new bookings. If this was a mistake, restore it from Admin → Deleted booking types. To stop offering it for a while, untick “Active” instead.",
@@ -475,13 +479,24 @@
       "color": "colour",
       "active": "active/inactive",
       "restricted": "who can do it",
-      "dentists": "dentists"
+      "dentists": "dentists",
+      "priceKind": "price type",
+      "priceMin": "price (from)",
+      "priceMax": "price (to)"
     },
     "formErrors": {
       "saveFailed": "The booking type could not be saved. Check the internet connection and try again.",
       "notFound": "This booking type no longer exists.",
       "isDeleted": "This booking type has been deleted.",
       "changedElsewhere": "Someone else changed this booking type while you were editing. Reload the page to see their changes, then make yours again."
-    }
+    },
+    "priceKind": {
+      "FIXED": "Fixed price",
+      "RANGE": "Price range (e.g. braces)"
+    },
+    "priceFixed": "Price",
+    "priceFrom": "From",
+    "priceTo": "To",
+    "priceToHint": "Optional. Leave empty for “From …” with no upper limit."
   }
 }

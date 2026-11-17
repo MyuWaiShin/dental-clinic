@@ -6,11 +6,15 @@ import { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { pool } from "./db";
 
 // In development the client is kept between code changes (so we don't open
-// a new connection on every save). But after a new table is added, the kept
-// client doesn't know about it ("Cannot read properties of undefined"). So
-// it's kept together with the list of tables it knows, and replaced when
-// that list changes.
-const MODELS = Object.keys(Prisma.ModelName).sort().join(",");
+// a new connection on every save). But after a table or column is added or
+// renamed, the kept client doesn't know about it ("Cannot read properties of
+// undefined", or "column … does not exist"). So it's kept together with the
+// list of tables and columns it knows, and replaced when that list changes.
+const MODELS = Object.entries(Prisma)
+  .filter(([name]) => name === "ModelName" || name.endsWith("ScalarFieldEnum"))
+  .map(([name, fields]) => `${name}:${Object.keys(fields as object).sort().join(",")}`)
+  .sort()
+  .join(";");
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient; prismaModels?: string };
 const kept = globalForPrisma.prismaModels === MODELS ? globalForPrisma.prisma : undefined;
 

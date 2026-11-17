@@ -8,7 +8,9 @@ const DR_A = "11111111-1111-4111-8111-111111111111";
 const base: BookingTypeFormValues = {
   name: "Scaling",
   durationMinutes: "30",
-  price: "25,000",
+  priceKind: "FIXED",
+  priceMin: "25,000",
+  priceMax: "",
   color: "#2563eb",
   active: "on",
   restricted: "any",
@@ -22,30 +24,31 @@ test("a normal booking type", () => {
   assert.ok(r.ok);
   assert.equal(r.data.name, "Root canal");
   assert.equal(r.data.durationMinutes, 30);
-  assert.equal(r.data.price, 25000);
+  assert.equal(r.data.priceMin, 25000);
+  assert.equal(r.data.priceMax, null);
   assert.equal(r.data.restricted, false);
   assert.deepEqual(r.data.dentistIds, []);
 });
 
 test("free treatment (price 0) is allowed", () => {
-  const r = check({ price: "0" });
+  const r = check({ priceMin: "0" });
   assert.ok(r.ok);
-  assert.equal(r.data.price, 0);
+  assert.equal(r.data.priceMin, 0);
 });
 
 test("refused: missing name, length or price", () => {
-  const e = errorsOf(check({ name: " ", durationMinutes: "", price: "" }));
+  const e = errorsOf(check({ name: " ", durationMinutes: "", priceMin: "" }));
   assert.equal(e.name, "required");
   assert.equal(e.durationMinutes, "required");
-  assert.equal(e.price, "required");
+  assert.equal(e.priceMin, "required");
 });
 
 test("refused: length not on the list, price with decimals or too high", () => {
   assert.equal(errorsOf(check({ durationMinutes: "35" })).durationMinutes, "invalidChoice");
   assert.equal(errorsOf(check({ durationMinutes: "300" })).durationMinutes, "invalidChoice");
-  assert.equal(errorsOf(check({ price: "25000.50" })).price, "priceInvalid");
-  assert.equal(errorsOf(check({ price: "-100" })).price, "priceInvalid");
-  assert.equal(errorsOf(check({ price: "200,000,000" })).price, "priceTooHigh");
+  assert.equal(errorsOf(check({ priceMin: "25000.50" })).priceMin, "priceInvalid");
+  assert.equal(errorsOf(check({ priceMin: "-100" })).priceMin, "priceInvalid");
+  assert.equal(errorsOf(check({ priceMin: "200,000,000" })).priceMin, "priceTooHigh");
 });
 
 test("refused: colour not from the list", () => {
@@ -72,4 +75,31 @@ test("length text: 30 min, 1 h, 1 h 30 min", () => {
   assert.equal(durationKey(60), "durationHours");
   assert.equal(durationKey(90), "durationHoursMinutes");
   assert.deepEqual(splitDuration(150), { hours: 2, minutes: 30 });
+});
+
+test("price range: from and to", () => {
+  const r = check({ priceKind: "RANGE", priceMin: "1,500,000", priceMax: "4,000,000" });
+  assert.ok(r.ok);
+  assert.equal(r.data.priceKind, "RANGE");
+  assert.equal(r.data.priceMin, 1500000);
+  assert.equal(r.data.priceMax, 4000000);
+});
+
+test("price range with no upper limit ('from …')", () => {
+  const r = check({ priceKind: "RANGE", priceMin: "3,000,000", priceMax: "" });
+  assert.ok(r.ok);
+  assert.equal(r.data.priceMax, null);
+});
+
+test("price range refused: 'to' not above 'from', or not a number", () => {
+  assert.equal(errorsOf(check({ priceKind: "RANGE", priceMin: "50000", priceMax: "50000" })).priceMax, "priceMaxNotAbove");
+  assert.equal(errorsOf(check({ priceKind: "RANGE", priceMin: "50000", priceMax: "40000" })).priceMax, "priceMaxNotAbove");
+  assert.equal(errorsOf(check({ priceKind: "RANGE", priceMin: "50000", priceMax: "lots" })).priceMax, "priceInvalid");
+});
+
+test("fixed price: a 'to' amount sent anyway is ignored; unknown price type refused", () => {
+  const r = check({ priceKind: "FIXED", priceMax: "90000" });
+  assert.ok(r.ok);
+  assert.equal(r.data.priceMax, null);
+  assert.equal(errorsOf(check({ priceKind: "FREE" })).priceKind, "invalidChoice");
 });

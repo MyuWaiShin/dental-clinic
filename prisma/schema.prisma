@@ -129,6 +129,14 @@ model Dentist {
   @@map("dentists")
 }
 
+/// How a booking type is priced.
+enum PriceKind {
+  /// One price, e.g. Scaling 25,000
+  FIXED
+  /// From one price up to another (or with no upper limit), e.g. Braces
+  RANGE
+}
+
 /// A kind of appointment (Checkup, Scaling, Filling…) with its usual length
 /// and price. Bookings copy the length and price when they are made, so
 /// changing a price here never changes past bookings or invoices.
@@ -137,8 +145,12 @@ model BookingType {
   name            String
   /// Usual length in minutes (chosen from a fixed list)
   durationMinutes Int                  @map("duration_minutes")
-  /// Usual price in whole Kyat (MMK)
-  price           Int
+  /// FIXED = one price (priceMin); RANGE = from priceMin, up to priceMax (if set)
+  priceKind       PriceKind            @default(FIXED) @map("price_kind")
+  /// The price (FIXED) or the lowest price (RANGE), in whole Kyat (MMK)
+  priceMin        Int                  @map("price_min")
+  /// RANGE only: the highest price; empty = "from priceMin", no upper limit
+  priceMax        Int?                 @map("price_max")
   /// Colour on the calendar, e.g. "#2563eb" (chosen from a fixed list)
   color           String
   /// Inactive types can't be chosen for new bookings but stay in history

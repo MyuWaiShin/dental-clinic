@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { listBookingTypes } from "@/lib/booking-types/queries";
 import { durationKey, splitDuration } from "@/lib/booking-types/durations";
-import { formatKyat } from "@/lib/money";
+import { priceText } from "@/lib/booking-types/price";
 import { StaffHeader } from "@/components/staff-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -75,7 +75,10 @@ export default async function BookingTypesPage() {
                     </TableCell>
                     <TableCell>{t(durationKey(bt.durationMinutes), splitDuration(bt.durationMinutes))}</TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {t("amount", { amount: formatKyat(bt.price) })}
+                      {(() => {
+                        const p = priceText(bt);
+                        return t(p.key, p.values);
+                      })()}
                     </TableCell>
                     <TableCell className="whitespace-normal">
                       {!bt.restricted ? (

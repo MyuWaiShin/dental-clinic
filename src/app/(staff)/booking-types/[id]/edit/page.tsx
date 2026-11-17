@@ -17,7 +17,7 @@ import { BookingTypeForm } from "../../booking-type-form";
 // so it waits for the server on purpose (no instant navigation).
 export const instant = false;
 
-const FIELDS = ["name", "durationMinutes", "price", "color", "active", "restricted", "dentists"] as const;
+const FIELDS = ["name", "durationMinutes", "price", "priceKind", "priceMin", "priceMax", "color", "active", "restricted", "dentists"] as const;
 
 export default async function EditBookingTypePage({ params }: PageProps<"/booking-types/[id]/edit">) {
   const staff = await requireAdmin();
@@ -35,6 +35,14 @@ export default async function EditBookingTypePage({ params }: PageProps<"/bookin
   // One history line for a change, e.g. "price: 20,000 MMK → 25,000 MMK".
   const describeChange = (field: string, before: unknown, after: unknown): string => {
     const label = (FIELDS as readonly string[]).includes(field) ? t(`field.${field}`) : field;
+    // Amounts. ("price" is how changes were recorded before price ranges existed.)
+    const money = (v: unknown) => (typeof v === "number" ? tTypes("amount", { amount: formatKyat(v) }) : tTypes("noUpperLimit"));
+    if ((field === "priceMin" || field === "priceMax") && (typeof before === "number" || typeof after === "number")) {
+      return `${label}: ${money(before)} → ${money(after)}`;
+    }
+    if (field === "priceKind" && typeof before === "string" && typeof after === "string") {
+      return `${label}: ${t(`priceKind.${before === "RANGE" ? "RANGE" : "FIXED"}`)} → ${t(`priceKind.${after === "RANGE" ? "RANGE" : "FIXED"}`)}`;
+    }
     if (field === "price" && typeof before === "number" && typeof after === "number") {
       return `${label}: ${tTypes("amount", { amount: formatKyat(before) })} → ${tTypes("amount", { amount: formatKyat(after) })}`;
     }
@@ -75,7 +83,9 @@ export default async function EditBookingTypePage({ params }: PageProps<"/bookin
           initialValues={{
             name: bt.name,
             durationMinutes: String(bt.durationMinutes),
-            price: formatKyat(bt.price),
+            priceKind: bt.priceKind,
+            priceMin: formatKyat(bt.priceMin),
+            priceMax: bt.priceMax === null ? "" : formatKyat(bt.priceMax),
             color: bt.color,
             active: bt.active ? "on" : "",
             restricted: bt.restricted ? "some" : "any",

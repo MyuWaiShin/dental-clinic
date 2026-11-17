@@ -11,15 +11,30 @@ export type BookingTypeFieldError =
   | "nameTaken"
   | "priceInvalid"
   | "priceTooHigh"
+  | "priceMaxNotAbove"
   | "chooseDentist";
 
-export type BookingTypeField = "name" | "durationMinutes" | "price" | "color" | "active" | "restricted" | "dentistIds";
+export type BookingTypeField =
+  | "name"
+  | "durationMinutes"
+  | "priceKind"
+  | "priceMin"
+  | "priceMax"
+  | "color"
+  | "active"
+  | "restricted"
+  | "dentistIds";
 
 /** What the form sent, kept as text so it can be shown again after an error. */
 export type BookingTypeFormValues = {
   name: string;
   durationMinutes: string;
-  price: string;
+  /** "FIXED" or "RANGE" */
+  priceKind: string;
+  /** The price (fixed) or the lowest price (range) */
+  priceMin: string;
+  /** Range only: the highest price, empty for "from …" */
+  priceMax: string;
   color: string;
   active: string;
   /** "some" = only the ticked dentists; anything else = any dentist */
@@ -30,7 +45,10 @@ export type BookingTypeFormValues = {
 export type BookingTypeInput = {
   name: string;
   durationMinutes: number;
-  price: number;
+  priceKind: "FIXED" | "RANGE";
+  priceMin: number;
+  /** null for a fixed price, or a range with no upper limit */
+  priceMax: number | null;
   color: string;
   active: boolean;
   restricted: boolean;
@@ -43,7 +61,9 @@ export function readBookingTypeForm(formData: FormData): BookingTypeFormValues {
   return {
     name: get("name"),
     durationMinutes: get("durationMinutes"),
-    price: get("price"),
+    priceKind: get("priceKind"),
+    priceMin: get("priceMin"),
+    priceMax: get("priceMax"),
     color: get("color"),
     // A checkbox sends "on" when ticked and nothing when not.
     active: formData.get("active") === "on" ? "on" : "",
@@ -68,12 +88,24 @@ export function validateBookingType(
   if (!values.durationMinutes) errors.durationMinutes = "required";
   else if (!isDurationChoice(duration)) errors.durationMinutes = "invalidChoice";
 
-  let price = 0;
-  if (!values.price.trim()) errors.price = "required";
+  // Price: fixed (one amount) or a range (from, and an optional "to").
+  const priceKind = values.priceKind;
+  if (priceKind !== "FIXED" && priceKind !== "RANGE") errors.priceKind = priceKind ? "invalidChoice" : "required";
+
+  let priceMin = 0;
+  if (!values.priceMin.trim()) errors.priceMin = "required";
   else {
-    const parsed = parseKyat(values.price);
-    if (parsed.ok) price = parsed.value;
-    else errors.price = parsed.error;
+    const parsed = parseKyat(values.priceMin);
+    if (parsed.ok) priceMin = parsed.value;
+    else errors.priceMin = parsed.error;
+  }
+
+  let priceMax: number | null = null;
+  if (priceKind === "RANGE" && values.priceMax.trim()) {
+    const parsed = parseKyat(values.priceMax);
+    if (!parsed.ok) errors.priceMax = parsed.error;
+    else if (!errors.priceMin && parsed.value <= priceMin) errors.priceMax = "priceMaxNotAbove";
+    else priceMax = parsed.value;
   }
 
   if (!values.color) errors.color = "required";
@@ -87,6 +119,16 @@ export function validateBookingType(
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
-    data: { name, durationMinutes: duration, price, color: values.color, active: values.active === "on", restricted, dentistIds },
+    data: {
+      name,
+      durationMinutes: duration,
+      priceKind: priceKind as "FIXED" | "RANGE",
+      priceMin,
+      priceMax,
+      color: values.color,
+      active: values.active === "on",
+      restricted,
+      dentistIds,
+    },
   };
 }
