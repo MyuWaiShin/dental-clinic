@@ -123,9 +123,56 @@ model Dentist {
   updatedById  String             @map("updated_by_id")
   shifts       DentistShift[]
   exceptions   DentistException[]
+  bookingTypes BookingTypeDentist[]
 
   @@index([archivedAt, name])
   @@map("dentists")
+}
+
+/// A kind of appointment (Checkup, Scaling, Filling…) with its usual length
+/// and price. Bookings copy the length and price when they are made, so
+/// changing a price here never changes past bookings or invoices.
+model BookingType {
+  id              String               @id @default(uuid()) @db.Uuid
+  name            String
+  /// Usual length in minutes (chosen from a fixed list)
+  durationMinutes Int                  @map("duration_minutes")
+  /// Usual price in whole Kyat (MMK)
+  price           Int
+  /// Colour on the calendar, e.g. "#2563eb" (chosen from a fixed list)
+  color           String
+  /// Inactive types can't be chosen for new bookings but stay in history
+  active          Boolean              @default(true)
+  /// true = only the dentists listed in `dentists` can do it; false = any dentist
+  restricted      Boolean              @default(false)
+  archivedAt      DateTime?            @map("archived_at") @db.Timestamptz(3)
+  archivedById    String?              @map("archived_by_id")
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById     String               @map("created_by_id")
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedById     String               @map("updated_by_id")
+  dentists        BookingTypeDentist[]
+
+  @@index([archivedAt, name])
+  @@map("booking_types")
+}
+
+/// Which dentists can do a booking type (only used when it is "restricted").
+/// Taking a dentist off keeps the row, with archived_at set.
+model BookingTypeDentist {
+  id            String      @id @default(uuid()) @db.Uuid
+  bookingTypeId String      @map("booking_type_id") @db.Uuid
+  bookingType   BookingType @relation(fields: [bookingTypeId], references: [id], onDelete: Restrict)
+  dentistId     String      @map("dentist_id") @db.Uuid
+  dentist       Dentist     @relation(fields: [dentistId], references: [id], onDelete: Restrict)
+  archivedAt    DateTime?   @map("archived_at") @db.Timestamptz(3)
+  archivedById  String?     @map("archived_by_id")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById   String      @map("created_by_id")
+
+  @@index([bookingTypeId])
+  @@index([dentistId])
+  @@map("booking_type_dentists")
 }
 
 /// The weekly schedule: one row per working block, e.g. Monday 09:00-17:00.

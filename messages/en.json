@@ -13,7 +13,8 @@
     "notRecorded": "Not recorded",
     "errorTitle": "Something went wrong",
     "errorBody": "The change was not saved. Check the internet connection and try again.",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "working": "Working…"
   },
   "roles": {
     "admin": "Admin",
@@ -25,7 +26,8 @@
     "admin": "Admin",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {name} ({role})",
-    "dentists": "Dentists"
+    "dentists": "Dentists",
+    "bookingTypes": "Booking types"
   },
   "signIn": {
     "title": "Sign in",
@@ -50,7 +52,6 @@
   },
   "admin": {
     "title": "Admin settings",
-    "placeholder": "Booking types and prices will be managed here (Step 4).",
     "deletedPatients": "Deleted patients",
     "deletedPatientsIntro": "Patients deleted by staff. Restore one if it was deleted by mistake.",
     "deletedNone": "No deleted patients.",
@@ -62,7 +63,12 @@
     "deletedDentistsIntro": "Dentists deleted by the admin. Restore one if it was deleted by mistake.",
     "deletedDentistsNone": "No deleted dentists.",
     "dentistName": "Name",
-    "restoreNameTaken": "This dentist can't be restored: another dentist now has the same name. Rename one of them first."
+    "restoreNameTaken": "This dentist can't be restored: another dentist now has the same name. Rename one of them first.",
+    "manageBookingTypes": "Booking types and prices",
+    "deletedBookingTypes": "Deleted booking types",
+    "deletedBookingTypesIntro": "Booking types deleted by the admin. Restore one if it was deleted by mistake.",
+    "deletedBookingTypesNone": "No deleted booking types.",
+    "restoreBookingTypeNameTaken": "This booking type can't be restored: another booking type now has the same name. Rename one of them first."
   },
   "noAccess": {
     "title": "No access",
@@ -77,7 +83,7 @@
     "dateInFuture": "The date of birth can't be in the future.",
     "dateTooOld": "This date is more than 130 years ago. Check the year.",
     "invalidChoice": "Choose one of the options.",
-    "nameTaken": "There is already a dentist with this name.",
+    "nameTaken": "This name is already used.",
     "chooseDay": "Choose at least one day.",
     "endBeforeStart": "The end time must be after the start time.",
     "endDateBeforeStart": "The last day can't be before the first day.",
@@ -85,7 +91,10 @@
     "dateTooFar": "This is more than two years ahead. Check the year.",
     "dateInPast": "This date has already passed.",
     "untilTooFar": "This is more than three years ahead. Check the year, or choose “No end date”.",
-    "timesOneDay":"Part-day leave is for one day only. Leave the last day empty, or tick “Whole day”."
+    "timesOneDay": "Part-day leave is for one day only. Leave the last day empty, or tick “Whole day”.",
+    "priceInvalid": "Enter the price in whole Kyat, using numbers only, for example 25000 or 25,000.",
+    "priceTooHigh": "This is more than 100,000,000 Kyat. Check the number of zeros.",
+    "chooseDentist": "Tick at least one dentist, or choose “Any dentist”."
   },
   "gender": {
     "FEMALE": "Female",
@@ -363,7 +372,6 @@
     "firstDay": "First day",
     "date": "Date",
     "required": "required",
-    "lastDay": "Last day",
     "lastDayHint": "Leave empty for a single day.",
     "wholeDay": "Whole day",
     "note": "Note",
@@ -402,6 +410,78 @@
         "ARCHIVE": "Removed {what}",
         "RESTORE": "Restored {what}"
       }
+    }
+  },
+  "bookingTypes": {
+    "title": "Booking types",
+    "newType": "New booking type",
+    "intro": "The kinds of appointment the clinic offers, with their usual length and price.",
+    "introAdmin": "The kinds of appointment the clinic offers, with their usual length and price. The length and price are filled in when booking, and can be changed for one booking.",
+    "none": "No booking types yet. The admin adds them.",
+    "noneAdmin": "No booking types yet. Add the first one with “New booking type”, e.g. Checkup, Scaling or Filling.",
+    "name": "Name",
+    "duration": "Length",
+    "price": "Price",
+    "dentists": "Who can do it",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "anyDentist": "Any dentist",
+    "inactiveDentist": "inactive",
+    "noAvailableDentist": "No active dentist can do this",
+    "currency": "MMK",
+    "amount": "{amount} MMK",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h",
+    "durationHoursMinutes": "{hours} h {minutes} min"
+  },
+  "bookingTypeForm": {
+    "newTitle": "New booking type",
+    "editTitle": "Edit {name}",
+    "name": "Name",
+    "nameHint": "As it should appear when booking, e.g. Scaling or Root canal.",
+    "required": "required",
+    "duration": "Usual length",
+    "price": "Usual price",
+    "priceHint": "Whole Kyat. Use 0 for a free visit.",
+    "color": "Colour on the calendar",
+    "whoCanDo": "Who can do it",
+    "anyDentist": "Any dentist",
+    "someDentists": "Only some dentists",
+    "noDentists": "No dentists yet. Add dentists first.",
+    "active": "Active",
+    "activeHint": "Untick to stop offering this for new bookings. Past bookings keep it.",
+    "fixErrors": "Please correct the highlighted fields.",
+    "priceChangeNote": "Changing the price or length only affects new bookings. Bookings already made keep the price they were made with.",
+    "delete": "Delete booking type",
+    "deleteTitle": "Delete {name}?",
+    "deleteBody": "{name} will be removed from all screens and can't be chosen for new bookings. If this was a mistake, restore it from Admin → Deleted booking types. To stop offering it for a while, untick “Active” instead.",
+    "restore": "Restore",
+    "restoreTitle": "Restore {name}?",
+    "restoreBody": "The booking type will appear in the list and can be chosen for bookings again.",
+    "historyTitle": "History",
+    "historyEmpty": "No changes recorded yet.",
+    "historyItem": "{date} · {who}",
+    "historyAction": {
+      "CREATE": "Added the booking type",
+      "UPDATE": "Changed:",
+      "ARCHIVE": "Deleted the booking type",
+      "RESTORE": "Restored the booking type"
+    },
+    "field": {
+      "name": "name",
+      "durationMinutes": "length",
+      "price": "price",
+      "color": "colour",
+      "active": "active/inactive",
+      "restricted": "who can do it",
+      "dentists": "dentists"
+    },
+    "formErrors": {
+      "saveFailed": "The booking type could not be saved. Check the internet connection and try again.",
+      "notFound": "This booking type no longer exists.",
+      "isDeleted": "This booking type has been deleted.",
+      "changedElsewhere": "Someone else changed this booking type while you were editing. Reload the page to see their changes, then make yours again."
     }
   }
 }

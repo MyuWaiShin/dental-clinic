@@ -164,3 +164,18 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
     - `neon checkout <branch>` rewrites `.env.local` with `sslmode=require`. After switching branches, change it back to `sslmode=verify-full` (or switch with `--no-env-pull` and keep a copy of `.env.local`).
     - Weekly hours can't start in the past (that would change what the calendar showed on days that already happened). To change hours from a date: give the old hours an end date by removing them and adding them again with "Until", then add the new hours "Starting" the next day.
     - Tested after the additions: 36 automatic tests, 7 database rule checks and the week query on branch `e2e-shift-dates`. The new calendar controls and the "Until" form have not had a full browser test run yet.
+- [x] Step 4: booking types
+  - [x] Table `booking_types`: name, usual length, usual price (whole Kyat), calendar colour, active / inactive, and "who can do it" (any dentist, or only the ticked ones, stored in `booking_type_dentists`). Migration `20261117200900_booking_types`
+  - [x] Booking types page (`/booking-types`, in the top menu): every staff member can see the list and prices; only the admin can add, edit or delete
+  - [x] Length is chosen from a list (10 min … 4 h), so it can't be mistyped. Price accepts "25000" or "25,000"; decimals, minus signs and letters are refused; 0 is allowed (free visit); maximum 100,000,000 (`src/lib/money.ts`)
+  - [x] "Only some dentists": at least one must be ticked; the list warns "No active dentist can do this" if all ticked dentists are inactive
+  - [x] Delete (admin, asks first) and restore from Admin → Deleted booking types; restore is refused if another type now has the same name
+  - [x] History on the edit page, including every price change ("price: 20,000 MMK → 25,000 MMK", who and when)
+  - [x] Database rules: no two types with the same name (ignoring case and spaces), name not blank, length 5–480 min in steps of 5, price 0–100,000,000, colour format, the same dentist linked at most once, rows can't be deleted
+  - [x] Tested: 47 automatic tests (`npm test`), 14 database rule checks on test branch `e2e-step4`
+  - [x] Migration `20261117200900_booking_types` applied to production
+  - [x] Checked in the browser by the user: booking types page and form look right
+  - Notes:
+    - The "Are you sure?" pop-up (`src/components/confirm-action.tsx`) was changed: the opening button can no longer submit anything, and Confirm runs the action itself (disabled while it runs). This followed a report that deleting a dentist happened without the pop-up. Re-check dentist delete when convenient.
+    - For Step 5: a booking copies the type's length and price when it is made, so later price changes never change past bookings or invoices. Use only active, not-deleted types; if `restricted`, offer only the linked dentists that are active.
+    - After a migration that adds a new table, the running app now replaces its kept database client by itself (`src/lib/prisma.ts` compares the list of tables). If "Cannot read properties of undefined (reading 'findMany')" ever appears anyway, restart the dev server (Ctrl+C, then `npm run dev`).

@@ -2,13 +2,20 @@
 // It reuses the shared connection pool from db.ts (the pooled Neon address).
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { pool } from "./db";
 
-const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+// In development the client is kept between code changes (so we don't open
+// a new connection on every save). But after a new table is added, the kept
+// client doesn't know about it ("Cannot read properties of undefined"). So
+// it's kept together with the list of tables it knows, and replaced when
+// that list changes.
+const MODELS = Object.keys(Prisma.ModelName).sort().join(",");
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient; prismaModels?: string };
+const kept = globalForPrisma.prismaModels === MODELS ? globalForPrisma.prisma : undefined;
 
 export const prisma =
-  globalForPrisma.prisma ??
+  kept ??
   new PrismaClient({
     adapter: new PrismaPg(pool),
     // Neon puts the database to sleep after 5 idle minutes. Waking it takes
@@ -22,4 +29,5 @@ export const prisma =
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
+  globalForPrisma.prismaModels = MODELS;
 }
