@@ -129,7 +129,7 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
   - [x] Patient list with search by name (Burmese works), phone (09… or +959…), or number (P-12); deleted patients never appear
   - [x] Add / edit form: every field checked with clear messages; DD/MM/YYYY dates (impossible and future dates refused); phones normalised to 09…
   - [x] Duplicate warning (same phone, or same name and date of birth); must tick "different person" to save anyway
-  - [x] Medical alerts (allergy / condition / medication / other) shown first in a red box; removing one asks for confirmation and keeps it in history
+  - [x] Medical alerts (allergy / condition / medication / other) shown first, each marked in orange (changed from red after Step 4, see below); removing one asks for confirmation and keeps it in history
   - [x] Delete patient (any staff, with a confirmation pop-up): removed from every screen, but kept in the database. Only the admin can see and restore deleted patients (Admin → Deleted patients)
   - [x] Audit log written in the same transaction as every change; history shown on the patient page
   - [x] Two people editing the same patient: the second is warned instead of overwriting
@@ -175,8 +175,16 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
   - [x] Tested: 47 automatic tests (`npm test`), 14 database rule checks on test branch `e2e-step4`
   - [x] Migration `20261117200900_booking_types` applied to production
   - [x] Checked in the browser by the user: booking types page and form look right
-  - Notes:
   - [x] Price ranges: each type has a fixed price, or a range ("From" and an optional "To"), e.g. Braces 1,500,000 – 4,000,000 MMK, Invisalign From 3,000,000 MMK. Existing prices became fixed prices. Migration `20261117210000_booking_type_price_ranges` (renames `price` to `price_min`, adds `price_kind` and `price_max`); database refuses a "To" not above "From" and a fixed price with a "To". Tested on `e2e-step4` (7 checks), applied to production; 52 automatic tests
-    - The "Are you sure?" pop-up (`src/components/confirm-action.tsx`) was changed: the opening button can no longer submit anything, and Confirm runs the action itself (disabled while it runs). This followed a report that deleting a dentist happened without the pop-up. Re-check dentist delete when convenient.
+  - Notes:
+    - The "Are you sure?" pop-up (`src/components/confirm-action.tsx`) was changed: the opening button can no longer submit anything, and Confirm runs the action itself (disabled while it runs). This followed a report that deleting a dentist happened without the pop-up. The user re-checked dentist delete afterwards: the pop-up appears.
     - For Step 5: a booking copies the type's length and price when it is made (for a price range, the receptionist enters the actual price, within the range), so later price changes never change past bookings or invoices. Use only active, not-deleted types; if `restricted`, offer only the linked dentists that are active.
     - After a migration that adds or renames a table or column, the running app now replaces its kept database client by itself (`src/lib/prisma.ts` compares the list of tables and columns). If "Cannot read properties of undefined (reading 'findMany')" ever appears anyway, restart the dev server (Ctrl+C, then `npm run dev`).
+- [x] Changes after Step 4 (from the user's feedback)
+  - [x] Patient list: **Sort** (Recently changed first, Newest registered first, Oldest registered first, Name A–Z), **"Only patients with medical alerts"**, new **Registered** and **Last changed** columns, and **"✕ Show all patients"** after a search or filter. Choices are in the web address (`?q=…&sort=…&alerts=1`); search results follow the Sort choice (before, searches were always A–Z) (`src/lib/patients/sort.ts`, `patients/list-options.tsx`)
+  - [x] **"← All …" back link** at the top of every patient, dentist and booking type page (view, new, edit), from one shared component `src/components/back-link.tsx`
+  - [x] **Medical alerts are orange** for every kind (allergy, condition, medication, other). Only each alert line is coloured (orange stripe and light tint); the box around them is plain. The alert's Remove button is no longer red (still asks first). Colours in one place: `src/lib/patients/alert-style.ts`
+  - Notes:
+    - A "Save changes / Discard changes" window before leaving an unsaved form was tried and **removed at the user's request**: it appeared on ordinary clicks. If it is tried again, it needs testing in a real browser first, and the browser's own Back button can't be covered cleanly.
+    - Open question: orange is also one of the 10 dentist calendar colours, and alerts are now orange. Decide before Step 5 shows alerts on the calendar (remove orange from the dentist colours, or leave it).
+    - For Step 5: add "Last visit" and "Next appointment" to the patient Sort list.
