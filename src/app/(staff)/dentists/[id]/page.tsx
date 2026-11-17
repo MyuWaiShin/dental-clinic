@@ -9,6 +9,7 @@ import { isoWeekday, workingIntervals } from "@/lib/dentists/schedule";
 import { describeShiftPeriod, formatDateRange, formatInterval, formatIntervals } from "@/lib/dentists/format";
 import { addDays, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
+import { BackLink } from "@/components/back-link";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -38,6 +39,8 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
   if (!dentist) notFound();
 
   const t = await getTranslations("dentist");
+
+  const tBack = await getTranslations("back");
   const tList = await getTranslations("dentists");
   const tDay = await getTranslations("weekday");
   const tCommon = await getTranslations("common");
@@ -88,6 +91,7 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
+        <BackLink href="/dentists" label={tBack("dentists")} />
         <div className="flex flex-wrap items-center gap-3">
           <span aria-hidden className="size-5 rounded-full" style={{ backgroundColor: dentist.color }} />
           <h1 className="text-2xl font-semibold">{dentist.name}</h1>

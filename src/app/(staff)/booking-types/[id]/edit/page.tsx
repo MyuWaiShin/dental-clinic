@@ -8,6 +8,7 @@ import { durationKey, splitDuration } from "@/lib/booking-types/durations";
 import { formatKyat } from "@/lib/money";
 import { formatMoment } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
+import { BackLink } from "@/components/back-link";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { deleteBookingTypeAction, updateBookingTypeAction } from "../../actions";
@@ -28,6 +29,7 @@ export default async function EditBookingTypePage({ params }: PageProps<"/bookin
 
   const [dentists, history] = await Promise.all([listDentistChoices(), getBookingTypeHistory(id)]);
   const t = await getTranslations("bookingTypeForm");
+  const tBack = await getTranslations("back");
   const tTypes = await getTranslations("bookingTypes");
   const tCommon = await getTranslations("common");
 
@@ -59,6 +61,7 @@ export default async function EditBookingTypePage({ params }: PageProps<"/bookin
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
+        <BackLink href="/booking-types" label={tBack("bookingTypes")} />
         <div className="flex flex-wrap items-center gap-3">
           <span aria-hidden className="size-5 rounded-full" style={{ backgroundColor: bt.color }} />
           <h1 className="text-2xl font-semibold">{t("editTitle", { name: bt.name })}</h1>

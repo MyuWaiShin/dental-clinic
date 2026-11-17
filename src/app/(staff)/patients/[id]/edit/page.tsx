@@ -5,6 +5,7 @@ import { getPatient } from "@/lib/patients/queries";
 import { patientLabel } from "@/lib/patients/format";
 import { formatCalendarDate } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
+import { BackLink } from "@/components/back-link";
 import { updatePatientAction } from "../../actions";
 import { PatientForm } from "../../patient-form";
 
@@ -22,10 +23,13 @@ export default async function EditPatientPage({ params }: PageProps<"/patients/[
 
   const t = await getTranslations("patientForm");
 
+  const tBack = await getTranslations("back");
+
   return (
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
+        <BackLink href="/patients" label={tBack("patients")} />
         <h1 className="text-2xl font-semibold">
           {t("editTitle", { number: patientLabel(patient.patientNumber) })}
         </h1>

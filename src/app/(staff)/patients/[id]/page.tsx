@@ -8,6 +8,7 @@ import { getPatient, getPatientHistory } from "@/lib/patients/queries";
 import { patientLabel } from "@/lib/patients/format";
 import { ageInYears, formatCalendarDate, formatMoment } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
+import { BackLink } from "@/components/back-link";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +21,7 @@ import {
   restorePatientAction,
 } from "../actions";
 import { AlertForm } from "./alert-form";
+import { ALERT_CLASSES } from "@/lib/patients/alert-style";
 
 // Every staff page checks the login on the server before showing anything,
 // so it waits for the server on purpose (no instant navigation).
@@ -68,6 +70,7 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
+        <BackLink href="/patients" label={t("backToList")} />
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <p className="font-mono text-xs text-muted-foreground">
@@ -111,15 +114,9 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           </Alert>
         )}
 
-        {/* Medical alerts: shown first and in red so nobody misses them. */}
-        <section
-          aria-labelledby="alerts-title"
-          className={
-            alerts.length
-              ? "rounded-xl border-2 border-destructive bg-destructive/5 p-4"
-              : "rounded-xl border p-4"
-          }
-        >
+        {/* Medical alerts: shown first; each alert is marked in orange so
+            nobody misses it, while the box itself stays plain. */}
+        <section aria-labelledby="alerts-title" className="rounded-xl border p-4">
           <h2 id="alerts-title" className="mb-2 text-lg font-semibold">
             {alerts.length ? "⚠ " : ""}
             {t("alertsTitle")}
@@ -129,9 +126,9 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           ) : (
             <ul className="flex flex-col gap-2">
               {alerts.map((a) => (
-                <li key={a.id} className="flex flex-wrap items-center gap-3">
-                  <Badge variant="destructive">{tKind(a.kind)}</Badge>
-                  <span className="font-medium text-destructive">{a.details}</span>
+                <li key={a.id} className={`flex flex-wrap items-center gap-3 ${ALERT_CLASSES.item}`}>
+                  <Badge className={ALERT_CLASSES.badge}>{tKind(a.kind)}</Badge>
+                  <span className="font-medium">{a.details}</span>
                   {!deleted && (
                     <span className="ml-auto">
                       <ConfirmAction
@@ -141,7 +138,6 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
                         description={t("alertRemoveBody", { details: a.details })}
                         confirm={t("alertRemove")}
                         cancel={tCommon("cancel")}
-                        destructive
                         size="sm"
                       />
                     </span>

@@ -3,17 +3,29 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { phoneSearchPrefix } from "@/lib/phone";
+import type { PatientSort } from "./sort";
 
 const SEARCH_LIMIT = 50;
 
 export type PatientListItem = Awaited<ReturnType<typeof searchPatients>>[number];
 
+const ORDER: Record<PatientSort, { [field: string]: "asc" | "desc" }[]> = {
+  updated: [{ updatedAt: "desc" }],
+  newest: [{ createdAt: "desc" }],
+  oldest: [{ createdAt: "asc" }],
+  // The patient number breaks ties, so the order never changes between visits.
+  name: [{ fullName: "asc" }, { patientNumber: "asc" }],
+};
+
 /**
- * Search by name, phone, or patient number (e.g. "P-12" or "#12").
- * Empty search shows the most recently updated patients.
+ * Search by name, phone, or patient number (e.g. "P-12" or "#12"), sorted
+ * as chosen, optionally only patients with medical alerts.
  * Deleted patients never appear here.
  */
-export async function searchPatients(query: string) {
+export async function searchPatients(
+  query: string,
+  { sort = "updated", alertsOnly = false }: { sort?: PatientSort; alertsOnly?: boolean } = {},
+) {
   const q = query.trim();
 
   let where = {};
@@ -33,8 +45,12 @@ export async function searchPatients(query: string) {
   }
 
   return prisma.patient.findMany({
-    where: { archivedAt: null, ...where },
-    orderBy: q ? [{ fullName: "asc" }] : [{ updatedAt: "desc" }],
+    where: {
+      archivedAt: null,
+      ...where,
+      ...(alertsOnly ? { medicalAlerts: { some: { archivedAt: null } } } : {}),
+    },
+    orderBy: ORDER[sort],
     take: SEARCH_LIMIT,
     select: {
       id: true,
@@ -42,7 +58,10 @@ export async function searchPatients(query: string) {
       fullName: true,
       phone: true,
       dateOfBirth: true,
-      _count: { select: { medicalAlerts: { where: { archivedAt: null } } } },
+      createdAt: true,
+      updatedAt: true,
+      // Only the kind of each alert: enough to count them and pick the colour.
+      medicalAlerts: { where: { archivedAt: null }, select: { kind: true } },
     },
   });
 }

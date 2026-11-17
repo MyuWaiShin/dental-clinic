@@ -114,7 +114,6 @@
     "searchLabel": "Search patients",
     "searchPlaceholder": "Name, phone, or number (e.g. P-12)",
     "search": "Search",
-    "recent": "Recently updated",
     "resultsFor": "Results for “{query}”",
     "noResults": "No patients found. Check the spelling, or add a new patient.",
     "limitNote": "Showing the first {count}. Type more to narrow the search.",
@@ -124,7 +123,20 @@
     "birthAndAge": "Date of birth",
     "alerts": "Alerts",
     "alertCount": "{count, plural, one {# alert} other {# alerts}}",
-    "age": "{age, plural, one {# year} other {# years}}"
+    "age": "{age, plural, one {# year} other {# years}}",
+    "showAll": "Show all patients",
+    "allPatients": "All patients",
+    "alertsOnlyTitle": "Patients with medical alerts",
+    "sortLabel": "Sort:",
+    "sort": {
+      "updated": "Recently changed first",
+      "newest": "Newest registered first",
+      "oldest": "Oldest registered first",
+      "name": "Name A–Z"
+    },
+    "alertsOnly": "Only patients with medical alerts",
+    "registered": "Registered",
+    "lastChanged": "Last changed"
   },
   "patientForm": {
     "newTitle": "New patient",
@@ -206,7 +218,8 @@
     "deleteBody": "{name} will be removed from all screens and searches. If this was a mistake, the admin can restore the patient from “Deleted patients”.",
     "deletedTitle": "This patient was deleted on {date}",
     "deletedBody": "They don't appear in searches or bookings. Restore them to use the record again.",
-    "deletedNotice": "This patient has been deleted. Ask the admin if they need to be restored."
+    "deletedNotice": "This patient has been deleted. Ask the admin if they need to be restored.",
+    "backToList": "All patients"
   },
   "colors": {
     "blue": "Blue",
@@ -498,5 +511,10 @@
     "priceFrom": "From",
     "priceTo": "To",
     "priceToHint": "Optional. Leave empty for “From …” with no upper limit."
+  },
+  "back": {
+    "patients": "All patients",
+    "dentists": "All dentists",
+    "bookingTypes": "All booking types"
   }
 }

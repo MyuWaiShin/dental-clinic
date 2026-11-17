@@ -1,5 +1,6 @@
-// Patient list with search. The search box is a plain form, so it works
-// with Enter and the browser's back button.
+// Patient list with search, sorting and a "medical alerts only" filter.
+// Everything is in the web address (?q=…&sort=…&alerts=1), so it works with
+// Enter, the browser's back button, and links.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
@@ -17,8 +18,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ageInYears, formatCalendarDate } from "@/lib/dates";
+import { ageInYears, formatCalendarDate, formatMoment } from "@/lib/dates";
+import { readPatientSort } from "@/lib/patients/sort";
+import { ListOptions } from "./list-options";
+
+/** The date part (DD/MM/YYYY, Myanmar time) of a moment. */
+const formatMomentDate = (d: Date) => formatMoment(d).slice(0, 10);
 import { patientLabel } from "@/lib/patients/format";
+import { ALERT_CLASSES } from "@/lib/patients/alert-style";
 
 // Every staff page checks the login on the server before showing anything,
 // so it waits for the server on purpose (no instant navigation).
@@ -29,7 +36,10 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
   const t = await getTranslations("patients");
   const params = await searchParams;
   const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
-  const patients = await searchPatients(q);
+  const sort = readPatientSort(params.sort);
+  const alertsOnly = params.alerts === "1";
+  const patients = await searchPatients(q, { sort, alertsOnly });
+  const filtered = q !== "" || alertsOnly;
 
   return (
     <>
@@ -59,10 +69,16 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
           <Button type="submit" variant="outline">
             {t("search")}
           </Button>
+          <ListOptions sort={sort} alertsOnly={alertsOnly} />
+          {filtered && (
+            <Link href="/patients" className={buttonVariants({ variant: "ghost" })}>
+              ✕ {t("showAll")}
+            </Link>
+          )}
         </form>
 
         <p className="text-sm text-muted-foreground">
-          {q ? t("resultsFor", { query: q }) : t("recent")}
+          {q ? t("resultsFor", { query: q }) : alertsOnly ? t("alertsOnlyTitle") : t("allPatients")}
         </p>
 
         {patients.length === 0 ? (
@@ -76,6 +92,8 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
                 <TableHead>{t("phone")}</TableHead>
                 <TableHead>{t("birthAndAge")}</TableHead>
                 <TableHead>{t("alerts")}</TableHead>
+                <TableHead>{t("registered")}</TableHead>
+                <TableHead>{t("lastChanged")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -94,12 +112,14 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
                       : "—"}
                   </TableCell>
                   <TableCell>
-                    {p._count.medicalAlerts > 0 && (
-                      <Badge variant="destructive">
-                        ⚠ {t("alertCount", { count: p._count.medicalAlerts })}
+                    {p.medicalAlerts.length > 0 && (
+                      <Badge className={ALERT_CLASSES.badge}>
+                        ⚠ {t("alertCount", { count: p.medicalAlerts.length })}
                       </Badge>
                     )}
                   </TableCell>
+                  <TableCell className="text-muted-foreground tabular-nums">{formatMomentDate(p.createdAt)}</TableCell>
+                  <TableCell className="text-muted-foreground tabular-nums">{formatMomentDate(p.updatedAt)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

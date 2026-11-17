@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/lib/auth/staff";
 import { getDentist } from "@/lib/dentists/queries";
 import { StaffHeader } from "@/components/staff-header";
+import { BackLink } from "@/components/back-link";
 import { updateDentistAction } from "../../actions";
 import { DentistForm } from "../../dentist-form";
 
@@ -19,10 +20,13 @@ export default async function EditDentistPage({ params }: PageProps<"/dentists/[
   if (dentist.archivedAt) redirect(`/dentists/${id}`);
 
   const t = await getTranslations("dentistForm");
+
+  const tBack = await getTranslations("back");
   return (
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
+        <BackLink href="/dentists" label={tBack("dentists")} />
         <h1 className="text-2xl font-semibold">{t("editTitle", { name: dentist.name })}</h1>
         <DentistForm
           action={updateDentistAction.bind(null, dentist.id)}
