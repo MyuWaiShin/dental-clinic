@@ -8,12 +8,14 @@ import { useTranslations } from "next-intl";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/date-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { PatientFormState } from "@/lib/patients/form-state";
 import type { PatientField } from "@/lib/patients/validation";
 import { formatCalendarDate } from "@/lib/dates";
 import { patientLabel } from "@/lib/patients/format";
+import { ExistingAlertList, MedicalAlertRows } from "@/components/medical-alert-rows";
 
 type Props = {
   action: (prev: PatientFormState, formData: FormData) => Promise<PatientFormState>;
@@ -21,12 +23,16 @@ type Props = {
   /** For edits: when the record was last saved (guards against overwriting). */
   version?: string;
   cancelHref: string;
+  /** New patient: medical alerts can be entered on the same form */
+  withAlerts?: boolean;
+  /** Edit: the patient's current medical alerts (can be removed; new ones added) */
+  existingAlerts?: { id: string; kind: string; details: string }[];
 };
 
 const selectClass =
   "h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20";
 
-export function PatientForm({ action, initialValues = {}, version, cancelHref }: Props) {
+export function PatientForm({ action, initialValues = {}, version, cancelHref, withAlerts = false, existingAlerts }: Props) {
   const t = useTranslations("patientForm");
   const tErr = useTranslations("fieldErrors");
   const tGender = useTranslations("gender");
@@ -55,7 +61,7 @@ export function PatientForm({ action, initialValues = {}, version, cancelHref }:
           <AlertDescription>{t(`formErrors.${state.formError}`)}</AlertDescription>
         </Alert>
       )}
-      {hasErrors && (
+      {(hasErrors || state.alertErrors) && (
         <Alert variant="destructive">
           <AlertDescription>{t("fixErrors")}</AlertDescription>
         </Alert>
@@ -107,7 +113,7 @@ export function PatientForm({ action, initialValues = {}, version, cancelHref }:
           {(p) => <Input {...p} type="tel" inputMode="tel" autoComplete="off" />}
         </Field>
         <Field {...field("dateOfBirth")} label={t("dateOfBirth")} hint={t("dateOfBirthHint")}>
-          {(p) => <Input {...p} inputMode="numeric" placeholder="DD/MM/YYYY" autoComplete="off" />}
+          {(p) => <DateInput {...p} />}
         </Field>
       </div>
 
@@ -135,9 +141,21 @@ export function PatientForm({ action, initialValues = {}, version, cancelHref }:
         </Field>
       </div>
 
-      <Field {...field("notes")} label={t("notes")} hint={t("notesHint")}>
+      <Field {...field("notes")} label={t("notes")} hint={withAlerts ? t("notesHintNew") : t("notesHint")}>
         {(p) => <Textarea {...p} rows={3} />}
       </Field>
+
+      {withAlerts && (
+        <MedicalAlertRows
+          initial={state.alerts}
+          errors={state.alertErrors}
+          current={
+            existingAlerts && existingAlerts.length > 0 ? (
+              <ExistingAlertList alerts={existingAlerts} initialRemoved={state.removeAlertIds} />
+            ) : undefined
+          }
+        />
+      )}
 
       <div className="flex gap-3">
         <Button type="submit" disabled={pending}>

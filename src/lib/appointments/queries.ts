@@ -1,0 +1,211 @@
+// Reading appointments from the database. Server only.
+// Callers must check the login first (getStaff).
+import "server-only";
+import { prisma } from "@/lib/prisma";
+import { addDays, clinicDateAndMinute, clinicMoment } from "@/lib/dates";
+import { getRoster } from "@/lib/dentists/queries";
+import type { Interval } from "@/lib/dentists/schedule";
+import { rankDentists, type DentistCandidate, type RankedDentist } from "./availability";
+
+/** Appointments that block time (cancelled and no-show ones don't). */
+export const ACTIVE_STATUSES = ["BOOKED", "ARRIVED", "IN_TREATMENT", "COMPLETED"] as const;
+
+/** The exact moments a clinic day starts and ends. */
+function dayBounds(date: Date) {
+  return { gte: clinicMoment(date, 0), lt: clinicMoment(addDays(date, 1), 0) };
+}
+
+/** An appointment's start and end as minutes after midnight on its clinic day. */
+export function minutesOf(a: { startsAt: Date; durationMinutes: number }): Interval {
+  const start = clinicDateAndMinute(a.startsAt).minute;
+  return { start, end: start + a.durationMinutes };
+}
+
+/**
+ * Everything the day view needs: one column per dentist working that day
+ * (plus any dentist who has appointments that day anyway), each with their
+ * working hours and appointments. Cancelled appointments are left out.
+ */
+export async function getDay(date: Date) {
+  const [roster, appointments] = await Promise.all([
+    getRoster(date),
+    prisma.appointment.findMany({
+      where: { startsAt: dayBounds(date), status: { not: "CANCELLED" } },
+      orderBy: { startsAt: "asc" },
+      select: {
+        id: true,
+        dentistId: true,
+        startsAt: true,
+        durationMinutes: true,
+        status: true,
+        outsideHours: true,
+        patient: {
+          select: {
+            id: true,
+            fullName: true,
+            patientNumber: true,
+            _count: { select: { medicalAlerts: { where: { archivedAt: null } } } },
+          },
+        },
+        bookingType: { select: { name: true, color: true } },
+        dentist: { select: { id: true, name: true, color: true } },
+      },
+    }),
+  ]);
+
+  const columns = roster
+    .filter((r) => r.intervals.length > 0 || appointments.some((a) => a.dentistId === r.id))
+    .map((r) => ({ id: r.id, name: r.name, color: r.color, working: r.intervals, onLeave: r.onLeave }));
+  // A dentist with appointments who is no longer on the roster (e.g. made inactive).
+  for (const a of appointments) {
+    if (!columns.some((c) => c.id === a.dentistId)) {
+      columns.push({ id: a.dentist.id, name: a.dentist.name, color: a.dentist.color, working: [], onLeave: false });
+    }
+  }
+  return { columns, appointments: appointments.map((a) => ({ ...a, ...minutesOf(a) })) };
+}
+
+export type DayAppointment = Awaited<ReturnType<typeof getDay>>["appointments"][number];
+
+/** Booking types that can be booked now: active and not deleted. */
+export async function listBookableTypes() {
+  return prisma.bookingType.findMany({
+    where: { archivedAt: null, active: true },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, color: true, durationMinutes: true, priceKind: true, priceMin: true, priceMax: true },
+  });
+}
+
+/** A patient as shown on the booking form, with their medical alerts. */
+export async function getPatientForBooking(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return prisma.patient.findFirst({
+    where: { id, archivedAt: null },
+    select: {
+      id: true,
+      fullName: true,
+      patientNumber: true,
+      phone: true,
+      medicalAlerts: { where: { archivedAt: null }, select: { kind: true, details: true }, orderBy: { createdAt: "asc" } },
+    },
+  });
+}
+
+/**
+ * Every active dentist, ranked for one appointment: available ones first,
+ * the suggested one marked. See availability.ts for the rules.
+ * `exceptAppointmentId` leaves out an appointment being moved (Step 5b).
+ */
+export async function rankDentistsFor(opts: {
+  date: Date;
+  start: number;
+  end: number;
+  bookingTypeId: string;
+  patientId: string | null;
+  exceptAppointmentId?: string;
+}): Promise<RankedDentist[]> {
+  const [roster, bookingType, sameDay, usual] = await Promise.all([
+    getRoster(opts.date),
+    prisma.bookingType.findUnique({
+      where: { id: opts.bookingTypeId },
+      select: { restricted: true, dentists: { where: { archivedAt: null }, select: { dentistId: true } } },
+    }),
+    prisma.appointment.findMany({
+      where: {
+        startsAt: dayBounds(opts.date),
+        status: { in: [...ACTIVE_STATUSES] },
+        id: opts.exceptAppointmentId ? { not: opts.exceptAppointmentId } : undefined,
+      },
+      select: { dentistId: true, startsAt: true, durationMinutes: true },
+    }),
+    // The patient's usual dentist: the one from their most recent appointment.
+    opts.patientId
+      ? prisma.appointment.findFirst({
+          where: { patientId: opts.patientId, status: { in: [...ACTIVE_STATUSES] } },
+          orderBy: { startsAt: "desc" },
+          select: { dentistId: true },
+        })
+      : null,
+  ]);
+  const allowedIds = bookingType?.restricted ? new Set(bookingType.dentists.map((d) => d.dentistId)) : null;
+
+  const candidates: DentistCandidate[] = roster.map((r) => {
+    const mine = sameDay.filter((a) => a.dentistId === r.id);
+    return {
+      id: r.id,
+      name: r.name,
+      color: r.color,
+      working: r.intervals,
+      busy: mine.map(minutesOf),
+      allowed: bookingType !== null && (allowedIds === null || allowedIds.has(r.id)),
+      bookingsThatDay: mine.length,
+    };
+  });
+  return rankDentists(candidates, opts.start, opts.end, usual?.dentistId ?? null);
+}
+
+/** One appointment with everything its page shows. */
+export async function getAppointment(id: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  return prisma.appointment.findUnique({
+    where: { id },
+    include: {
+      patient: {
+        select: {
+          id: true,
+          fullName: true,
+          patientNumber: true,
+          phone: true,
+          medicalAlerts: { where: { archivedAt: null }, select: { id: true, kind: true, details: true } },
+        },
+      },
+      dentist: { select: { id: true, name: true, color: true } },
+      bookingType: { select: { id: true, name: true, color: true } },
+    },
+  });
+}
+
+/** The changes to one appointment, newest first (from the audit log). */
+export async function getAppointmentHistory(id: string) {
+  return prisma.auditLog.findMany({
+    where: { entity: "appointments", entityId: id },
+    orderBy: { at: "desc" },
+    take: 30,
+  });
+}
+
+/** A patient's appointments (all, including cancelled), newest first, for their page. */
+export async function getPatientAppointments(patientId: string) {
+  const rows = await prisma.appointment.findMany({
+    where: { patientId },
+    orderBy: { startsAt: "desc" },
+    take: 100,
+    select: {
+      id: true,
+      startsAt: true,
+      durationMinutes: true,
+      status: true,
+      dentist: { select: { name: true, color: true } },
+      bookingType: { select: { name: true, color: true } },
+    },
+  });
+  return rows.map((a) => ({ ...a, ...minutesOf(a), date: clinicDateAndMinute(a.startsAt).date }));
+}
+
+/**
+ * A dentist's appointments that still need them (Booked, Arrived, In
+ * treatment) from `from` (a clinic date), up to and including `to` if
+ * given. Used to warn before leave, removing hours, or making them inactive.
+ */
+export async function dentistAppointmentsBetween(dentistId: string, from: Date, to?: Date) {
+  const rows = await prisma.appointment.findMany({
+    where: {
+      dentistId,
+      status: { in: ["BOOKED", "ARRIVED", "IN_TREATMENT"] },
+      startsAt: { gte: clinicMoment(from, 0), ...(to ? { lt: clinicMoment(addDays(to, 1), 0) } : {}) },
+    },
+    orderBy: { startsAt: "asc" },
+    select: { id: true, startsAt: true, durationMinutes: true, patient: { select: { fullName: true } } },
+  });
+  return rows.map((a) => ({ ...a, ...minutesOf(a), date: clinicDateAndMinute(a.startsAt).date }));
+}

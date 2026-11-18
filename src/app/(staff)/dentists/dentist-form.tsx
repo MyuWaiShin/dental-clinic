@@ -93,6 +93,17 @@ export function DentistForm({ action, initialValues = { active: "on" }, version,
         </span>
       </label>
 
+      {/* Made inactive while they still have upcoming appointments. */}
+      {state.upcomingCount !== undefined && state.upcomingCount > 0 && (
+        <div className="flex flex-col gap-2 rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+          <p className="font-medium">{t("inactiveWarning", { count: state.upcomingCount })}</p>
+          <label className="flex items-start gap-2 font-medium">
+            <input type="checkbox" name="inactiveOk" className="mt-0.5 size-4" />
+            {t("inactiveConfirm")}
+          </label>
+        </div>
+      )}
+
       <div className="flex gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? tCommon("saving") : tCommon("save")}

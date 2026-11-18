@@ -56,6 +56,7 @@ model Patient {
   updatedAt             DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
   updatedById           String         @map("updated_by_id")
   medicalAlerts         MedicalAlert[]
+  appointments          Appointment[]
 
   @@index([phone])
   @@index([archivedAt, fullName])
@@ -109,21 +110,22 @@ enum DentistExceptionKind {
 }
 
 model Dentist {
-  id           String             @id @default(uuid()) @db.Uuid
+  id           String               @id @default(uuid()) @db.Uuid
   name         String
   /// Colour on the calendar, e.g. "#2563eb" (chosen from a fixed list)
   color        String
   /// Inactive dentists (e.g. left the clinic) get no new bookings but stay in history
-  active       Boolean            @default(true)
-  archivedAt   DateTime?          @map("archived_at") @db.Timestamptz(3)
-  archivedById String?            @map("archived_by_id")
-  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  createdById  String             @map("created_by_id")
-  updatedAt    DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
-  updatedById  String             @map("updated_by_id")
+  active       Boolean              @default(true)
+  archivedAt   DateTime?            @map("archived_at") @db.Timestamptz(3)
+  archivedById String?              @map("archived_by_id")
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById  String               @map("created_by_id")
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedById  String               @map("updated_by_id")
   shifts       DentistShift[]
   exceptions   DentistException[]
   bookingTypes BookingTypeDentist[]
+  appointments Appointment[]
 
   @@index([archivedAt, name])
   @@map("dentists")
@@ -164,6 +166,7 @@ model BookingType {
   updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
   updatedById     String               @map("updated_by_id")
   dentists        BookingTypeDentist[]
+  appointments    Appointment[]
 
   @@index([archivedAt, name])
   @@map("booking_types")
@@ -231,4 +234,55 @@ model DentistException {
   @@index([dentistId, startDate])
   @@index([startDate, endDate])
   @@map("dentist_exceptions")
+}
+
+/// Where an appointment is in its day.
+enum AppointmentStatus {
+  BOOKED
+  ARRIVED
+  IN_TREATMENT
+  COMPLETED
+  /// The patient didn't come
+  NO_SHOW
+  /// Called off (a reason is required); the row is kept
+  CANCELLED
+}
+
+/// One booking: a patient, with a dentist, for a booking type, at a time.
+/// The database refuses two overlapping appointments for the same dentist or
+/// the same patient (cancelled and no-show appointments don't count).
+/// Appointments are never deleted: they are cancelled, with a reason.
+model Appointment {
+  id              String            @id @default(uuid()) @db.Uuid
+  patientId       String            @map("patient_id") @db.Uuid
+  patient         Patient           @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  dentistId       String            @map("dentist_id") @db.Uuid
+  dentist         Dentist           @relation(fields: [dentistId], references: [id], onDelete: Restrict)
+  bookingTypeId   String            @map("booking_type_id") @db.Uuid
+  bookingType     BookingType       @relation(fields: [bookingTypeId], references: [id], onDelete: Restrict)
+  /// Exact start and end moments (shown in Myanmar time)
+  startsAt        DateTime          @map("starts_at") @db.Timestamptz(3)
+  endsAt          DateTime          @map("ends_at") @db.Timestamptz(3)
+  /// The length, copied from the booking type when booked
+  durationMinutes Int               @map("duration_minutes")
+  /// The price, copied from the booking type when booked, so later price
+  /// changes never change this booking. For a range, the actual amount is
+  /// set at payment (Step 6).
+  priceKind       PriceKind         @map("price_kind")
+  priceMin        Int               @map("price_min")
+  priceMax        Int?              @map("price_max")
+  status          AppointmentStatus @default(BOOKED)
+  /// Booked even though it is outside the dentist's working hours (after a warning)
+  outsideHours    Boolean           @default(false) @map("outside_hours")
+  notes           String?
+  cancelReason    String?           @map("cancel_reason")
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById     String            @map("created_by_id")
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedById     String            @map("updated_by_id")
+
+  @@index([startsAt])
+  @@index([dentistId, startsAt])
+  @@index([patientId, startsAt])
+  @@map("appointments")
 }

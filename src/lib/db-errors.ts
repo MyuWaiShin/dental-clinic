@@ -6,6 +6,19 @@
 export const PG_UNIQUE = "23505";
 export const PG_OVERLAP = "23P01";
 
+/**
+ * The name of the database rule that refused a change, when PostgreSQL gives
+ * it (e.g. "appointments_patient_no_overlap"), so the message can say which.
+ */
+export function pgErrorMentions(err: unknown, ruleName: string): boolean {
+  const e = err as { meta?: { driverAdapterError?: { cause?: { originalMessage?: unknown; constraint?: { index?: unknown } } } } };
+  const cause = e?.meta?.driverAdapterError?.cause;
+  return (
+    cause?.constraint?.index === ruleName ||
+    (typeof cause?.originalMessage === "string" && cause.originalMessage.includes(ruleName))
+  );
+}
+
 export function pgErrorCode(err: unknown): string | undefined {
   const e = err as { meta?: { driverAdapterError?: { cause?: { originalCode?: unknown } } } };
   const code = e?.meta?.driverAdapterError?.cause?.originalCode;

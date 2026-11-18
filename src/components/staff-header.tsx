@@ -16,6 +16,7 @@ export async function StaffHeader({ staff }: { staff: Staff }) {
         label={t("menu")}
         items={[
           { href: "/", label: t("home") },
+          { href: "/calendar", label: t("calendar") },
           { href: "/patients", label: t("patients") },
           { href: "/dentists", label: t("dentists") },
           { href: "/booking-types", label: t("bookingTypes") },

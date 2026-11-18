@@ -28,7 +28,8 @@
     "signedInAs": "Signed in as {name} ({role})",
     "dentists": "Dentists",
     "bookingTypes": "Booking types",
-    "menu": "Main menu"
+    "menu": "Main menu",
+    "calendar": "Calendar"
   },
   "signIn": {
     "title": "Sign in",
@@ -170,7 +171,8 @@
       "isDeleted": "This patient has been deleted.",
       "changedElsewhere": "Someone else changed this patient while you were editing. Reload the page to see their changes, then make yours again."
     },
-    "duplicateDeleted": "deleted: ask the admin to restore this patient instead"
+    "duplicateDeleted": "deleted: ask the admin to restore this patient instead",
+    "notesHintNew": "Anything the front desk should know. Medical alerts go in their own section below."
   },
   "patient": {
     "number": "Patient {number}",
@@ -179,22 +181,10 @@
     "emergencyContact": "Emergency contact",
     "noAlerts": "No medical alerts recorded.",
     "alertsTitle": "Medical alerts",
-    "addAlert": "Add medical alert",
-    "alertKind": "Type",
-    "alertKindChoose": "Choose…",
-    "alertDetails": "Details",
-    "alertDetailsPlaceholder": "e.g. Penicillin: rash and swelling",
-    "alertAdd": "Add alert",
-    "alertAdding": "Adding…",
-    "alertSaveFailed": "The alert could not be saved. Try again.",
-    "alertRemove": "Remove",
-    "alertRemoveTitle": "Remove this medical alert?",
-    "alertRemoveBody": "“{details}” will no longer be shown. It stays in the patient's history.",
     "restore": "Restore patient",
     "restoreTitle": "Restore {name}?",
     "restoreBody": "The patient will appear in searches and bookings again.",
-    "visitsTitle": "Visits and balance",
-    "visitsPlaceholder": "Visit history arrives with the calendar (Step 5); balances with payments (Step 6).",
+    "visitsTitle": "Appointments",
     "historyTitle": "History",
     "historyEmpty": "No changes recorded yet.",
     "historyItem": "{date} · {who}",
@@ -220,7 +210,18 @@
     "deletedTitle": "This patient was deleted on {date}",
     "deletedBody": "They don't appear in searches or bookings. Restore them to use the record again.",
     "deletedNotice": "This patient has been deleted. Ask the admin if they need to be restored.",
-    "backToList": "All patients"
+    "backToList": "All patients",
+    "bookAppointment": "Book appointment",
+    "done": "Done",
+    "savedAdded": "Patient added. Check the details below, then press Done.",
+    "savedEdited": "Changes saved. Check the details below, then press Done.",
+    "alertsEditHint": "To add or remove medical alerts, use Edit.",
+    "visitsNone": "No appointments yet. Use “Book appointment” to make one.",
+    "visits": {
+      "upcoming": "Coming up",
+      "past": "Past and cancelled"
+    },
+    "balanceLater": "Payments and the balance arrive in Step 6."
   },
   "colors": {
     "blue": "Blue",
@@ -319,7 +320,9 @@
       "notFound": "This dentist no longer exists.",
       "isDeleted": "This dentist has been deleted.",
       "changedElsewhere": "Someone else changed this dentist while you were editing. Reload the page to see their changes, then make yours again."
-    }
+    },
+    "inactiveWarning": "{count, plural, one {This dentist still has # upcoming appointment} other {This dentist still has # upcoming appointments}}. They stay booked; reschedule or cancel them from the calendar.",
+    "inactiveConfirm": "Make the dentist inactive anyway"
   },
   "dentist": {
     "deletedNotice": "This dentist has been deleted. Ask the admin if they need to be restored.",
@@ -425,7 +428,11 @@
         "ARCHIVE": "Removed {what}",
         "RESTORE": "Restored {what}"
       }
-    }
+    },
+    "leaveConflictsTitle": "{count, plural, one {This leave covers # appointment} other {This leave covers # appointments}}. They won't be moved automatically: reschedule or cancel them (they show with a dashed border on the calendar).",
+    "leaveConflictsConfirm": "Add the leave anyway",
+    "removeShiftAffects": "{count, plural, =0 {} one {# upcoming appointment falls in these hours and will be outside working hours.} other {# upcoming appointments fall in these hours and will be outside working hours.}}",
+    "deleteAffects": "{count, plural, =0 {} one {They still have # upcoming appointment: reschedule or cancel it.} other {They still have # upcoming appointments: reschedule or cancel them.}}"
   },
   "bookingTypes": {
     "title": "Booking types",
@@ -516,6 +523,162 @@
   "back": {
     "patients": "All patients",
     "dentists": "All dentists",
-    "bookingTypes": "All booking types"
+    "bookingTypes": "All booking types",
+    "calendar": "Calendar",
+    "appointment": "Appointment"
+  },
+  "appointmentStatus": {
+    "BOOKED": "Booked",
+    "ARRIVED": "Arrived",
+    "IN_TREATMENT": "In treatment",
+    "COMPLETED": "Completed",
+    "NO_SHOW": "No-show",
+    "CANCELLED": "Cancelled"
+  },
+  "calendar": {
+    "today": "Today",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "goToDate": "Go to date",
+    "show": "Show",
+    "newAppointment": "New appointment",
+    "count": "{count, plural, =0 {No appointments} one {# appointment} other {# appointments}}",
+    "nobodyWorking": "No dentist is working on this day. Use “New appointment” to book anyway (you'll be warned).",
+    "hint": "White = working hours; grey = not working. Click an empty spot to book that dentist at that time; click an appointment to open it. ⚠ = the patient has medical alerts. A dashed border = outside the dentist's working hours (booked that way, or leave was added since).",
+    "partLeave": "leave part of the day",
+    "notWorking": "Not working",
+    "bookSlot": "Book {dentist} at {time}",
+    "hasAlerts": "This patient has medical alerts"
+  },
+  "booking": {
+    "title": "New appointment",
+    "noBookingTypes": "There are no active booking types yet. The admin adds them under Booking types.",
+    "fixErrors": "Please correct the highlighted fields.",
+    "patient": "Patient",
+    "patientSearch": "Type to narrow the list: name, phone or number (e.g. P-12)",
+    "changePatient": "Change",
+    "noPatientFound": "No patient matches.",
+    "bookingType": "Booking type",
+    "choose": "Choose…",
+    "date": "Date",
+    "startTime": "Start time",
+    "dentist": "Dentist",
+    "dentistFirst": "Choose a booking type, date and start time to see which dentists can take it.",
+    "noDentists": "There are no active dentists.",
+    "nobodyAvailable": "No dentist is free and working at this time. Choose another time, or book a dentist outside their hours.",
+    "suggested": "Suggested",
+    "usualDentist": "usual dentist",
+    "status": {
+      "available": "Available",
+      "outsideHours": "Not working then",
+      "busy": "Already booked",
+      "notAllowed": "Doesn't do this treatment"
+    },
+    "outsideTitle": "Book anyway, outside this dentist's working hours",
+    "outsideBody": "Only if the dentist has agreed. The appointment will be marked on the calendar.",
+    "outsideRequired": "This dentist isn't working then. Tick “Book anyway” to continue, or choose another dentist or time.",
+    "notes": "Notes",
+    "notesHint": "Optional, e.g. “bring X-rays”.",
+    "book": "Book appointment",
+    "booking": "Booking…",
+    "formErrors": {
+      "saveFailed": "The appointment could not be saved. Check the internet connection and try again.",
+      "patientNotFound": "This patient no longer exists or has been deleted.",
+      "typeNotAvailable": "This booking type is no longer available. Choose another.",
+      "dentistNotAvailable": "This dentist is no longer active. Choose another.",
+      "notAllowed": "This dentist doesn't do this treatment. Choose another dentist.",
+      "dentistBusy": "This dentist already has an appointment at this time (someone may have just booked it). Choose another time or dentist.",
+      "patientBusy": "This patient already has an appointment at this time.",
+      "endsAfterMidnight": "This appointment would end after midnight. Choose an earlier start time.",
+      "notEditable": "This appointment can't be changed any more (the patient has arrived, or it's finished or cancelled).",
+      "changedElsewhere": "Someone else changed this appointment while you were editing. Go back to it to see the latest, then try again."
+    },
+    "mode": {
+      "existing": "Existing patient",
+      "new": "New patient"
+    },
+    "noPatientsYet": "No patients registered yet.",
+    "registerNew": "Register a new patient",
+    "typeToNarrow": "Showing the first 50 (A–Z). Type to find others.",
+    "choosePatient": "Choose a patient from the list, or register a new one.",
+    "useThisPatient": "Use this patient",
+    "newPatientNote": "The patient is registered when you book. Address, emergency contact and notes can be added later with Edit on the patient's page.",
+    "saveChanges": "Save changes"
+  },
+  "appointment": {
+    "details": "Appointment",
+    "when": "When",
+    "length": "Length",
+    "dentist": "Dentist",
+    "bookingType": "Booking type",
+    "price": "Price",
+    "status": "Status",
+    "notes": "Notes",
+    "alerts": "Medical alerts",
+    "outsideHoursNote": "Booked outside the dentist's working hours.",
+    "editTitle": "Change appointment",
+    "saved": "Changes saved.",
+    "edit": "Edit / reschedule",
+    "step": {
+      "ARRIVED": "Patient arrived",
+      "IN_TREATMENT": "Start treatment",
+      "COMPLETED": "Treatment completed",
+      "NO_SHOW": "No-show"
+    },
+    "undo": {
+      "ARRIVED": "Undo arrival",
+      "IN_TREATMENT": "Undo start of treatment",
+      "COMPLETED": "Reopen (not completed)",
+      "NO_SHOW": "Undo no-show"
+    },
+    "futureNote": "“Patient arrived” and “No-show” can be marked on the day of the appointment.",
+    "statusErrors": {
+      "changedElsewhere": "Someone else changed this appointment a moment ago. The page shows the latest; please check and try again.",
+      "notAllowed": "That change isn't possible for this appointment.",
+      "slotTaken": "This time has been booked for someone else since. The no-show can't be undone; book a new appointment instead.",
+      "saveFailed": "The change could not be saved. Check the internet connection and try again."
+    },
+    "cancel": "Cancel appointment",
+    "cancelReason": "Why is it cancelled?",
+    "cancelReasonPlaceholder": "e.g. Patient ill, will call back",
+    "cancelNote": "The appointment stays in the records, marked Cancelled. Its time becomes free for other bookings.",
+    "cancelConfirm": "Cancel appointment",
+    "cancelKeep": "Keep appointment",
+    "cancelErrors": {
+      "reasonRequired": "Write why the appointment is cancelled.",
+      "reasonTooLong": "Please keep the reason under 300 characters.",
+      "notAllowed": "This appointment can't be cancelled any more (treatment has started or it's finished).",
+      "changedElsewhere": "Someone else changed this appointment a moment ago. Reload the page and try again.",
+      "saveFailed": "It could not be cancelled. Check the internet connection and try again."
+    },
+    "cancelledBecause": "Reason",
+    "historyTitle": "History",
+    "history": {
+      "booked": "Booked",
+      "status": "{from} → {to}",
+      "changed": "Changed: {what}",
+      "field": {
+        "startsAt": "date / time",
+        "dentistId": "dentist",
+        "bookingTypeId": "booking type",
+        "notes": "notes"
+      }
+    }
+  },
+  "alertRows": {
+    "title": "Medical alerts",
+    "optional": "optional",
+    "hint": "Allergies, conditions or medications the dentist must know. Leave empty if there are none.",
+    "type": "Type",
+    "choose": "Type…",
+    "details": "Details",
+    "placeholder": "e.g. Penicillin: rash and swelling",
+    "remove": "Remove this alert",
+    "add": "Add another medical alert",
+    "needsType": "Choose the type of alert (allergy, condition, medication or other).",
+    "current": "Current medical alerts",
+    "removeExisting": "Remove",
+    "undo": "Undo",
+    "willBeRemoved": "will be removed when you save"
   }
 }

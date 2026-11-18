@@ -138,16 +138,40 @@ export function validatePatient(
 
 export type AlertField = "kind" | "details";
 
-export function validateAlert(formData: FormData):
-  | { ok: true; data: { kind: string; details: string } }
-  | { ok: false; errors: Partial<Record<AlertField, FieldError>> } {
-  const kind = String(formData.get("kind") ?? "");
-  const details = String(formData.get("details") ?? "").trim();
-  const errors: Partial<Record<AlertField, FieldError>> = {};
-  if (!["ALLERGY", "CONDITION", "MEDICATION", "OTHER"].includes(kind)) {
-    errors.kind = kind ? "invalidChoice" : "required";
-  }
-  if (!details) errors.details = "required";
-  else if (details.length > 500) errors.details = "tooLong";
-  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: { kind, details } };
+// ---- Several medical alerts at once (on the New patient form) ----
+
+export type AlertRow = { kind: string; details: string };
+export type AlertRowErrors = Record<number, Partial<Record<AlertField, FieldError>>>;
+
+/** The alert rows sent by the form, in order (alertKind[i] goes with alertDetails[i]). */
+export function readAlertRows(formData: FormData): AlertRow[] {
+  const kinds = formData.getAll("alertKind").map(String);
+  const details = formData.getAll("alertDetails").map(String);
+  return Array.from({ length: Math.max(kinds.length, details.length) }, (_, i) => ({
+    kind: kinds[i] ?? "",
+    details: details[i] ?? "",
+  }));
+}
+
+/**
+ * Checks each row. A row left completely empty is skipped (an unused row);
+ * a half-filled row (type without details, or details without type) is an error.
+ */
+export function validateAlertRows(
+  rows: AlertRow[],
+): { ok: true; data: { kind: string; details: string }[] } | { ok: false; errors: AlertRowErrors } {
+  const errors: AlertRowErrors = {};
+  const data: { kind: string; details: string }[] = [];
+  rows.slice(0, 20).forEach((row, i) => {
+    const kind = row.kind;
+    const details = row.details.trim();
+    if (!kind && !details) return;
+    const e: Partial<Record<AlertField, FieldError>> = {};
+    if (!["ALLERGY", "CONDITION", "MEDICATION", "OTHER"].includes(kind)) e.kind = kind ? "invalidChoice" : "required";
+    if (!details) e.details = "required";
+    else if (details.length > 500) e.details = "tooLong";
+    if (Object.keys(e).length) errors[i] = e;
+    else data.push({ kind, details });
+  });
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };
 }

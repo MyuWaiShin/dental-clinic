@@ -11,6 +11,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getStaff, requireAdmin } from "@/lib/auth/staff";
+import { dentistAppointmentsBetween } from "@/lib/appointments/queries";
+import { formatCalendarDate, todayInClinic } from "@/lib/dates";
+import { formatInterval } from "@/lib/dentists/format";
 import { prisma } from "@/lib/prisma";
 import { diff, snapshot, writeAudit } from "@/lib/audit";
 import { PG_OVERLAP, PG_UNIQUE, pgErrorCode } from "@/lib/db-errors";
@@ -110,6 +113,12 @@ export async function updateDentistAction(
 
   const changes = diff(current, data);
   if (Object.keys(changes).length === 0) redirect(`/dentists/${dentistId}`);
+
+  // Made inactive while still booked? Say how many, and continue only once confirmed.
+  if (current.active && !data.active && formData.get("inactiveOk") !== "on") {
+    const upcoming = await dentistAppointmentsBetween(dentistId, todayInClinic());
+    if (upcoming.length > 0) return { values, upcomingCount: upcoming.length };
+  }
   if (changes.name && (await nameTaken(data.name, dentistId))) {
     return { values, errors: { name: "nameTaken" } };
   }
@@ -257,6 +266,25 @@ export async function addExceptionAction(
   const result = validateException(values);
   if (!result.ok) return { ...keep, errors: result.errors };
   const data = result.data;
+
+  // Leave over existing appointments? List them, and continue only once
+  // "add the leave anyway" is ticked. (They are not moved automatically.)
+  if (data.kind === "LEAVE") {
+    const covered = (await dentistAppointmentsBetween(dentistId, data.startDate, data.endDate)).filter(
+      (a) => data.startMinute === null || (a.start < data.endMinute! && data.startMinute < a.end),
+    );
+    if (covered.length > 0 && formData.get("conflictsOk") !== "on") {
+      return {
+        ...keep,
+        conflicts: covered.map((a) => ({
+          id: a.id,
+          date: formatCalendarDate(a.date),
+          time: formatInterval(a.start, a.end),
+          patient: a.patient.fullName,
+        })),
+      };
+    }
+  }
 
   try {
     await prisma.$transaction(async (tx) => {

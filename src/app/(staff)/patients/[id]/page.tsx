@@ -1,12 +1,17 @@
-// One patient: medical alerts first (impossible to miss), then details,
-// then history of changes.
+// One patient, for viewing and checking: medical alerts first (impossible to
+// miss), then details, then the history of changes. Nothing is changed here:
+// details and medical alerts are added on the New patient form and changed
+// with Edit. After adding or editing, this page opens to check the result
+// (?saved=added or ?saved=edited); Done goes back to the patients list.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { getPatient, getPatientHistory } from "@/lib/patients/queries";
+import { getPatientAppointments } from "@/lib/appointments/queries";
+import { formatInterval } from "@/lib/dentists/format";
 import { patientLabel } from "@/lib/patients/format";
-import { ageInYears, formatCalendarDate, formatMoment } from "@/lib/dates";
+import { ageInYears, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
 import { BackLink } from "@/components/back-link";
 import { ConfirmAction } from "@/components/confirm-action";
@@ -14,32 +19,34 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  addMedicalAlertAction,
-  deletePatientAction,
-  removeMedicalAlertAction,
-  restorePatientAction,
-} from "../actions";
-import { AlertForm } from "./alert-form";
+import { deletePatientAction, restorePatientAction } from "../actions";
 import { ALERT_CLASSES } from "@/lib/patients/alert-style";
 
 // Every staff page checks the login on the server before showing anything,
 // so it waits for the server on purpose (no instant navigation).
 export const instant = false;
 
-export default async function PatientPage({ params }: PageProps<"/patients/[id]">) {
+export default async function PatientPage({ params, searchParams }: PageProps<"/patients/[id]">) {
   const staff = await getStaff();
   const { id } = await params;
+  const { saved } = await searchParams;
   const patient = await getPatient(id);
   if (!patient) notFound();
 
-  const history = await getPatientHistory(patient.id);
+  const [history, visits] = await Promise.all([getPatientHistory(patient.id), getPatientAppointments(patient.id)]);
+  // Coming up: today or later, and not finished, cancelled or a no-show; soonest first.
+  const today = todayInClinic();
+  const isUpcoming = (v: (typeof visits)[number]) =>
+    v.date.getTime() >= today.getTime() && (v.status === "BOOKED" || v.status === "ARRIVED" || v.status === "IN_TREATMENT");
+  const upcoming = visits.filter(isUpcoming).reverse();
+  const past = visits.filter((v) => !isUpcoming(v));
   const t = await getTranslations("patient");
   const tP = await getTranslations("patients");
   const tForm = await getTranslations("patientForm");
   const tKind = await getTranslations("alertKind");
   const tGender = await getTranslations("gender");
   const tCommon = await getTranslations("common");
+  const tStatus = await getTranslations("appointmentStatus");
 
   const deleted = patient.archivedAt !== null;
   const alerts = patient.medicalAlerts;
@@ -80,6 +87,11 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           </div>
           <div className="ml-auto flex flex-wrap gap-2">
             {!deleted && (
+              <Link href={`/calendar/new?patient=${patient.id}`} className={buttonVariants({ variant: "outline" })}>
+                {t("bookAppointment")}
+              </Link>
+            )}
+            {!deleted && (
               <Link href={`/patients/${patient.id}/edit`} className={buttonVariants({ variant: "outline" })}>
                 {tCommon("edit")}
               </Link>
@@ -104,8 +116,18 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
                 destructive
               />
             )}
+            <Link href="/patients" className={buttonVariants()}>
+              {t("done")}
+            </Link>
           </div>
         </div>
+
+        {/* Just added or edited: say so, and ask to check the details. */}
+        {!deleted && (saved === "added" || saved === "edited") && (
+          <div role="status" className="rounded-lg border bg-muted/40 px-4 py-3 text-sm">
+            ✓ {saved === "added" ? t("savedAdded") : t("savedEdited")}
+          </div>
+        )}
 
         {deleted && (
           <Alert variant="destructive">
@@ -129,28 +151,11 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
                 <li key={a.id} className={`flex flex-wrap items-center gap-3 ${ALERT_CLASSES.item}`}>
                   <Badge className={ALERT_CLASSES.badge}>{tKind(a.kind)}</Badge>
                   <span className="font-medium">{a.details}</span>
-                  {!deleted && (
-                    <span className="ml-auto">
-                      <ConfirmAction
-                        action={removeMedicalAlertAction.bind(null, patient.id, a.id)}
-                        trigger={t("alertRemove")}
-                        title={t("alertRemoveTitle")}
-                        description={t("alertRemoveBody", { details: a.details })}
-                        confirm={t("alertRemove")}
-                        cancel={tCommon("cancel")}
-                        size="sm"
-                      />
-                    </span>
-                  )}
                 </li>
               ))}
             </ul>
           )}
-          {!deleted && (
-            <div className="mt-4 border-t pt-4">
-              <AlertForm action={addMedicalAlertAction.bind(null, patient.id)} />
-            </div>
-          )}
+          {!deleted && <p className="mt-3 text-xs text-muted-foreground">{t("alertsEditHint")}</p>}
         </section>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -193,12 +198,49 @@ export default async function PatientPage({ params }: PageProps<"/patients/[id]"
           </Card>
         </div>
 
+        {/* Appointments: coming up first (soonest first), then past ones (latest first). */}
         <Card>
           <CardHeader>
             <CardTitle>{t("visitsTitle")}</CardTitle>
           </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">{t("visitsPlaceholder")}</p>
+          <CardContent className="flex flex-col gap-4">
+            {visits.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("visitsNone")}</p>
+            ) : (
+              ([
+                ["upcoming", upcoming],
+                ["past", past],
+              ] as const).map(([key, list]) =>
+                list.length === 0 ? null : (
+                  <div key={key} className="flex flex-col gap-1.5">
+                    <h3 className="text-sm font-medium text-muted-foreground">{t(`visits.${key}`)}</h3>
+                    <ul className="flex flex-col divide-y rounded-lg border">
+                      {list.map((v) => (
+                        <li key={v.id}>
+                          <Link
+                            href={`/calendar/appointments/${v.id}`}
+                            className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm hover:bg-muted ${v.status === "CANCELLED" ? "text-muted-foreground" : ""}`}
+                          >
+                            <span className="w-40 tabular-nums">
+                              {formatCalendarDate(v.date)} {formatInterval(v.start, v.end)}
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                              <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: v.bookingType.color }} />
+                              {v.bookingType.name}
+                            </span>
+                            <span className="text-muted-foreground">{v.dentist.name}</span>
+                            <Badge variant="outline" className="ml-auto">
+                              {tStatus(v.status)}
+                            </Badge>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ),
+              )
+            )}
+            <p className="text-xs text-muted-foreground">{t("balanceLater")}</p>
           </CardContent>
         </Card>
 

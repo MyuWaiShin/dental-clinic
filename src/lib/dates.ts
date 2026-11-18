@@ -83,3 +83,24 @@ export function addDays(date: Date, days: number): Date {
 export function toDateParam(date: Date): string {
   return formatCalendarDate(date).replaceAll("/", "-");
 }
+
+// ---- Exact moments for appointments ----
+// Myanmar is always UTC+06:30 (it has no summer time), so a clinic date and
+// a time of day map to one exact moment, and back.
+
+/** Minutes Myanmar time is ahead of UTC. */
+export const CLINIC_UTC_OFFSET_MINUTES = 6 * 60 + 30;
+
+/** A clinic date (UTC midnight) plus minutes after midnight in Myanmar → the exact moment. */
+export function clinicMoment(date: Date, minute: number): Date {
+  return new Date(date.getTime() + (minute - CLINIC_UTC_OFFSET_MINUTES) * 60_000);
+}
+
+/** An exact moment → its clinic date (UTC midnight) and minutes after midnight in Myanmar. */
+export function clinicDateAndMinute(moment: Date): { date: Date; minute: number } {
+  const local = new Date(moment.getTime() + CLINIC_UTC_OFFSET_MINUTES * 60_000);
+  return {
+    date: new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate())),
+    minute: local.getUTCHours() * 60 + local.getUTCMinutes(),
+  };
+}

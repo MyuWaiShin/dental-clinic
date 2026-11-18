@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { StaffHeader } from "@/components/staff-header";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/date-input";
 import {
   Table,
   TableBody,
@@ -133,14 +133,11 @@ async function CalendarTab({ params }: { params: Record<string, string | string[
           <span aria-hidden className="hidden h-6 w-px bg-border sm:block" />
           <form action="/dentists" className="flex items-center gap-2">
             {chosen && <input type="hidden" name="dentist" value={chosen.id} />}
-            <Input
+            <DateInput
               id="date"
               name="date"
               aria-label={t("goToDate")}
               defaultValue={raw && dateError ? raw : ""}
-              placeholder="DD/MM/YYYY"
-              inputMode="numeric"
-              autoComplete="off"
               className="w-36 bg-background"
               aria-invalid={dateError ? true : undefined}
               aria-describedby={dateError ? "date-error" : undefined}

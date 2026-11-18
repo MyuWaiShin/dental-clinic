@@ -5,6 +5,8 @@ export type DentistFormState = {
   values?: Partial<Record<DentistField, string>>;
   errors?: Partial<Record<DentistField, DentistFieldError>>;
   formError?: "saveFailed" | "notFound" | "isDeleted" | "changedElsewhere";
+  /** Making the dentist inactive: how many upcoming appointments they still have */
+  upcomingCount?: number;
 };
 
 export type ShiftFormState = {
@@ -18,7 +20,12 @@ export type ShiftFormState = {
   savedCount?: number;
 };
 
+/** An appointment that new leave would cover, as shown in the warning. */
+export type LeaveConflict = { id: string; date: string; time: string; patient: string };
+
 export type ExceptionFormState = {
+  /** Leave over existing appointments: tick "add anyway" to continue */
+  conflicts?: LeaveConflict[];
   values?: Partial<Record<ExceptionField | "wholeDay", string>>;
   errors?: Partial<Record<ExceptionField, DentistFieldError>>;
   formError?: "saveFailed" | "notFound" | "overlapsExtra";

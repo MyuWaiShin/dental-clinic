@@ -37,6 +37,8 @@ export default async function EditPatientPage({ params }: PageProps<"/patients/[
           action={updatePatientAction.bind(null, patient.id)}
           version={patient.updatedAt.toISOString()}
           cancelHref={`/patients/${patient.id}`}
+          withAlerts
+          existingAlerts={patient.medicalAlerts.map((a) => ({ id: a.id, kind: a.kind, details: a.details }))}
           initialValues={{
             fullName: patient.fullName,
             dateOfBirth: patient.dateOfBirth ? formatCalendarDate(patient.dateOfBirth) : "",

@@ -2,10 +2,12 @@
 // Record leave (a day off, several days, or part of a day) or an extra shift.
 // Any staff member can use this.
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/date-input";
 import { FormField, selectClass } from "@/components/form-field";
 import { formatMinutes, timeChoices } from "@/lib/dentists/schedule";
 import type { ExceptionFormState } from "@/lib/dentists/form-state";
@@ -33,7 +35,7 @@ function ExceptionFields({
   const t = useTranslations("dentist");
   const tErr = useTranslations("fieldErrors");
   const tCommon = useTranslations("common");
-  const values = state.errors || state.formError ? (state.values ?? {}) : {};
+  const values = state.errors || state.formError || state.conflicts ? (state.values ?? {}) : {};
   const errors = state.errors ?? {};
   const err = (f: keyof typeof errors) => (errors[f] ? tErr(errors[f]) : undefined);
 
@@ -81,7 +83,7 @@ function ExceptionFields({
           error={err("startDate")}
           className="w-40"
         >
-          {(p) => <Input {...p} defaultValue={values.startDate ?? ""} inputMode="numeric" placeholder="DD/MM/YYYY" autoComplete="off" />}
+          {(p) => <DateInput {...p} defaultValue={values.startDate ?? ""} />}
         </FormField>
         {kind === "LEAVE" && (
           <FormField
@@ -92,7 +94,7 @@ function ExceptionFields({
             error={err("endDate")}
             className="w-48"
           >
-            {(p) => <Input {...p} defaultValue={values.endDate ?? ""} inputMode="numeric" placeholder="DD/MM/YYYY" autoComplete="off" />}
+            {(p) => <DateInput {...p} defaultValue={values.endDate ?? ""} />}
           </FormField>
         )}
       </div>
@@ -140,6 +142,26 @@ function ExceptionFields({
       <FormField id="exc-note" name="note" label={t("note")} hint={t("noteHint")} error={err("note")} className="max-w-md">
         {(p) => <Input {...p} defaultValue={values.note ?? ""} autoComplete="off" />}
       </FormField>
+
+      {/* New leave covers existing appointments: list them, ask to confirm. */}
+      {state.conflicts && state.conflicts.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+          <p className="font-medium">{t("leaveConflictsTitle", { count: state.conflicts.length })}</p>
+          <ul className="flex flex-col gap-1">
+            {state.conflicts.map((c) => (
+              <li key={c.id}>
+                <Link href={`/calendar/appointments/${c.id}`} target="_blank" className="underline underline-offset-4">
+                  {c.date} {c.time} · {c.patient}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <label className="flex items-start gap-2 font-medium">
+            <input type="checkbox" name="conflictsOk" className="mt-0.5 size-4" />
+            {t("leaveConflictsConfirm")}
+          </label>
+        </div>
+      )}
 
       <div>
         <Button type="submit" disabled={pending}>

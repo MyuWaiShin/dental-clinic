@@ -20,7 +20,7 @@ export default async function NewPatientPage() {
       <main className="flex flex-col gap-4 p-4">
         <BackLink href="/patients" label={tBack("patients")} />
         <h1 className="text-2xl font-semibold">{t("newTitle")}</h1>
-        <PatientForm action={createPatientAction} cancelHref="/patients" />
+        <PatientForm action={createPatientAction} cancelHref="/patients" withAlerts />
       </main>
     </>
   );

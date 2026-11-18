@@ -5,7 +5,7 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateInput } from "@/components/date-input";
 import { FormField, selectClass } from "@/components/form-field";
 import { formatMinutes, isUntilChoice, periodEnd, timeChoices, UNTIL_CHOICES } from "@/lib/dentists/schedule";
 import { formatCalendarDate, parseDayMonthYear, todayInClinic } from "@/lib/dates";
@@ -132,14 +132,7 @@ function ShiftFormFields({
           className="w-40"
         >
           {(p) => (
-            <Input
-              {...p}
-              value={validFrom}
-              onChange={(e) => setValidFrom(e.target.value)}
-              placeholder="DD/MM/YYYY"
-              inputMode="numeric"
-              autoComplete="off"
-            />
+            <DateInput {...p} value={validFrom} onValueChange={setValidFrom} />
           )}
         </FormField>
         <FormField
@@ -168,14 +161,7 @@ function ShiftFormFields({
             className="w-40"
           >
             {(p) => (
-              <Input
-                {...p}
-                value={untilDate}
-                onChange={(e) => setUntilDate(e.target.value)}
-                placeholder="DD/MM/YYYY"
-                inputMode="numeric"
-                autoComplete="off"
-              />
+              <DateInput {...p} value={untilDate} onValueChange={setUntilDate} />
             )}
           </FormField>
         )}

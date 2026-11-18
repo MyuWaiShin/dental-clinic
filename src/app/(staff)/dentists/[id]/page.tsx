@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { getDentist, getDentistHistory } from "@/lib/dentists/queries";
-import { isoWeekday, workingIntervals } from "@/lib/dentists/schedule";
+import { isoWeekday, shiftAppliesOn, workingIntervals } from "@/lib/dentists/schedule";
+import { dentistAppointmentsBetween } from "@/lib/appointments/queries";
 import { describeShiftPeriod, formatDateRange, formatInterval, formatIntervals } from "@/lib/dentists/format";
 import { addDays, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
@@ -65,8 +66,17 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
     );
   }
 
-  const history = await getDentistHistory(dentist.id);
   const today = todayInClinic();
+  const [history, upcoming] = await Promise.all([
+    getDentistHistory(dentist.id),
+    // Appointments still to come: the confirm windows say how many are affected.
+    dentistAppointmentsBetween(dentist.id, today),
+  ]);
+  /** Upcoming appointments inside one set of weekly hours. */
+  const affectedBy = (s: { weekday: number; startMinute: number; endMinute: number; validFrom: Date; validUntil: Date | null }) =>
+    upcoming.filter(
+      (a) => isoWeekday(a.date) === s.weekday && shiftAppliesOn(s, a.date) && a.start < s.endMinute && s.startMinute < a.end,
+    ).length;
   const editable = !deleted;
 
   // The next 14 days, worked out with the same rules the calendar will use.
@@ -117,7 +127,7 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
                   action={deleteDentistAction.bind(null, dentist.id)}
                   trigger={t("delete")}
                   title={t("deleteTitle", { name: dentist.name })}
-                  description={t("deleteBody", { name: dentist.name })}
+                  description={`${t("deleteBody", { name: dentist.name })} ${t("deleteAffects", { count: upcoming.length })}`.trim()}
                   confirm={t("delete")}
                   cancel={tCommon("cancel")}
                   destructive
@@ -186,10 +196,10 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
                             action={removeShiftAction.bind(null, dentist.id, s.id)}
                             trigger={t("remove")}
                             title={t("removeShiftTitle")}
-                            description={t("removeShiftBody", {
+                            description={`${t("removeShiftBody", {
                               day: tDay(`long.${s.weekday}`),
                               hours: formatInterval(s.startMinute, s.endMinute),
-                            })}
+                            })} ${t("removeShiftAffects", { count: affectedBy(s) })}`.trim()}
                             confirm={t("remove")}
                             cancel={tCommon("cancel")}
                             destructive
