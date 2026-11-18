@@ -218,4 +218,5 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
     - [x] Dentist side: adding **leave** over appointments lists them and needs "Add the leave anyway"; making a dentist **inactive** with upcoming appointments needs confirming; the confirm windows for **removing weekly hours** and **deleting a dentist** say how many upcoming appointments are affected. Appointments are never moved automatically
     - [x] Day view: an appointment currently outside its dentist's hours (e.g. leave added later) has a dashed border; non-working time is a plain grey halfway between white and the line colour
     - [x] Tested: 82 automatic tests; no database change was needed for 5b
+  - [x] **Patients page: "Booked this week" tab** (`?view=week`, `&week=next` for next week): appointments still to come (Booked / Arrived / In treatment) from today to Sunday, or next Monday to Sunday, grouped by day, with time, patient (link), phone as a call link (`tel:+959…`), booking type, dentist, ⚠ for medical alerts and status (`patients/booked-week.tsx`)
   - [ ] **5c: week view, "Find next available slot", drag and drop**

@@ -138,7 +138,9 @@
     },
     "alertsOnly": "Only patients with medical alerts",
     "registered": "Registered",
-    "lastChanged": "Last changed"
+    "lastChanged": "Last changed",
+    "tabAll": "All patients",
+    "tabWeek": "Booked this week"
   },
   "patientForm": {
     "newTitle": "New patient",
@@ -680,5 +682,17 @@
     "removeExisting": "Remove",
     "undo": "Undo",
     "willBeRemoved": "will be removed when you save"
+  },
+  "bookedWeek": {
+    "which": "Which week",
+    "week": {
+      "this": "This week",
+      "next": "Next week"
+    },
+    "count": "{appointments, plural, one {# appointment} other {# appointments}} · {patients, plural, one {# patient} other {# patients}}",
+    "none": "No appointments booked for these days.",
+    "today": "today",
+    "hasAlerts": "This patient has medical alerts",
+    "call": "Call {name} on {phone}"
   }
 }

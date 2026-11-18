@@ -22,3 +22,8 @@ export function phoneSearchPrefix(input: string): string | null {
   else if (digits.startsWith("959")) digits = "09" + digits.slice(3);
   return digits;
 }
+
+/** A stored number (09…) as a "call" link: tel:+959… works on phones and calling apps. */
+export function phoneCallHref(stored: string): string {
+  return `tel:+95${stored.slice(1)}`;
+}

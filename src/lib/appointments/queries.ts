@@ -209,3 +209,37 @@ export async function dentistAppointmentsBetween(dentistId: string, from: Date, 
   });
   return rows.map((a) => ({ ...a, ...minutesOf(a), date: clinicDateAndMinute(a.startsAt).date }));
 }
+
+/**
+ * Appointments still to come between two clinic dates (both included), for
+ * the "Booked this week" list on the Patients page: soonest first, with the
+ * patient's phone, so the front desk can call them.
+ */
+export async function appointmentsBetween(from: Date, to: Date) {
+  const rows = await prisma.appointment.findMany({
+    where: {
+      startsAt: { gte: clinicMoment(from, 0), lt: clinicMoment(addDays(to, 1), 0) },
+      status: { in: ["BOOKED", "ARRIVED", "IN_TREATMENT"] },
+      patient: { archivedAt: null },
+    },
+    orderBy: { startsAt: "asc" },
+    select: {
+      id: true,
+      startsAt: true,
+      durationMinutes: true,
+      status: true,
+      patient: {
+        select: {
+          id: true,
+          fullName: true,
+          patientNumber: true,
+          phone: true,
+          _count: { select: { medicalAlerts: { where: { archivedAt: null } } } },
+        },
+      },
+      dentist: { select: { name: true, color: true } },
+      bookingType: { select: { name: true, color: true } },
+    },
+  });
+  return rows.map((a) => ({ ...a, ...minutesOf(a), date: clinicDateAndMinute(a.startsAt).date }));
+}

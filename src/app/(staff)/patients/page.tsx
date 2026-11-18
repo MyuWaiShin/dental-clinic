@@ -21,6 +21,8 @@ import {
 import { ageInYears, formatCalendarDate, formatMoment } from "@/lib/dates";
 import { readPatientSort } from "@/lib/patients/sort";
 import { ListOptions } from "./list-options";
+import { BookedWeek } from "./booked-week";
+import { cn } from "@/lib/utils";
 
 /** The date part (DD/MM/YYYY, Myanmar time) of a moment. */
 const formatMomentDate = (d: Date) => formatMoment(d).slice(0, 10);
@@ -35,6 +37,52 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
   const staff = await getStaff();
   const t = await getTranslations("patients");
   const params = await searchParams;
+  // Two tabs: All patients (the list) and Booked this week.
+  const view = params.view === "week" ? "week" : "list";
+
+  const header = (
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <Link href="/patients/new" className={buttonVariants({ className: "ml-auto" })}>
+          {t("newPatient")}
+        </Link>
+      </div>
+      <nav aria-label={t("title")} className="flex gap-1 border-b">
+        {(
+          [
+            ["list", "/patients", t("tabAll")],
+            ["week", "/patients?view=week", t("tabWeek")],
+          ] as const
+        ).map(([key, href, label]) => (
+          <Link
+            key={key}
+            href={href}
+            aria-current={view === key ? "page" : undefined}
+            className={cn(
+              "-mb-px border-b-2 px-3 py-2 text-sm font-medium",
+              view === key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
+  );
+
+  if (view === "week") {
+    return (
+      <>
+        <StaffHeader staff={staff} />
+        <main className="flex flex-col gap-4 p-4">
+          {header}
+          <BookedWeek which={params.week === "next" ? "next" : "this"} />
+        </main>
+      </>
+    );
+  }
+
   const q = typeof params.q === "string" ? params.q.slice(0, 100) : "";
   const sort = readPatientSort(params.sort);
   const alertsOnly = params.alerts === "1";
@@ -45,12 +93,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
-          <Link href="/patients/new" className={buttonVariants({ className: "ml-auto" })}>
-            {t("newPatient")}
-          </Link>
-        </div>
+        {header}
 
         <form role="search" className="flex flex-wrap items-center gap-3" action="/patients">
           <label htmlFor="q" className="sr-only">
