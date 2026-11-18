@@ -204,7 +204,7 @@ class ChangedElsewhere extends Error {}
  * nobody changed it meanwhile. Goes back to the appointment's page, with
  * ?error=… if it couldn't be done.
  */
-export async function changeStatusAction(id: string, from: Status, to: Status, formData: FormData): Promise<void> {
+export async function changeStatusAction(id: string, from: Status, to: Status, version: string): Promise<void> {
   const staff = await getStaff();
   const page = `/calendar/appointments/${id}`;
   const current = await prisma.appointment.findUnique({
@@ -213,7 +213,7 @@ export async function changeStatusAction(id: string, from: Status, to: Status, f
   });
   if (!current) redirect("/calendar");
   const { date } = clinicDateAndMinute(current.startsAt);
-  if (current.status !== from || String(formData.get("version") ?? "") !== current.updatedAt.toISOString()) {
+  if (current.status !== from || String(version ?? "") !== current.updatedAt.toISOString()) {
     redirect(`${page}?error=changedElsewhere`);
   }
   if (!canChange(from, to, date, todayInClinic())) redirect(`${page}?error=notAllowed`);

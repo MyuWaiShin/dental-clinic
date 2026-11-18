@@ -643,12 +643,11 @@
     "outsideHoursNote": "Booked outside the dentist's working hours.",
     "editTitle": "Change appointment",
     "saved": "Changes saved.",
-    "edit": "Edit / reschedule",
+    "edit": "Reschedule",
     "step": {
-      "ARRIVED": "Patient arrived",
+      "ARRIVED": "Mark as arrived",
       "IN_TREATMENT": "Start treatment",
-      "COMPLETED": "Treatment completed",
-      "NO_SHOW": "No-show"
+      "COMPLETED": "Finish treatment"
     },
     "undo": {
       "ARRIVED": "Undo arrival",
@@ -656,7 +655,7 @@
       "COMPLETED": "Reopen (not completed)",
       "NO_SHOW": "Undo no-show"
     },
-    "futureNote": "“Patient arrived” and “No-show” can be marked on the day of the appointment.",
+    "futureNote": "Check-in opens on the day of the appointment.",
     "statusErrors": {
       "changedElsewhere": "Someone else changed this appointment a moment ago. The page shows the latest; please check and try again.",
       "notAllowed": "That change isn't possible for this appointment.",
@@ -688,6 +687,20 @@
         "bookingTypeId": "booking type",
         "notes": "notes"
       }
+    },
+    "progress": {
+      "title": "Visit progress",
+      "undo": "Undo last step"
+    },
+    "change": {
+      "title": "Change or cancel",
+      "hint": "If the patient needs another time, didn't come, or can't come at all.",
+      "noShow": "Mark as no-show",
+      "noShowTitle": "Mark {name} as a no-show?",
+      "noShowBody": "The patient didn't come. The time becomes free for other bookings. This can be undone.",
+      "whyArrivedReschedule": "Reschedule: the patient has arrived. To reschedule, first use “↩ Undo last step” above.",
+      "whyArrivedNoShow": "No-show: the patient has arrived, so this isn't a no-show.",
+      "whyFutureNoShow": "No-show: can be marked on the day of the appointment."
     }
   },
   "alertRows": {

@@ -5,6 +5,19 @@ working hours, bookings and payments, used by the front desk.
 
 The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 
+## What it does so far
+
+| Area | What staff can do |
+|---|---|
+| **Calendar** | **Today**: today's appointments, one column per working dentist. **Book appointment**: a week of dentists' hours with how many are booked; open any day to book or view. Book an existing or a new patient on one page; the app suggests a free dentist who does the treatment; **Find next available slot**; drag an appointment to move it. Double bookings are refused by the database |
+| **Appointments** | Visit progress (Arrived → In treatment → Completed, with who and when), reschedule, no-show, cancel with a reason, full history |
+| **Patients** | Search, sort (incl. last visit / next appointment), medical alerts, duplicate warning, visit history, **Booked this week** with call links |
+| **Dentists** | Week view of working hours, weekly hours with start and end dates, leave and extra shifts, warnings when appointments are affected |
+| **Booking types** | Length, fixed price or price range, colour, which dentists can do it; price history |
+| **Admin** | Restore deleted patients, dentists and booking types |
+
+Still to come (see PLAN.md): invoices and payments (Step 6), the Today screen and daily summary (Step 7), Burmese (Step 8), going online (Step 9).
+
 ## Built with
 
 - **Next.js 16** with **TypeScript**: screens and server code in one project
@@ -33,14 +46,18 @@ The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 | `npx prisma migrate dev --name <what-changed>` | After editing `prisma/schema.prisma`: creates a new database change and applies it |
 
 If a page shows *"The table … does not exist"* or *"The column … does not exist"*,
-the database is missing a change: run `npx prisma migrate deploy`.
+the database is missing a change: run `npx prisma migrate deploy`. If it shows
+*"Cannot read properties of undefined"* right after a database change, restart
+`npm run dev`.
 
 ## Safety rules (apply everywhere)
 
 - Every input is checked; double bookings are blocked by the database itself.
 - Nothing is ever erased: "deleting" hides a record (`archived_at`) and the admin can restore it.
 - Payments are never edited or deleted; mistakes are fixed with reversal entries.
-- Money is stored as whole Kyat (MMK). Dates are shown as DD/MM/YYYY, in Myanmar time (Asia/Yangon).
+- Money is stored as whole Kyat (MMK). Dates are shown as DD/MM/YYYY, in Myanmar time (Asia/Yangon),
+  whatever time zone the computer is in (Myanmar is always UTC+06:30).
+- Appointments are never deleted: they are cancelled (with a reason) or marked no-show.
 - All on-screen text comes from the translation files.
 
 Try database changes on a Neon test branch first: `neon checkout <name> --create`,

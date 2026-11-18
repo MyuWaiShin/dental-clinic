@@ -23,12 +23,16 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cancelAppointmentAction, changeStatusAction } from "../../actions";
 import { CancelForm } from "./cancel-form";
+import { ConfirmAction } from "@/components/confirm-action";
+import { cn } from "@/lib/utils";
 
 // Every staff page checks the login on the server before showing anything,
 // so it waits for the server on purpose (no instant navigation).
 export const instant = false;
 
 const ERRORS = ["changedElsewhere", "notAllowed", "slotTaken", "saveFailed"] as const;
+/** The visit's progress, in order. */
+const PROGRESS = ["BOOKED", "ARRIVED", "IN_TREATMENT", "COMPLETED"] as const;
 /** Fields shown in the history when an appointment is changed. */
 const CHANGE_FIELDS = ["startsAt", "dentistId", "bookingTypeId", "notes"] as const;
 
@@ -52,6 +56,18 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
   const { start, end } = minutesOf(a);
   const price = priceText(a);
   const steps = nextSteps(a.status, date, todayInClinic());
+  // The next step forward (not No-show: that's under "Change or cancel"), and the undo.
+  const forward = steps.find((s) => s.kind === "forward" && s.to !== "NO_SHOW");
+  const undo = steps.find((s) => s.kind === "undo");
+  const noShow = steps.some((s) => s.to === "NO_SHOW");
+  const currentStep = (PROGRESS as readonly string[]).indexOf(a.status);
+  // When each status was last reached, and by whom (from the history, oldest first).
+  const reached: Partial<Record<string, { at: Date; who: string }>> = {};
+  for (const h of [...history].reverse()) {
+    if (h.action === "CREATE") reached.BOOKED = { at: h.at, who: h.actorName };
+    const c = (h.changes ?? {}) as Record<string, unknown>;
+    if (Array.isArray(c.status)) reached[String(c.status[1])] = { at: h.at, who: h.actorName };
+  }
   const version = a.updatedAt.toISOString();
   const error = ERRORS.find((e) => e === query.error);
 
@@ -135,43 +151,145 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
           </section>
         )}
 
-        {/* What can happen next: the next step(s), undo, edit, cancel. */}
-        {(steps.length > 0 || canEdit(a.status) || canCancel(a.status)) && (
-          <div className="flex max-w-2xl flex-wrap items-start gap-2">
-            {steps
-              .filter((s) => s.kind === "forward")
-              .map((s) => (
-                <form key={s.to} action={changeStatusAction.bind(null, a.id, a.status, s.to)}>
-                  <input type="hidden" name="version" value={version} />
-                  <Button type="submit" variant={s.to === "NO_SHOW" ? "outline" : "default"}>
-                    {t(`step.${s.to}`)}
-                  </Button>
-                </form>
-              ))}
-            {canEdit(a.status) && (
-              <Link href={`/calendar/appointments/${a.id}/edit`} className={buttonVariants({ variant: "outline" })}>
-                {t("edit")}
-              </Link>
-            )}
-            {steps
-              .filter((s) => s.kind === "undo")
-              .map((s) => (
-                <form key={s.to} action={changeStatusAction.bind(null, a.id, a.status, s.to)}>
-                  <input type="hidden" name="version" value={version} />
-                  <Button type="submit" variant="ghost">
-                    ↩ {t(`undo.${a.status}`)}
-                  </Button>
-                </form>
-              ))}
-            {canCancel(a.status) && (
-              <div className="ml-auto">
-                <CancelForm action={cancelAppointmentAction.bind(null, a.id)} version={version} />
+        {/* Box 1: the visit's progress through the day, with when each step
+            was recorded and by whom; one button for the next step. */}
+        <Card className="max-w-2xl">
+          <CardHeader>
+            <CardTitle>{t("progress.title")}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {a.status === "NO_SHOW" || a.status === "CANCELLED" ? (
+              // Ended without a visit: say so plainly.
+              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed px-4 py-3 text-sm">
+                <span className="font-medium">{tStatus(a.status)}</span>
+                {reached[a.status] && (
+                  <span className="text-muted-foreground">
+                    {formatMoment(reached[a.status]!.at)} · {reached[a.status]!.who}
+                  </span>
+                )}
+                {a.status === "CANCELLED" && a.cancelReason && <span>· {a.cancelReason}</span>}
+                {undo && (
+                  <form action={changeStatusAction.bind(null, a.id, a.status, undo.to, version)} className="ml-auto">
+                    <Button type="submit" variant="ghost" size="sm">
+                      ↩ {t(`undo.${a.status}`)}
+                    </Button>
+                  </form>
+                )}
               </div>
+            ) : (
+              <>
+                {/* Booked ── Arrived ── In treatment ── Completed */}
+                <ol className="grid grid-cols-4 gap-2" aria-label={t("progress.title")}>
+                  {PROGRESS.map((s, i) => {
+                    const done = i < currentStep;
+                    const current = i === currentStep;
+                    return (
+                      <li key={s} aria-current={current ? "step" : undefined} className="flex flex-col gap-1.5">
+                        <div className="flex items-center gap-2">
+                          <span
+                            aria-hidden
+                            className={cn(
+                              "flex size-6 shrink-0 items-center justify-center rounded-full border text-xs",
+                              done && "border-foreground bg-foreground text-background",
+                              current && "border-foreground ring-4 ring-foreground/10",
+                              !done && !current && "text-muted-foreground",
+                            )}
+                          >
+                            {done || (current && s === "COMPLETED") ? "✓" : current ? "●" : ""}
+                          </span>
+                          {i < PROGRESS.length - 1 && (
+                            <span aria-hidden className={cn("h-px flex-1", done ? "bg-foreground" : "bg-border")} />
+                          )}
+                        </div>
+                        <span className={cn("text-sm", current ? "font-semibold" : done ? "" : "text-muted-foreground")}>
+                          {tStatus(s)}
+                        </span>
+                        {(done || current) && reached[s] && (
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {s === "BOOKED" ? formatMoment(reached[s]!.at).slice(0, 5) : formatMoment(reached[s]!.at).slice(11)}
+                            {" · "}
+                            {reached[s]!.who}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+
+                {forward || undo ? (
+                  <div className="flex flex-wrap items-center gap-3 border-t pt-4">
+                    {forward && (
+                      <form action={changeStatusAction.bind(null, a.id, a.status, forward.to, version)}>
+                        <Button type="submit">{t(`step.${forward.to}`)}</Button>
+                      </form>
+                    )}
+                    {undo && (
+                      <form action={changeStatusAction.bind(null, a.id, a.status, undo.to, version)} className="ml-auto">
+                        <Button type="submit" variant="ghost" size="sm" className="text-muted-foreground">
+                          ↩ {t("progress.undo")}
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+                ) : a.status === "BOOKED" ? (
+                  <p className="border-t pt-4 text-sm text-muted-foreground">{t("futureNote")}</p>
+                ) : null}
+              </>
             )}
-          </div>
-        )}
-        {a.status === "BOOKED" && steps.length === 0 && (
-          <p className="max-w-2xl text-xs text-muted-foreground">{t("futureNote")}</p>
+          </CardContent>
+        </Card>
+
+        {/* Box 2: when the plan changes. Shown until treatment starts; every
+            option is always there, greyed out with the reason when it can't
+            be used right now. */}
+        {(a.status === "BOOKED" || a.status === "ARRIVED") && (
+          <Card className="max-w-2xl">
+            <CardHeader>
+              <CardTitle>{t("change.title")}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              <p className="text-sm text-muted-foreground">{t("change.hint")}</p>
+              <div className="flex flex-wrap items-start gap-2">
+                {canEdit(a.status) ? (
+                  <Link href={`/calendar/appointments/${a.id}/edit`} className={buttonVariants({ variant: "outline" })}>
+                    {t("edit")}
+                  </Link>
+                ) : (
+                  <Button type="button" variant="outline" disabled aria-describedby="change-why">
+                    {t("edit")}
+                  </Button>
+                )}
+                {noShow ? (
+                  <ConfirmAction
+                    action={changeStatusAction.bind(null, a.id, a.status, "NO_SHOW", version)}
+                    trigger={t("change.noShow")}
+                    title={t("change.noShowTitle", { name: a.patient.fullName })}
+                    description={t("change.noShowBody")}
+                    confirm={t("change.noShow")}
+                    cancel={tCommon("cancel")}
+                  />
+                ) : (
+                  <Button type="button" variant="outline" disabled aria-describedby="change-why">
+                    {t("change.noShow")}
+                  </Button>
+                )}
+                {canCancel(a.status) && <CancelForm action={cancelAppointmentAction.bind(null, a.id)} version={version} />}
+              </div>
+              {/* Why some options are greyed out right now. */}
+              {(!canEdit(a.status) || !noShow) && (
+                <ul id="change-why" className="flex flex-col gap-0.5 text-xs text-muted-foreground">
+                  {a.status === "ARRIVED" ? (
+                    <>
+                      <li>{t("change.whyArrivedReschedule")}</li>
+                      <li>{t("change.whyArrivedNoShow")}</li>
+                    </>
+                  ) : (
+                    !noShow && <li>{t("change.whyFutureNoShow")}</li>
+                  )}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
         )}
 
         {a.outsideHours && <p className="max-w-2xl text-sm text-muted-foreground">{t("outsideHoursNote")}</p>}
