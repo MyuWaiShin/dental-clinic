@@ -10,7 +10,7 @@ import { getStaff } from "@/lib/auth/staff";
 import { prisma } from "@/lib/prisma";
 import { diff, snapshot, writeAudit } from "@/lib/audit";
 import { PG_OVERLAP, pgErrorCode, pgErrorMentions } from "@/lib/db-errors";
-import { clinicDateAndMinute, clinicMoment, parseDayMonthYear, toDateParam, todayInClinic } from "@/lib/dates";
+import { clinicDateAndMinute, clinicMoment, parseDayMonthYear, todayInClinic } from "@/lib/dates";
 import { MINUTES_PER_DAY } from "@/lib/dentists/schedule";
 import { findDuplicates, searchPatients } from "@/lib/patients/queries";
 import { readAlertRows, readPatientForm, validateAlertRows, validatePatient } from "@/lib/patients/validation";
@@ -20,6 +20,7 @@ import { readAppointmentForm, START_CHOICES, validateAppointment } from "@/lib/a
 import type { BookingFormState, PatientChoice } from "@/lib/appointments/form-state";
 import type { RankedDentist } from "@/lib/appointments/availability";
 import { canCancel, canChange, canEdit, type Status } from "@/lib/appointments/status";
+import { calendarDayHref } from "@/lib/appointments/links";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -190,7 +191,7 @@ export async function createAppointmentAction(
 
   revalidatePath("/calendar");
   if (newPatient) revalidatePath("/patients");
-  redirect(`/calendar?date=${toDateParam(data.date)}`);
+  redirect(calendarDayHref(data.date, todayInClinic()));
 }
 
 // ------------------------------------------------- status, cancel, edit ----

@@ -16,13 +16,14 @@ import { DateInput } from "@/components/date-input";
 import { FormField, selectClass } from "@/components/form-field";
 import { formatMinutes } from "@/lib/dentists/schedule";
 import { formatInterval } from "@/lib/dentists/format";
-import { parseDayMonthYear, toDateParam } from "@/lib/dates";
+import { parseDayMonthYear, todayInClinic } from "@/lib/dates";
 import { durationKey, splitDuration } from "@/lib/booking-types/durations";
 import { priceText, type PriceInfo } from "@/lib/booking-types/price";
 import { ALERT_CLASSES } from "@/lib/patients/alert-style";
 import { MedicalAlertRows } from "@/components/medical-alert-rows";
 import { patientLabel } from "@/lib/patients/format";
 import { START_CHOICES, type AppointmentFormValues } from "@/lib/appointments/validation";
+import { calendarDayHref } from "@/lib/appointments/links";
 import type { BookingFormState, PatientChoice } from "@/lib/appointments/form-state";
 import type { RankedDentist } from "@/lib/appointments/availability";
 import { dentistOptionsAction, findPatientsAction, patientForBookingAction } from "../actions";
@@ -498,7 +499,7 @@ function Fields({
             editing
               ? `/calendar/appointments/${editing.appointmentId}`
               : parsedDate.ok
-                ? `/calendar?date=${toDateParam(parsedDate.date)}`
+                ? calendarDayHref(parsedDate.date, todayInClinic())
                 : "/calendar"
           }
           className={buttonVariants({ variant: "outline" })}

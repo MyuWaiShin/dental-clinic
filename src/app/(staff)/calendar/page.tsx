@@ -1,14 +1,20 @@
-// The appointment calendar: one day (today by default), a column per dentist
-// working that day. ?date=DD-MM-YYYY shows another day.
+// The appointment calendar, in two tabs:
+// - Today (the default, /calendar): today's day view, a column per dentist
+//   working today, with today's bookings.
+// - Book appointment (/calendar?tab=book): a week of dentists' working hours
+//   (the same view as the Dentists page) with how many are booked; pick a
+//   week or month ahead, then click a day (?tab=book&day=DD-MM-YYYY) to open
+//   it, book in a free spot, or open an appointment.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { getDay } from "@/lib/appointments/queries";
 import { isoWeekday } from "@/lib/dentists/schedule";
 import { addDays, formatCalendarDate, parseDayMonthYear, todayInClinic, toDateParam } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import { StaffHeader } from "@/components/staff-header";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { DateInput } from "@/components/date-input";
+import { buttonVariants } from "@/components/ui/button";
+import { WeekPanel } from "../dentists/week-panel";
 import { DayView } from "./day-view";
 
 // Every staff page checks the login on the server before showing anything,
@@ -18,75 +24,134 @@ export const instant = false;
 export default async function CalendarPage({ searchParams }: PageProps<"/calendar">) {
   const staff = await getStaff();
   const t = await getTranslations("calendar");
-  const tDay = await getTranslations("weekday");
-  const tErr = await getTranslations("fieldErrors");
-
-  const today = todayInClinic();
   const params = await searchParams;
-  const raw = typeof params.date === "string" ? params.date.slice(0, 20) : "";
-  const parsed = raw ? parseDayMonthYear(raw) : null;
-  const date = parsed?.ok ? parsed.date : today;
-  const dateError = parsed && !parsed.ok ? parsed.error : null;
-  const isToday = date.getTime() === today.getTime();
+  const str = (k: string) => (typeof params[k] === "string" ? (params[k] as string).slice(0, 40) : "");
 
-  const { columns, appointments } = await getDay(date);
-  const booked = appointments.filter((a) => a.status !== "NO_SHOW").length;
+  // An old-style address (?date=… without a tab) opens that day under Book appointment.
+  const day = str("day") || (!str("tab") ? str("date") : "");
+  const tab = str("tab") === "book" || day ? "book" : "today";
 
   return (
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">
-            {tDay(`long.${isoWeekday(date)}`)} {formatCalendarDate(date)}
-            {isToday && <span className="ml-2 text-base font-normal text-muted-foreground">({t("today")})</span>}
-          </h1>
-          <Link href={`/calendar/new?date=${toDateParam(date)}`} className={buttonVariants({ className: "ml-auto" })}>
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+          <Link href="/calendar/new" className={buttonVariants({ className: "ml-auto" })}>
             {t("newAppointment")}
           </Link>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/calendar?date=${toDateParam(addDays(date, -1))}`} className={buttonVariants({ variant: "outline" })}>
-            ← {t("previousDay")}
-          </Link>
-          {isToday ? (
-            <span aria-disabled className={buttonVariants({ variant: "outline", className: "pointer-events-none opacity-50" })}>
-              {t("today")}
-            </span>
-          ) : (
-            <Link href="/calendar" className={buttonVariants({ variant: "outline" })}>
-              {t("today")}
+        <nav aria-label={t("title")} className="flex gap-1 border-b">
+          {(
+            [
+              ["today", "/calendar", t("tabToday")],
+              ["book", "/calendar?tab=book", t("tabBook")],
+            ] as const
+          ).map(([key, href, label]) => (
+            <Link
+              key={key}
+              href={href}
+              aria-current={tab === key ? "page" : undefined}
+              className={cn(
+                "-mb-px border-b-2 px-3 py-2 text-sm font-medium",
+                tab === key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {label}
             </Link>
-          )}
-          <Link href={`/calendar?date=${toDateParam(addDays(date, 1))}`} className={buttonVariants({ variant: "outline" })}>
-            {t("nextDay")} →
-          </Link>
-          <form action="/calendar" className="flex items-center gap-2 sm:ml-4">
-            <DateInput
-              name="date"
-              aria-label={t("goToDate")}
-              defaultValue={raw && dateError ? raw : ""}
-              className="w-36"
-              aria-invalid={dateError ? true : undefined}
-            />
-            <Button type="submit" variant="outline">
-              {t("show")}
-            </Button>
-          </form>
-          <span className="text-sm text-muted-foreground sm:ml-auto">{t("count", { count: booked })}</span>
-        </div>
-        {dateError && <p className="text-sm text-destructive">{tErr(dateError)}</p>}
+          ))}
+        </nav>
 
-        {columns.length === 0 ? (
-          <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("nobodyWorking")}</p>
+        {tab === "today" ? (
+          <OneDay date={todayInClinic()} mode="today" />
+        ) : day ? (
+          <BookDay raw={day} dentistId={str("dentist")} />
         ) : (
-          <>
-            <DayView date={date} columns={columns} appointments={appointments} />
-            <p className="text-xs text-muted-foreground">{t("hint")}</p>
-          </>
+          <WeekPanel params={params} basePath="/calendar" baseQuery={{ tab: "book" }} forBooking />
         )}
       </main>
     </>
+  );
+}
+
+/** Book appointment → one day: back to its week, previous / next day, the day view. */
+async function BookDay({ raw, dentistId }: { raw: string; dentistId: string }) {
+  const t = await getTranslations("calendar");
+  const tErr = await getTranslations("fieldErrors");
+  const parsed = parseDayMonthYear(raw);
+  if (!parsed.ok) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-sm text-destructive">{tErr(parsed.error)}</p>
+        <Link href="/calendar?tab=book" className={buttonVariants({ variant: "outline" })}>
+          ← {t("backToWeek")}
+        </Link>
+      </div>
+    );
+  }
+  return <OneDay date={parsed.date} mode="book" dentistId={dentistId} />;
+}
+
+/** One day of appointments, as the Today tab or a day opened from the week. */
+async function OneDay({ date, mode, dentistId }: { date: Date; mode: "today" | "book"; dentistId?: string }) {
+  const t = await getTranslations("calendar");
+  const tDay = await getTranslations("weekday");
+  const today = todayInClinic();
+  const isToday = date.getTime() === today.getTime();
+
+  const day = await getDay(date);
+  // From the week with one dentist chosen: show only that dentist's column.
+  const columns = dentistId ? day.columns.filter((c) => c.id === dentistId) : day.columns;
+  const filtered = columns.length > 0 && Boolean(dentistId);
+  const shownColumns = filtered ? columns : day.columns;
+  const appointments = filtered ? day.appointments.filter((a) => a.dentistId === dentistId) : day.appointments;
+  const booked = appointments.filter((a) => a.status !== "NO_SHOW").length;
+
+  const keep = filtered ? `&dentist=${dentistId}` : "";
+  const dayHref = (d: Date) => `/calendar?tab=book&day=${toDateParam(d)}${keep}`;
+
+  return (
+    <section className="flex flex-col gap-3">
+      {mode === "book" && (
+        <Link
+          href={`/calendar?tab=book&date=${toDateParam(date)}${keep}`}
+          className="self-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          ← {t("backToWeek")}
+        </Link>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-semibold">
+          {tDay(`long.${isoWeekday(date)}`)} {formatCalendarDate(date)}
+          {isToday && <span className="ml-2 text-sm font-normal text-muted-foreground">({t("today")})</span>}
+        </h2>
+        <span className="text-sm text-muted-foreground">{t("count", { count: booked })}</span>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {mode === "book" && (
+            <>
+              <Link href={dayHref(addDays(date, -1))} className={buttonVariants({ variant: "outline" })}>
+                ← {t("previousDay")}
+              </Link>
+              <Link href={dayHref(addDays(date, 1))} className={buttonVariants({ variant: "outline" })}>
+                {t("nextDay")} →
+              </Link>
+            </>
+          )}
+          <Link href={`/calendar/new?date=${toDateParam(date)}`} className={buttonVariants({ variant: "outline" })}>
+            {t("bookThisDay")}
+          </Link>
+        </div>
+      </div>
+
+      {shownColumns.length === 0 ? (
+        <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("nobodyWorking")}</p>
+      ) : (
+        <>
+          <DayView date={date} columns={shownColumns} appointments={appointments} />
+          <p className="text-xs text-muted-foreground">{t("hint")}</p>
+        </>
+      )}
+    </section>
   );
 }

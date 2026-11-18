@@ -7,9 +7,10 @@ import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { getAppointment, getAppointmentHistory, minutesOf } from "@/lib/appointments/queries";
 import { canCancel, canEdit, nextSteps } from "@/lib/appointments/status";
+import { calendarDayHref } from "@/lib/appointments/links";
 import { formatInterval } from "@/lib/dentists/format";
 import { isoWeekday } from "@/lib/dentists/schedule";
-import { clinicDateAndMinute, formatCalendarDate, formatMoment, todayInClinic, toDateParam } from "@/lib/dates";
+import { clinicDateAndMinute, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
 import { durationKey, splitDuration } from "@/lib/booking-types/durations";
 import { priceText } from "@/lib/booking-types/price";
 import { patientLabel } from "@/lib/patients/format";
@@ -96,7 +97,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
-        <BackLink href={`/calendar?date=${toDateParam(date)}`} label={tBack("calendar")} />
+        <BackLink href={calendarDayHref(date, todayInClinic())} label={tBack("calendar")} />
         <div className="flex flex-wrap items-start gap-3">
           <div>
             <p className="font-mono text-xs text-muted-foreground">{patientLabel(a.patient.patientNumber)}</p>

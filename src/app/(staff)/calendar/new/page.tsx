@@ -3,9 +3,10 @@
 //   ?patient=<id>                           from a patient's page
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
-import { formatCalendarDate, parseDayMonthYear, todayInClinic, toDateParam } from "@/lib/dates";
+import { formatCalendarDate, parseDayMonthYear, todayInClinic } from "@/lib/dates";
 import { getPatientForBooking, listBookableTypes } from "@/lib/appointments/queries";
 import { START_CHOICES } from "@/lib/appointments/validation";
+import { calendarDayHref } from "@/lib/appointments/links";
 import { StaffHeader } from "@/components/staff-header";
 import { BackLink } from "@/components/back-link";
 import { createAppointmentAction } from "../actions";
@@ -47,7 +48,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/c
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
-        <BackLink href={`/calendar?date=${toDateParam(date)}`} label={tBack("calendar")} />
+        <BackLink href={calendarDayHref(date, todayInClinic())} label={tBack("calendar")} />
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         {/* The key starts a fresh form for every new slot clicked (another
             time, dentist or patient), instead of keeping the last one's choices. */}

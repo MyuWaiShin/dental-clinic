@@ -12,15 +12,17 @@ import { addDays, formatCalendarDate, parseDayMonthYear, toDateParam } from "@/l
 type Props = {
   /** Monday of the week shown, as DD-MM-YYYY */
   monday: string;
-  /** Keep showing only this dentist, if one was chosen */
-  dentistId?: string;
+  /** The page to go to, e.g. "/dentists" or "/calendar" */
+  basePath: string;
+  /** Address parts to keep, e.g. { tab: "book", dentist: "<id>" } */
+  keep?: Record<string, string>;
   /** The years offered */
   years: number[];
 };
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
-export function WeekPicker({ monday, dentistId, years }: Props) {
+export function WeekPicker({ monday, basePath, keep = {}, years }: Props) {
   const t = useTranslations("dentists");
   const tMonth = useTranslations("month");
   const router = useRouter();
@@ -35,9 +37,8 @@ export function WeekPicker({ monday, dentistId, years }: Props) {
   const weeks = weeksOfMonth(year, month);
 
   const go = (date: Date) => {
-    const q = new URLSearchParams({ date: toDateParam(date) });
-    if (dentistId) q.set("dentist", dentistId);
-    router.push(`/dentists?${q}`);
+    const q = new URLSearchParams({ ...keep, date: toDateParam(date) });
+    router.push(`${basePath}?${q}`);
   };
   const firstOf = (y: number, m: number) => new Date(Date.UTC(y, m - 1, 1));
 

@@ -16,10 +16,16 @@ export async function WeekCalendar({
   days,
   dentists,
   today,
+  dayHref,
+  booked,
 }: {
   days: Date[];
   dentists: WeekRosterDentist[];
   today: Date;
+  /** Calendar → Book appointment: where a day (its heading or a block) leads */
+  dayHref?: (day: Date) => string;
+  /** Calendar → Book appointment: appointments per "dentistId|dayTime" */
+  booked?: Record<string, number>;
 }) {
   const t = await getTranslations("dentists");
   const tDay = await getTranslations("weekday");
@@ -47,10 +53,22 @@ export async function WeekCalendar({
               key={day.getTime()}
               className={cn("flex flex-col gap-0.5 border-b border-l px-2 py-1.5", isToday ? "bg-primary/10" : "bg-muted/40")}
             >
-              <span className={cn("text-sm", isToday && "font-semibold")}>
-                {tDay(`short.${isoWeekday(day)}`)} {formatCalendarDate(day).slice(0, 5)}
-                {isToday && <span className="ml-1 text-xs text-primary">({t("today")})</span>}
-              </span>
+              {(() => {
+                const label = (
+                  <>
+                    {tDay(`short.${isoWeekday(day)}`)} {formatCalendarDate(day).slice(0, 5)}
+                    {isToday && <span className="ml-1 text-xs text-primary">({t("today")})</span>}
+                  </>
+                );
+                // On the Calendar, the day's heading opens that day.
+                return dayHref ? (
+                  <Link href={dayHref(day)} className={cn("text-sm underline-offset-4 hover:underline", isToday && "font-semibold")}>
+                    {label} →
+                  </Link>
+                ) : (
+                  <span className={cn("text-sm", isToday && "font-semibold")}>{label}</span>
+                );
+              })()}
               {onLeave.length > 0 && (
                 <span className="text-xs text-muted-foreground">
                   {t("onLeaveList", {
@@ -93,12 +111,14 @@ export async function WeekCalendar({
               }}
             >
               {working.flatMap((d, lane) =>
-                d.days[i].intervals.map((iv) => {
+                d.days[i].intervals.map((iv, n) => {
                   const hoursText = formatInterval(iv.start, iv.end);
+                  // Booked count, shown once per dentist and day (on their first block).
+                  const count = booked && n === 0 ? (booked[`${d.id}|${day.getTime()}`] ?? 0) : null;
                   return (
                     <Link
                       key={`${d.id}-${iv.start}`}
-                      href={`/dentists/${d.id}`}
+                      href={dayHref ? dayHref(day) : `/dentists/${d.id}`}
                       title={`${d.name} · ${hoursText}`}
                       aria-label={`${d.name}, ${tDay(`long.${isoWeekday(day)}`)} ${formatCalendarDate(day)}, ${hoursText}`}
                       className="absolute flex flex-col overflow-hidden rounded-md px-1.5 py-1 text-xs leading-tight text-white shadow-sm outline-offset-2 hover:brightness-110 focus-visible:outline-2"
@@ -112,6 +132,7 @@ export async function WeekCalendar({
                     >
                       <span className="truncate font-medium">{d.name}</span>
                       <span className="truncate tabular-nums opacity-90">{hoursText}</span>
+                      {count !== null && <span className="truncate opacity-90">{t("bookedCount", { count })}</span>}
                     </Link>
                   );
                 }),

@@ -243,3 +243,21 @@ export async function appointmentsBetween(from: Date, to: Date) {
   });
   return rows.map((a) => ({ ...a, ...minutesOf(a), date: clinicDateAndMinute(a.startsAt).date }));
 }
+
+/**
+ * How many appointments each dentist has on each day of the week starting
+ * `monday` (cancelled and no-show ones don't count), as
+ * { "dentistId|dayTime": count }, for the Calendar's week view.
+ */
+export async function bookedCountsForWeek(monday: Date): Promise<Record<string, number>> {
+  const rows = await prisma.appointment.findMany({
+    where: { startsAt: { gte: clinicMoment(monday, 0), lt: clinicMoment(addDays(monday, 7), 0) }, status: { in: [...ACTIVE_STATUSES] } },
+    select: { dentistId: true, startsAt: true },
+  });
+  const counts: Record<string, number> = {};
+  for (const r of rows) {
+    const key = `${r.dentistId}|${clinicDateAndMinute(r.startsAt).date.getTime()}`;
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return counts;
+}

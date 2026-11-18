@@ -305,7 +305,9 @@
     "status": "Status",
     "noHours": "No hours set",
     "active": "Active",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "bookedCount": "{count, plural, =0 {nothing booked} one {# booked} other {# booked}}",
+    "bookingHint": "Coloured blocks are working hours, with how many are booked. Click a day (its heading or any block) to open it: book in a free spot, or open an appointment."
   },
   "dentistForm": {
     "newTitle": "New dentist",
@@ -541,8 +543,6 @@
     "today": "Today",
     "previousDay": "Previous day",
     "nextDay": "Next day",
-    "goToDate": "Go to date",
-    "show": "Show",
     "newAppointment": "New appointment",
     "count": "{count, plural, =0 {No appointments} one {# appointment} other {# appointments}}",
     "nobodyWorking": "No dentist is working on this day. Use “New appointment” to book anyway (you'll be warned).",
@@ -550,7 +550,12 @@
     "partLeave": "leave part of the day",
     "notWorking": "Not working",
     "bookSlot": "Book {dentist} at {time}",
-    "hasAlerts": "This patient has medical alerts"
+    "hasAlerts": "This patient has medical alerts",
+    "title": "Calendar",
+    "tabToday": "Today",
+    "tabBook": "Book appointment",
+    "backToWeek": "Back to the week",
+    "bookThisDay": "Book on this day"
   },
   "booking": {
     "title": "New appointment",
