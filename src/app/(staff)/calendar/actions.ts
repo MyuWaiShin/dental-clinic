@@ -6,18 +6,18 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { getStaff } from "@/lib/auth/staff";
+import { getStaff, type Staff } from "@/lib/auth/staff";
 import { prisma } from "@/lib/prisma";
 import { diff, snapshot, writeAudit } from "@/lib/audit";
 import { PG_OVERLAP, pgErrorCode, pgErrorMentions } from "@/lib/db-errors";
-import { clinicDateAndMinute, clinicMoment, parseDayMonthYear, todayInClinic } from "@/lib/dates";
+import { clinicDateAndMinute, clinicMoment, formatCalendarDate, parseDayMonthYear, todayInClinic } from "@/lib/dates";
 import { MINUTES_PER_DAY } from "@/lib/dentists/schedule";
 import { findDuplicates, searchPatients } from "@/lib/patients/queries";
 import { readAlertRows, readPatientForm, validateAlertRows, validatePatient } from "@/lib/patients/validation";
 import { createPatientRecord } from "@/lib/patients/create";
-import { getPatientForBooking, rankDentistsFor } from "@/lib/appointments/queries";
+import { findNextSlots, getPatientForBooking, rankDentistsFor } from "@/lib/appointments/queries";
 import { readAppointmentForm, START_CHOICES, validateAppointment } from "@/lib/appointments/validation";
-import type { BookingFormState, PatientChoice } from "@/lib/appointments/form-state";
+import type { BookingFormError, BookingFormState, PatientChoice } from "@/lib/appointments/form-state";
 import type { RankedDentist } from "@/lib/appointments/availability";
 import { canCancel, canChange, canEdit, type Status } from "@/lib/appointments/status";
 import { calendarDayHref } from "@/lib/appointments/links";
@@ -284,32 +284,28 @@ export async function cancelAppointmentAction(id: string, _prev: CancelState, fo
   redirect(`/calendar/appointments/${id}`);
 }
 
+type Reschedule = {
+  bookingTypeId: string;
+  date: Date;
+  startMinute: number;
+  dentistId: string;
+  outsideOk: boolean;
+  notes: string | null;
+};
+type RescheduleResult = { ok: true } | { error: BookingFormError } | { needsOutsideOk: true };
+
 /**
- * Reschedules or changes a booked appointment: date, time, dentist, booking
- * type, notes. The same checks as booking (the appointment itself doesn't
- * count as "busy"). A new booking type brings its own length and price; the
- * same type keeps the length and price it was booked with.
+ * The checks and the save for moving or changing a booked appointment, used
+ * by both Edit / reschedule and dragging on the calendar, so they always
+ * follow the same rules: same checks as booking (the appointment itself
+ * doesn't count as "busy"); a new booking type brings its own length and
+ * price, the same type keeps the length and price it was booked with.
  */
-export async function updateAppointmentAction(
-  id: string,
-  _prev: BookingFormState,
-  formData: FormData,
-): Promise<BookingFormState> {
-  const staff = await getStaff();
-  const values = readAppointmentForm(formData);
-  const keep: BookingFormState = { values };
-
+async function reschedule(staff: Staff, id: string, version: string, data: Reschedule): Promise<RescheduleResult> {
   const current = await prisma.appointment.findUnique({ where: { id } });
-  if (!current) redirect("/calendar");
-  if (!canEdit(current.status)) return { ...keep, formError: "notEditable" };
-  if (String(formData.get("version") ?? "") !== current.updatedAt.toISOString()) {
-    return { ...keep, formError: "changedElsewhere" };
-  }
-
-  // The patient can't be changed here (cancel and book again instead).
-  const result = validateAppointment({ ...values, patientId: current.patientId });
-  if (!result.ok) return { ...keep, errors: result.errors };
-  const data = result.data;
+  if (!current) return { error: "saveFailed" };
+  if (!canEdit(current.status)) return { error: "notEditable" };
+  if (version !== current.updatedAt.toISOString()) return { error: "changedElsewhere" };
 
   const sameTypeChosen = data.bookingTypeId === current.bookingTypeId;
   const [type, dentist] = await Promise.all([
@@ -320,13 +316,13 @@ export async function updateAppointmentAction(
     }),
     prisma.dentist.findFirst({ where: { id: data.dentistId, archivedAt: null, active: true }, select: { id: true } }),
   ]);
-  if (!type) return { ...keep, formError: "typeNotAvailable" };
-  if (!dentist) return { ...keep, formError: "dentistNotAvailable" };
+  if (!type) return { error: "typeNotAvailable" };
+  if (!dentist) return { error: "dentistNotAvailable" };
 
   const duration = sameTypeChosen ? current.durationMinutes : type.durationMinutes;
   const start = data.startMinute;
   const end = start + duration;
-  if (end > MINUTES_PER_DAY) return { ...keep, formError: "endsAfterMidnight" };
+  if (end > MINUTES_PER_DAY) return { error: "endsAfterMidnight" };
 
   const ranked = await rankDentistsFor({
     date: data.date,
@@ -337,9 +333,9 @@ export async function updateAppointmentAction(
     exceptAppointmentId: id,
   });
   const status = ranked.find((r) => r.id === dentist.id)?.status;
-  if (status === "notAllowed") return { ...keep, formError: "notAllowed" };
-  if (status === "busy") return { ...keep, formError: "dentistBusy" };
-  if (status === "outsideHours" && !data.outsideOk) return { ...keep, needsOutsideOk: true };
+  if (status === "notAllowed") return { error: "notAllowed" };
+  if (status === "busy") return { error: "dentistBusy" };
+  if (status === "outsideHours" && !data.outsideOk) return { needsOutsideOk: true };
 
   const next = {
     bookingTypeId: type.id,
@@ -354,7 +350,7 @@ export async function updateAppointmentAction(
     notes: data.notes,
   };
   const changes = diff(current, next);
-  if (Object.keys(changes).length === 0) redirect(`/calendar/appointments/${id}`);
+  if (Object.keys(changes).length === 0) return { ok: true };
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -366,16 +362,101 @@ export async function updateAppointmentAction(
       await writeAudit(tx, staff, "UPDATE", "appointments", id, changes);
     });
   } catch (err) {
-    if (err instanceof ChangedElsewhere) return { ...keep, formError: "changedElsewhere" };
+    if (err instanceof ChangedElsewhere) return { error: "changedElsewhere" };
     if (pgErrorCode(err) === PG_OVERLAP) {
-      return {
-        ...keep,
-        formError: pgErrorMentions(err, "appointments_patient_no_overlap") ? "patientBusy" : "dentistBusy",
-      };
+      return { error: pgErrorMentions(err, "appointments_patient_no_overlap") ? "patientBusy" : "dentistBusy" };
     }
     console.error("Changing appointment failed:", err);
-    return { ...keep, formError: "saveFailed" };
+    return { error: "saveFailed" };
   }
   revalidatePath("/calendar");
+  return { ok: true };
+}
+
+/** Edit / reschedule form: date, time, dentist, booking type, notes. */
+export async function updateAppointmentAction(
+  id: string,
+  _prev: BookingFormState,
+  formData: FormData,
+): Promise<BookingFormState> {
+  const staff = await getStaff();
+  const values = readAppointmentForm(formData);
+  const keep: BookingFormState = { values };
+
+  const current = await prisma.appointment.findUnique({ where: { id }, select: { patientId: true } });
+  if (!current) redirect("/calendar");
+  // The patient can't be changed here (cancel and book again instead).
+  const result = validateAppointment({ ...values, patientId: current.patientId });
+  if (!result.ok) return { ...keep, errors: result.errors };
+
+  const r = await reschedule(staff, id, String(formData.get("version") ?? ""), result.data);
+  if ("error" in r) return { ...keep, formError: r.error };
+  if ("needsOutsideOk" in r) return { ...keep, needsOutsideOk: true };
   redirect(`/calendar/appointments/${id}?saved=1`);
+}
+
+export type MoveResult = { ok: true } | { error: BookingFormError } | { needsOutsideOk: true };
+
+/**
+ * Dragging an appointment on the calendar to another time or dentist (same
+ * day). Same checks as Edit / reschedule; the booking type and notes stay.
+ * Answers instead of going to another page, so the calendar stays open.
+ */
+export async function moveAppointmentAction(input: {
+  id: string;
+  version: string;
+  date: string;
+  startMinute: number;
+  dentistId: string;
+  outsideOk: boolean;
+}): Promise<MoveResult> {
+  const staff = await getStaff();
+  const parsed = parseDayMonthYear(String(input.date ?? ""));
+  if (!UUID.test(String(input.id)) || !UUID.test(String(input.dentistId)) || !parsed.ok) return { error: "saveFailed" };
+  if (!START_CHOICES.includes(Number(input.startMinute))) return { error: "saveFailed" };
+  if (parsed.date < todayInClinic()) return { error: "inThePast" };
+
+  const current = await prisma.appointment.findUnique({
+    where: { id: input.id },
+    select: { bookingTypeId: true, notes: true },
+  });
+  if (!current) return { error: "saveFailed" };
+  return reschedule(staff, input.id, String(input.version ?? ""), {
+    bookingTypeId: current.bookingTypeId,
+    date: parsed.date,
+    startMinute: Number(input.startMinute),
+    dentistId: input.dentistId,
+    outsideOk: Boolean(input.outsideOk),
+    notes: current.notes,
+  });
+}
+
+/** One found time, as sent to the booking form. */
+export type SlotChoice = { date: string; start: number; dentistId: string; dentistName: string; color: string };
+
+/**
+ * "Find next available slot" on the booking form: the 5 earliest free times
+ * for the chosen booking type, from the date in the form (or today), for
+ * any dentist or the one chosen.
+ */
+export async function findSlotsAction(input: {
+  bookingTypeId: string;
+  date: string;
+  dentistId: string;
+  patientId: string;
+  exceptAppointmentId?: string;
+}): Promise<SlotChoice[]> {
+  await getStaff();
+  if (!UUID.test(String(input.bookingTypeId ?? ""))) return [];
+  const today = todayInClinic();
+  const parsed = parseDayMonthYear(String(input.date ?? ""));
+  const from = parsed.ok && parsed.date > today ? parsed.date : today;
+  const slots = await findNextSlots({
+    from,
+    bookingTypeId: input.bookingTypeId,
+    dentistId: UUID.test(String(input.dentistId ?? "")) ? input.dentistId : undefined,
+    patientId: UUID.test(String(input.patientId ?? "")) ? input.patientId : null,
+    exceptAppointmentId: UUID.test(String(input.exceptAppointmentId ?? "")) ? input.exceptAppointmentId : undefined,
+  });
+  return slots.map((s) => ({ ...s, date: formatCalendarDate(s.date) }));
 }

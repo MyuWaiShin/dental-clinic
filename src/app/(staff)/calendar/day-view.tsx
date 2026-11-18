@@ -2,13 +2,14 @@
 // the left. Working hours are white; the rest of the day is a plain darker
 // grey, so it can't be mistaken for free working time. Every
 // 15 minutes is a link to book that dentist at that time; appointments sit
-// on top as blocks (click one to open it).
-import Link from "next/link";
+// on top as blocks (click one to open it, or drag a Booked one to move it:
+// see day-dnd.tsx).
 import { getTranslations } from "next-intl/server";
 import type { DayAppointment } from "@/lib/appointments/queries";
 import { calendarHourRange, formatMinutes, isWorkingDuring, TIME_STEP, type Interval } from "@/lib/dentists/schedule";
 import { formatInterval, formatIntervals } from "@/lib/dentists/format";
-import { toDateParam } from "@/lib/dates";
+import { formatCalendarDate, todayInClinic, toDateParam } from "@/lib/dates";
+import { DayDnD, DragBlock, DropSlot } from "./day-dnd";
 import { ALERT_CLASSES } from "@/lib/patients/alert-style";
 import { cn } from "@/lib/utils";
 
@@ -44,8 +45,11 @@ export async function DayView({
   const height = ((range.end - range.start) / 60) * HOUR_PX;
   const toPx = (minute: number) => ((minute - range.start) / 60) * HOUR_PX;
   const dateParam = toDateParam(date);
+  // Only appointments on today or later can be dragged (and only while Booked).
+  const movable = date.getTime() >= todayInClinic().getTime();
 
   return (
+    <DayDnD date={formatCalendarDate(date)}>
     <div className="overflow-x-auto rounded-lg border">
       <div
         className="grid"
@@ -101,17 +105,14 @@ export async function DayView({
             ))}
             {/* Every 15 minutes: book this dentist at this time */}
             {slots.map((m) => (
-              <Link
+              <DropSlot
                 key={m}
+                dentistId={c.id}
+                start={m}
                 href={`/calendar/new?date=${dateParam}&time=${m}&dentist=${c.id}`}
-                aria-label={t("bookSlot", { dentist: c.name, time: formatMinutes(m) })}
-                className="group absolute inset-x-0 flex items-center px-2 text-xs text-muted-foreground hover:bg-primary/5"
+                label={t("bookSlot", { dentist: c.name, time: formatMinutes(m) })}
                 style={{ top: toPx(m), height: (TIME_STEP / 60) * HOUR_PX }}
-              >
-                <span className="hidden group-hover:inline group-focus-visible:inline">
-                  + {formatMinutes(m)}
-                </span>
-              </Link>
+              />
             ))}
             {/* Appointments */}
             {appointments
@@ -121,8 +122,11 @@ export async function DayView({
                 // Outside the dentist's hours as they are now (e.g. leave added after booking).
                 const outside = !faded && !isWorkingDuring(c.working, a.start, a.end);
                 return (
-                  <Link
+                  <DragBlock
                     key={a.id}
+                    id={a.id}
+                    version={a.updatedAt.toISOString()}
+                    canDrag={movable && a.status === "BOOKED"}
                     href={`/calendar/appointments/${a.id}`}
                     className={cn(
                       "absolute inset-x-1 z-10 flex flex-col gap-0.5 overflow-hidden rounded-md border border-l-4 bg-background px-2 py-1 text-xs leading-tight shadow-sm hover:shadow-md",
@@ -150,12 +154,13 @@ export async function DayView({
                       {a.patient.fullName}
                     </span>
                     <span className="truncate text-muted-foreground">{a.bookingType.name}</span>
-                  </Link>
+                  </DragBlock>
                 );
               })}
           </div>
         ))}
       </div>
     </div>
+    </DayDnD>
   );
 }

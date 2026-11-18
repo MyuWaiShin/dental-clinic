@@ -135,6 +135,8 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
                 <TableHead>{t("phone")}</TableHead>
                 <TableHead>{t("birthAndAge")}</TableHead>
                 <TableHead>{t("alerts")}</TableHead>
+                <TableHead>{t("lastVisit")}</TableHead>
+                <TableHead>{t("nextVisit")}</TableHead>
                 <TableHead>{t("registered")}</TableHead>
                 <TableHead>{t("lastChanged")}</TableHead>
               </TableRow>
@@ -161,6 +163,8 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
                       </Badge>
                     )}
                   </TableCell>
+                  <TableCell className="tabular-nums">{p.lastVisit ? formatMomentDate(p.lastVisit) : "—"}</TableCell>
+                  <TableCell className="tabular-nums">{p.nextVisit ? formatMoment(p.nextVisit) : "—"}</TableCell>
                   <TableCell className="text-muted-foreground tabular-nums">{formatMomentDate(p.createdAt)}</TableCell>
                   <TableCell className="text-muted-foreground tabular-nums">{formatMomentDate(p.updatedAt)}</TableCell>
                 </TableRow>

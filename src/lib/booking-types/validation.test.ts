@@ -103,3 +103,7 @@ test("fixed price: a 'to' amount sent anyway is ignored; unknown price type refu
   assert.equal(r.data.priceMax, null);
   assert.equal(errorsOf(check({ priceKind: "FREE" })).priceKind, "invalidChoice");
 });
+
+test("booking types can still be orange (dentists can't: see dentists validation)", () => {
+  assert.ok(check({ color: "#ea580c" }).ok);
+});

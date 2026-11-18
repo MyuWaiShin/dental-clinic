@@ -69,3 +69,78 @@ test("nobody available: nothing is suggested", () => {
   assert.equal(r[0].status, "outsideHours");
   assert.equal(r[0].suggested, false);
 });
+
+// ---- findSlots ----
+import { findSlots } from "./availability";
+
+const D1 = new Date(Date.UTC(2026, 10, 23));
+const D2 = new Date(Date.UTC(2026, 10, 24));
+
+test("findSlots: earliest free times, skipping busy ones", () => {
+  const slots = findSlots(
+    [{ date: D1, patientBusy: [], candidates: [dr("A", { working: [{ start: 540, end: 660 }], busy: [{ start: 540, end: 600 }] })] }],
+    30,
+  );
+  // 09:00-10:00 is busy; free from 10:00; the last 30-minute slot starts 10:30
+  assert.deepEqual(slots.map((s) => s.start), [600, 615, 630]);
+});
+
+test("findSlots: one dentist per time, the least busy one", () => {
+  const slots = findSlots(
+    [
+      {
+        date: D1,
+        patientBusy: [],
+        candidates: [
+          dr("A", { working: [{ start: 540, end: 570 }], bookingsThatDay: 4 }),
+          dr("B", { working: [{ start: 540, end: 570 }], bookingsThatDay: 1 }),
+        ],
+      },
+    ],
+    30,
+  );
+  assert.deepEqual(slots.map((s) => [s.start, s.dentistId]), [[540, "B"]]);
+});
+
+test("findSlots: only the chosen dentist; not-allowed dentists are skipped", () => {
+  const day = {
+    date: D1,
+    patientBusy: [],
+    candidates: [dr("A", { working: [{ start: 540, end: 570 }] }), dr("B", { working: [{ start: 600, end: 630 }], allowed: false })],
+  };
+  assert.deepEqual(findSlots([day], 30, { dentistId: "B" }), []);
+  assert.deepEqual(findSlots([day], 30).map((s) => s.dentistId), ["A"]);
+});
+
+test("findSlots: the patient can't be booked twice at once", () => {
+  const slots = findSlots(
+    [{ date: D1, patientBusy: [{ start: 540, end: 600 }], candidates: [dr("A", { working: [{ start: 540, end: 630 }] })] }],
+    30,
+  );
+  assert.deepEqual(slots.map((s) => s.start), [600]);
+});
+
+test("findSlots: skips times already passed today, then continues on later days", () => {
+  const slots = findSlots(
+    [
+      { date: D1, patientBusy: [], candidates: [dr("A", { working: [{ start: 540, end: 630 }] })] },
+      { date: D2, patientBusy: [], candidates: [dr("A", { working: [{ start: 540, end: 570 }] })] },
+    ],
+    30,
+    { earliest: { date: D1, minute: 581 } }, // 09:41 → first start 09:45
+  );
+  assert.deepEqual(slots.map((s) => [s.date.getUTCDate(), s.start]), [
+    [23, 585],
+    [23, 600],
+    [24, 540],
+  ]);
+});
+
+test("findSlots: stops at the limit", () => {
+  const slots = findSlots(
+    [{ date: D1, patientBusy: [], candidates: [dr("A", { working: [{ start: 540, end: 1020 }] })] }],
+    15,
+    { limit: 5 },
+  );
+  assert.equal(slots.length, 5);
+});

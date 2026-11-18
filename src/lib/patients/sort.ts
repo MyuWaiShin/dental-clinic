@@ -1,7 +1,7 @@
 // How the patient list can be sorted. Kept apart from the database code so
 // the screen can use the same list of choices.
 
-export const PATIENT_SORTS = ["updated", "newest", "oldest", "name"] as const;
+export const PATIENT_SORTS = ["updated", "newest", "oldest", "name", "lastVisit", "nextVisit"] as const;
 export type PatientSort = (typeof PATIENT_SORTS)[number];
 
 /**

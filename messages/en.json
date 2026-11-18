@@ -134,13 +134,17 @@
       "updated": "Recently changed first",
       "newest": "Newest registered first",
       "oldest": "Oldest registered first",
-      "name": "Name A–Z"
+      "name": "Name A–Z",
+      "lastVisit": "Last visit (most recent first)",
+      "nextVisit": "Next appointment (soonest first)"
     },
     "alertsOnly": "Only patients with medical alerts",
     "registered": "Registered",
     "lastChanged": "Last changed",
     "tabAll": "All patients",
-    "tabWeek": "Booked this week"
+    "tabWeek": "Booked this week",
+    "lastVisit": "Last visit",
+    "nextVisit": "Next appointment"
   },
   "patientForm": {
     "newTitle": "New patient",
@@ -546,7 +550,7 @@
     "newAppointment": "New appointment",
     "count": "{count, plural, =0 {No appointments} one {# appointment} other {# appointments}}",
     "nobodyWorking": "No dentist is working on this day. Use “New appointment” to book anyway (you'll be warned).",
-    "hint": "White = working hours; grey = not working. Click an empty spot to book that dentist at that time; click an appointment to open it. ⚠ = the patient has medical alerts. A dashed border = outside the dentist's working hours (booked that way, or leave was added since).",
+    "hint": "White = working hours; grey = not working. Click an empty spot to book that dentist at that time; click an appointment to open it, or drag a booked one to another time or dentist to move it. ⚠ = the patient has medical alerts. A dashed border = outside the dentist's working hours.",
     "partLeave": "leave part of the day",
     "notWorking": "Not working",
     "bookSlot": "Book {dentist} at {time}",
@@ -555,7 +559,15 @@
     "tabToday": "Today",
     "tabBook": "Book appointment",
     "backToWeek": "Back to the week",
-    "bookThisDay": "Book on this day"
+    "bookThisDay": "Book on this day",
+    "dnd": {
+      "dragHint": "Click to open, or drag to move",
+      "moveHere": "Move here: {time}",
+      "outsideTitle": "Outside this dentist's working hours",
+      "outsideBody": "The dentist isn't working at that time. Move the appointment there anyway? (Only if the dentist has agreed.)",
+      "keep": "Don't move",
+      "moveAnyway": "Move anyway"
+    }
   },
   "booking": {
     "title": "New appointment",
@@ -598,7 +610,8 @@
       "patientBusy": "This patient already has an appointment at this time.",
       "endsAfterMidnight": "This appointment would end after midnight. Choose an earlier start time.",
       "notEditable": "This appointment can't be changed any more (the patient has arrived, or it's finished or cancelled).",
-      "changedElsewhere": "Someone else changed this appointment while you were editing. Go back to it to see the latest, then try again."
+      "changedElsewhere": "Someone else changed this appointment while you were editing. Go back to it to see the latest, then try again.",
+      "inThePast": "Appointments can't be moved to a day that has passed."
     },
     "mode": {
       "existing": "Existing patient",
@@ -610,7 +623,12 @@
     "choosePatient": "Choose a patient from the list, or register a new one.",
     "useThisPatient": "Use this patient",
     "newPatientNote": "The patient is registered when you book. Address, emergency contact and notes can be added later with Edit on the patient's page.",
-    "saveChanges": "Save changes"
+    "saveChanges": "Save changes",
+    "findSlot": "Find next available slot",
+    "findSlotWith": "For which dentist",
+    "anyDentist": "Any dentist",
+    "findSlotNeedsType": "Choose a booking type first.",
+    "noSlots": "No free time found in the next 60 days. Try another dentist, or check the dentists' working hours."
   },
   "appointment": {
     "details": "Appointment",

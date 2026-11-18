@@ -3,9 +3,9 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { addDays, clinicDateAndMinute, clinicMoment } from "@/lib/dates";
-import { getRoster } from "@/lib/dentists/queries";
+import { getRoster, getRosterBetween } from "@/lib/dentists/queries";
 import type { Interval } from "@/lib/dentists/schedule";
-import { rankDentists, type DentistCandidate, type RankedDentist } from "./availability";
+import { findSlots, rankDentists, type DayCandidates, type DentistCandidate, type RankedDentist } from "./availability";
 
 /** Appointments that block time (cancelled and no-show ones don't). */
 export const ACTIVE_STATUSES = ["BOOKED", "ARRIVED", "IN_TREATMENT", "COMPLETED"] as const;
@@ -39,6 +39,7 @@ export async function getDay(date: Date) {
         durationMinutes: true,
         status: true,
         outsideHours: true,
+        updatedAt: true,
         patient: {
           select: {
             id: true,
@@ -260,4 +261,82 @@ export async function bookedCountsForWeek(monday: Date): Promise<Record<string, 
     counts[key] = (counts[key] ?? 0) + 1;
   }
   return counts;
+}
+
+/**
+ * "Find next available slot": the earliest free times for a booking type,
+ * from `from` (a clinic date) up to `days` days ahead, for any dentist or
+ * one. Times already passed today are skipped. See findSlots for the rules.
+ */
+export async function findNextSlots(opts: {
+  from: Date;
+  bookingTypeId: string;
+  dentistId?: string;
+  patientId?: string | null;
+  exceptAppointmentId?: string;
+  days?: number;
+  limit?: number;
+}) {
+  const days = opts.days ?? 60;
+  const type = await prisma.bookingType.findUnique({
+    where: { id: opts.bookingTypeId },
+    select: { durationMinutes: true, restricted: true, dentists: { where: { archivedAt: null }, select: { dentistId: true } } },
+  });
+  if (!type) return [];
+  const last = addDays(opts.from, days - 1);
+  const [roster, appointments] = await Promise.all([
+    getRosterBetween(opts.from, days),
+    prisma.appointment.findMany({
+      where: {
+        startsAt: { gte: clinicMoment(opts.from, 0), lt: clinicMoment(addDays(last, 1), 0) },
+        status: { in: [...ACTIVE_STATUSES] },
+        id: opts.exceptAppointmentId ? { not: opts.exceptAppointmentId } : undefined,
+      },
+      select: { dentistId: true, patientId: true, startsAt: true, durationMinutes: true },
+    }),
+  ]);
+  const allowedIds = type.restricted ? new Set(type.dentists.map((d) => d.dentistId)) : null;
+
+  // Appointments by day: what each dentist has, and what the patient has.
+  const byDay = new Map<number, typeof appointments>();
+  for (const a of appointments) {
+    const key = clinicDateAndMinute(a.startsAt).date.getTime();
+    byDay.set(key, [...(byDay.get(key) ?? []), a]);
+  }
+
+  const dayList: DayCandidates[] = roster.days.map((date, i) => {
+    const today = byDay.get(date.getTime()) ?? [];
+    return {
+      date,
+      patientBusy: opts.patientId ? today.filter((a) => a.patientId === opts.patientId).map(minutesOf) : [],
+      candidates: roster.dentists.map((d) => {
+        const mine = today.filter((a) => a.dentistId === d.id);
+        return {
+          id: d.id,
+          name: d.name,
+          color: d.color,
+          working: d.days[i].intervals,
+          busy: mine.map(minutesOf),
+          allowed: allowedIds === null || allowedIds.has(d.id),
+          bookingsThatDay: mine.length,
+        };
+      }),
+    };
+  });
+
+  const now = clinicDateAndMinute(new Date());
+  return findSlots(dayList, type.durationMinutes, {
+    dentistId: opts.dentistId,
+    earliest: now,
+    limit: opts.limit ?? 5,
+  });
+}
+
+/** Active dentists (not deleted), A–Z, for choices on the booking form. */
+export async function listActiveDentists() {
+  return prisma.dentist.findMany({
+    where: { archivedAt: null, active: true },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, color: true },
+  });
 }

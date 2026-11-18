@@ -13,7 +13,8 @@ export type BookingFormError =
   | "patientBusy"
   | "endsAfterMidnight"
   | "notEditable"
-  | "changedElsewhere";
+  | "changedElsewhere"
+  | "inThePast";
 
 export type BookingFormState = {
   values?: AppointmentFormValues;

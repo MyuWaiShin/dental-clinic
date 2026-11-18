@@ -15,7 +15,39 @@ const ORDER: Record<PatientSort, { [field: string]: "asc" | "desc" }[]> = {
   oldest: [{ createdAt: "asc" }],
   // The patient number breaks ties, so the order never changes between visits.
   name: [{ fullName: "asc" }, { patientNumber: "asc" }],
+  // These two are sorted after reading (by appointment dates); A–Z first.
+  lastVisit: [{ fullName: "asc" }, { patientNumber: "asc" }],
+  nextVisit: [{ fullName: "asc" }, { patientNumber: "asc" }],
 };
+
+/** How many patients are read to sort by visit dates (far more than a small clinic has). */
+const VISIT_SORT_LIMIT = 5000;
+
+/**
+ * For each patient: their last visit (the latest appointment they came to:
+ * Arrived, In treatment or Completed) and their next appointment (the
+ * soonest one still on, from now).
+ */
+async function visitDates(ids: string[]) {
+  if (ids.length === 0) return { last: new Map<string, Date>(), next: new Map<string, Date>() };
+  const now = new Date();
+  const [past, future] = await Promise.all([
+    prisma.appointment.groupBy({
+      by: ["patientId"],
+      where: { patientId: { in: ids }, startsAt: { lt: now }, status: { in: ["ARRIVED", "IN_TREATMENT", "COMPLETED"] } },
+      _max: { startsAt: true },
+    }),
+    prisma.appointment.groupBy({
+      by: ["patientId"],
+      where: { patientId: { in: ids }, startsAt: { gte: now }, status: { in: ["BOOKED", "ARRIVED", "IN_TREATMENT"] } },
+      _min: { startsAt: true },
+    }),
+  ]);
+  return {
+    last: new Map(past.filter((p) => p._max.startsAt).map((p) => [p.patientId, p._max.startsAt!])),
+    next: new Map(future.filter((p) => p._min.startsAt).map((p) => [p.patientId, p._min.startsAt!])),
+  };
+}
 
 /**
  * Search by name, phone, or patient number (e.g. "P-12" or "#12"), sorted
@@ -44,14 +76,16 @@ export async function searchPatients(
     where = { fullName: { contains: q, mode: "insensitive" as const } };
   }
 
-  return prisma.patient.findMany({
+  const byVisit = sort === "lastVisit" || sort === "nextVisit";
+  const rows = await prisma.patient.findMany({
     where: {
       archivedAt: null,
       ...where,
       ...(alertsOnly ? { medicalAlerts: { some: { archivedAt: null } } } : {}),
     },
     orderBy: ORDER[sort],
-    take: SEARCH_LIMIT,
+    // Sorting by visit dates needs everyone matching; otherwise the first 50.
+    take: byVisit ? VISIT_SORT_LIMIT : SEARCH_LIMIT,
     select: {
       id: true,
       patientNumber: true,
@@ -64,6 +98,26 @@ export async function searchPatients(
       medicalAlerts: { where: { archivedAt: null }, select: { kind: true } },
     },
   });
+
+  const visits = await visitDates(rows.map((r) => r.id));
+  const withVisits = rows.map((r) => ({
+    ...r,
+    lastVisit: visits.last.get(r.id) ?? null,
+    nextVisit: visits.next.get(r.id) ?? null,
+  }));
+  if (!byVisit) return withVisits;
+
+  // Last visit: most recent first. Next appointment: soonest first.
+  // Patients without one go last, still A–Z (the sort keeps the read order).
+  const key = (p: (typeof withVisits)[number]) => (sort === "lastVisit" ? p.lastVisit : p.nextVisit);
+  return withVisits
+    .sort((a, b) => {
+      const x = key(a);
+      const y = key(b);
+      if (!x || !y) return x ? -1 : y ? 1 : 0;
+      return sort === "lastVisit" ? y.getTime() - x.getTime() : x.getTime() - y.getTime();
+    })
+    .slice(0, SEARCH_LIMIT);
 }
 
 export async function getPatient(id: string) {

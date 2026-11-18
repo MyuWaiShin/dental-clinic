@@ -128,3 +128,8 @@ test("dentist: name tidied, colour must be from the list", () => {
   assert.equal(bad.ok ? null : bad.errors.name, "required");
   assert.equal(bad.ok ? null : bad.errors.color, "invalidChoice");
 });
+
+test("dentist: orange is no longer a dentist colour (medical alerts are orange)", () => {
+  const r = validateDentist({ name: "Dr. Test", color: "#ea580c", active: "on" });
+  assert.equal(r.ok ? null : r.errors.color, "invalidChoice");
+});

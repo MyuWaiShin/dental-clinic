@@ -109,8 +109,21 @@ export type WeekRosterDentist = {
  * with their working times per day, after leave and extra shifts.
  */
 export async function getWeekRoster(monday: Date): Promise<{ days: Date[]; dentists: WeekRosterDentist[] }> {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
-  const sunday = days[6];
+  return getRosterBetween(monday, 7);
+}
+
+/**
+ * Who works on each of `count` days starting `first`, in one database
+ * query: every active dentist with their working times per day (after
+ * leave and extra shifts). Used by the week view and the slot search.
+ */
+export async function getRosterBetween(
+  first: Date,
+  count: number,
+): Promise<{ days: Date[]; dentists: WeekRosterDentist[] }> {
+  const days = Array.from({ length: count }, (_, i) => addDays(first, i));
+  const monday = first;
+  const sunday = days[days.length - 1];
   const dentists = await prisma.dentist.findMany({
     where: { archivedAt: null, active: true },
     orderBy: { name: "asc" },

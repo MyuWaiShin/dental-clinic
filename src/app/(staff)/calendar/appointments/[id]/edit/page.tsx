@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { clinicDateAndMinute, formatCalendarDate } from "@/lib/dates";
-import { getAppointment, getPatientForBooking, listBookableTypes } from "@/lib/appointments/queries";
+import { getAppointment, getPatientForBooking, listBookableTypes, listActiveDentists } from "@/lib/appointments/queries";
 import { canEdit } from "@/lib/appointments/status";
 import { prisma } from "@/lib/prisma";
 import { StaffHeader } from "@/components/staff-header";
@@ -26,7 +26,11 @@ export default async function EditAppointmentPage({ params }: PageProps<"/calend
 
   const t = await getTranslations("appointment");
   const tBack = await getTranslations("back");
-  const [types, patient] = await Promise.all([listBookableTypes(), getPatientForBooking(a.patient.id)]);
+  const [types, patient, dentists] = await Promise.all([
+    listBookableTypes(),
+    getPatientForBooking(a.patient.id),
+    listActiveDentists(),
+  ]);
   // The type it was booked with stays in the list even if it was made inactive since.
   const bookingTypes = types.some((b) => b.id === a.bookingType.id)
     ? types
@@ -47,6 +51,7 @@ export default async function EditAppointmentPage({ params }: PageProps<"/calend
         <h1 className="text-2xl font-semibold">{t("editTitle")}</h1>
         <BookingForm
           action={updateAppointmentAction.bind(null, a.id)}
+          dentists={dentists}
           bookingTypes={bookingTypes}
           initialPatient={patient ? { ...patient, alerts: patient.medicalAlerts } : null}
           editing={{ appointmentId: a.id, version: a.updatedAt.toISOString() }}

@@ -4,7 +4,7 @@
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { formatCalendarDate, parseDayMonthYear, todayInClinic } from "@/lib/dates";
-import { getPatientForBooking, listBookableTypes } from "@/lib/appointments/queries";
+import { getPatientForBooking, listBookableTypes, listActiveDentists } from "@/lib/appointments/queries";
 import { START_CHOICES } from "@/lib/appointments/validation";
 import { calendarDayHref } from "@/lib/appointments/links";
 import { StaffHeader } from "@/components/staff-header";
@@ -27,9 +27,10 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/c
   const date = parsed?.ok && parsed.date >= todayInClinic() ? parsed.date : todayInClinic();
   const time = START_CHOICES.includes(Number(str("time"))) ? str("time") : "";
 
-  const [bookingTypes, patient] = await Promise.all([
+  const [bookingTypes, patient, dentists] = await Promise.all([
     listBookableTypes(),
     str("patient") ? getPatientForBooking(str("patient")) : null,
+    listActiveDentists(),
   ]);
 
   const initialValues = {
@@ -57,6 +58,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/c
         ) : (
           <BookingForm
             key={formKey}
+            dentists={dentists}
             action={createAppointmentAction}
             bookingTypes={bookingTypes}
             initialPatient={patient ? { ...patient, alerts: patient.medicalAlerts } : null}

@@ -1,6 +1,6 @@
 // Checks the booking-type form. Runs on the server before anything is saved.
 // Problems are short codes; the screen translates them.
-import { isDentistColor } from "@/lib/dentists/colors";
+import { isBookingTypeColor } from "@/lib/dentists/colors";
 import { parseKyat } from "@/lib/money";
 import { isDurationChoice } from "./durations";
 
@@ -109,7 +109,7 @@ export function validateBookingType(
   }
 
   if (!values.color) errors.color = "required";
-  else if (!isDentistColor(values.color)) errors.color = "invalidChoice";
+  else if (!isBookingTypeColor(values.color)) errors.color = "invalidChoice";
 
   const restricted = values.restricted === "some";
   const dentistIds = restricted ? [...new Set(values.dentistIds)] : [];

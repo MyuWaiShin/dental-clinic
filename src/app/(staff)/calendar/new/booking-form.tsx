@@ -14,7 +14,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DateInput } from "@/components/date-input";
 import { FormField, selectClass } from "@/components/form-field";
-import { formatMinutes } from "@/lib/dentists/schedule";
+import { formatMinutes, isoWeekday } from "@/lib/dentists/schedule";
 import { formatInterval } from "@/lib/dentists/format";
 import { parseDayMonthYear, todayInClinic } from "@/lib/dates";
 import { durationKey, splitDuration } from "@/lib/booking-types/durations";
@@ -26,7 +26,7 @@ import { START_CHOICES, type AppointmentFormValues } from "@/lib/appointments/va
 import { calendarDayHref } from "@/lib/appointments/links";
 import type { BookingFormState, PatientChoice } from "@/lib/appointments/form-state";
 import type { RankedDentist } from "@/lib/appointments/availability";
-import { dentistOptionsAction, findPatientsAction, patientForBookingAction } from "../actions";
+import { dentistOptionsAction, findPatientsAction, findSlotsAction, patientForBookingAction, type SlotChoice } from "../actions";
 
 type BookingType = PriceInfo & { id: string; name: string; color: string; durationMinutes: number };
 
@@ -37,9 +37,11 @@ type Props = {
   initialPatient: PatientChoice | null;
   /** Rescheduling an existing appointment: its id and when it was last saved */
   editing?: { appointmentId: string; version: string };
+  /** Active dentists, for "Find next available slot" with one dentist */
+  dentists: { id: string; name: string; color: string }[];
 };
 
-export function BookingForm({ action, bookingTypes, initialValues, initialPatient, editing }: Props) {
+export function BookingForm({ action, bookingTypes, initialValues, initialPatient, editing, dentists }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   // A new key after each answer from the server shows the values it sent back.
   return (
@@ -52,6 +54,7 @@ export function BookingForm({ action, bookingTypes, initialValues, initialPatien
       values={state.values ?? initialValues}
       initialPatient={initialPatient}
       editing={editing}
+      dentists={dentists}
     />
   );
 }
@@ -64,8 +67,10 @@ function Fields({
   values,
   initialPatient,
   editing,
+  dentists,
 }: {
   editing?: Props["editing"];
+  dentists: Props["dentists"];
   state: BookingFormState;
   formAction: (formData: FormData) => void;
   pending: boolean;
@@ -80,6 +85,7 @@ function Fields({
   const tCommon = useTranslations("common");
   const tForm = useTranslations("patientForm");
   const tGender = useTranslations("gender");
+  const tDay = useTranslations("weekday");
   const errors = state.errors ?? {};
 
   // ---- Patient: an existing one, or a new one registered right here ----
@@ -144,6 +150,30 @@ function Fields({
   // Chosen by a person (or from the calendar slot that was clicked): keep it.
   const [chosenByHand, setChosenByHand] = useState(values.dentistId !== "");
   const [outsideOk, setOutsideOk] = useState(values.outsideOk === "on");
+
+  // ---- Find next available slot ----
+  const [slotDentist, setSlotDentist] = useState("");
+  const [slots, setSlots] = useState<SlotChoice[] | null>(null);
+  const [searching, startSlotSearch] = useTransition();
+  const findSlots = () =>
+    startSlotSearch(async () => {
+      setSlots(
+        await findSlotsAction({
+          bookingTypeId: typeId,
+          date,
+          dentistId: slotDentist,
+          patientId: mode === "existing" ? (patient?.id ?? "") : "",
+          exceptAppointmentId: editing?.appointmentId,
+        }),
+      );
+    });
+  const pickSlot = (s: SlotChoice) => {
+    setDate(s.date);
+    setStartMinute(String(s.start));
+    setDentistId(s.dentistId);
+    setChosenByHand(true);
+    setSlots(null);
+  };
   const ready = Boolean(type && parsedDate.ok && startMinute);
 
   useEffect(() => {
@@ -406,6 +436,56 @@ function Fields({
           })()}
         </p>
       )}
+
+      {/* Not sure when? The earliest free times for this booking type. */}
+      <div className="-mt-2 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" size="sm" disabled={!type || searching} onClick={findSlots}>
+            {searching ? tCommon("loading") : t("findSlot")}
+          </Button>
+          <select
+            aria-label={t("findSlotWith")}
+            value={slotDentist}
+            onChange={(e) => {
+              setSlotDentist(e.target.value);
+              setSlots(null);
+            }}
+            className={`${selectClass} h-7 w-auto`}
+          >
+            <option value="">{t("anyDentist")}</option>
+            {dentists.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+          {!type && <span className="text-xs text-muted-foreground">{t("findSlotNeedsType")}</span>}
+        </div>
+        {slots !== null &&
+          (slots.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t("noSlots")}</p>
+          ) : (
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t("findSlot")}>
+              {slots.map((s) => {
+                const d = parseDayMonthYear(s.date);
+                return (
+                  <button
+                    key={`${s.date}-${s.start}-${s.dentistId}`}
+                    type="button"
+                    onClick={() => pickSlot(s)}
+                    className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm hover:bg-muted"
+                  >
+                    <span className="tabular-nums">
+                      {d.ok ? tDay(`short.${isoWeekday(d.date)}`) : ""} {s.date.slice(0, 5)} {formatMinutes(s.start)}
+                    </span>
+                    <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: s.color }} />
+                    <span className="text-muted-foreground">{s.dentistName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+      </div>
 
       {/* 3. Dentist */}
       <fieldset className="flex flex-col gap-2" aria-describedby={errors.dentistId ? "dentist-error" : undefined}>

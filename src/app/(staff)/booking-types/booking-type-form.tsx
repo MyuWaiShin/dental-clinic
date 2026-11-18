@@ -8,7 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField, selectClass } from "@/components/form-field";
-import { DENTIST_COLORS } from "@/lib/dentists/colors";
+import { CALENDAR_COLORS } from "@/lib/dentists/colors";
 import { DURATION_CHOICES, durationKey, splitDuration } from "@/lib/booking-types/durations";
 import type { BookingTypeFormState } from "@/lib/booking-types/form-state";
 import type { BookingTypeField, BookingTypeFormValues } from "@/lib/booking-types/validation";
@@ -173,7 +173,7 @@ function Fields({
           <span className="text-xs font-normal text-muted-foreground">({t("required")})</span>
         </legend>
         <div className="flex flex-wrap gap-2">
-          {DENTIST_COLORS.map((c) => (
+          {CALENDAR_COLORS.map((c) => (
             <label
               key={c.key}
               className="flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-sm has-checked:border-foreground has-checked:ring-2 has-checked:ring-foreground/30 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
