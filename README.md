@@ -9,7 +9,7 @@ The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 
 | Area | What staff can do |
 |---|---|
-| **Today** (home page) | Today's appointments per dentist with one-click check-in, late patients highlighted, medical alerts and unpaid balances flagged, finished visits without an invoice flagged; the **daily summary** of money received by method (printable, any day) |
+| **Today** (home page) | Today's appointments per dentist with one-click check-in, late patients highlighted, medical alerts and unpaid balances flagged, finished visits without an invoice flagged (pages opened from here lead back with "← Today"); the **daily summary** of money received by method (printable, any day) |
 | **Calendar** | **Today**: today's appointments, one column per working dentist. **Book appointment**: a week of dentists' hours with how many are booked; open any day to book or view. Book an existing or a new patient on one page; the app suggests a free dentist who does the treatment; **Find next available slot**; drag an appointment to move it. Double bookings are refused by the database |
 | **Appointments** | Visit progress (Arrived → In treatment → Completed, with who and when), reschedule, no-show, cancel with a reason, full history |
 | **Patients** | Search, sort (incl. last visit / next appointment), medical alerts, duplicate warning, visit history, **Booked this week** with call links |

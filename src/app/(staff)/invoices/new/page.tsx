@@ -11,6 +11,7 @@ import { formatKyat } from "@/lib/money";
 import { patientLabel } from "@/lib/patients/format";
 import { StaffHeader } from "@/components/staff-header";
 import { BackLink } from "@/components/back-link";
+import { readFrom, withFrom } from "@/lib/back";
 import { createInvoiceAction } from "../actions";
 import { InvoiceForm } from "../invoice-form";
 
@@ -22,12 +23,13 @@ export default async function NewInvoicePage({ searchParams }: PageProps<"/invoi
   const staff = await getStaff();
   const params = await searchParams;
   const appointmentId = typeof params.appointment === "string" ? params.appointment : "";
+  const from = readFrom(params.from);
   const a = await getAppointment(appointmentId);
   if (!a) notFound();
   if (!["ARRIVED", "IN_TREATMENT", "COMPLETED"].includes(a.status)) redirect(`/calendar/appointments/${a.id}`);
   // Already invoiced: open that invoice instead.
   const existing = await getInvoiceForAppointment(a.id);
-  if (existing) redirect(`/invoices/${existing.id}`);
+  if (existing) redirect(withFrom(`/invoices/${existing.id}`, from));
 
   const t = await getTranslations("invoice");
   const tForm = await getTranslations("invoiceForm");
@@ -39,7 +41,11 @@ export default async function NewInvoicePage({ searchParams }: PageProps<"/invoi
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
-        <BackLink href={`/calendar/appointments/${a.id}`} label={tBack("appointment")} />
+        {from ? (
+          <BackLink href="/" label={tBack("today")} />
+        ) : (
+          <BackLink href={`/calendar/appointments/${a.id}`} label={tBack("appointment")} />
+        )}
         <div>
           <h1 className="text-2xl font-semibold">{t("newTitle")}</h1>
           <p className="text-sm text-muted-foreground">
@@ -50,7 +56,8 @@ export default async function NewInvoicePage({ searchParams }: PageProps<"/invoi
           action={createInvoiceAction.bind(null, a.id)}
           bookingTypes={bookingTypes}
           appointmentPrice={{ bookingTypeId: a.bookingType.id, priceKind: a.priceKind, priceMin: a.priceMin, priceMax: a.priceMax }}
-          cancelHref={`/calendar/appointments/${a.id}`}
+          cancelHref={from ? "/" : `/calendar/appointments/${a.id}`}
+          from={from ?? undefined}
           submitLabel={tForm("create")}
           initialValues={{
             items: [

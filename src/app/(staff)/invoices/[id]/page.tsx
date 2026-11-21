@@ -11,6 +11,7 @@ import { formatKyat } from "@/lib/money";
 import { patientLabel } from "@/lib/patients/format";
 import { StaffHeader } from "@/components/staff-header";
 import { BackLink } from "@/components/back-link";
+import { readFrom, withFrom } from "@/lib/back";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +29,8 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   const staff = await getStaff();
   const { id } = await params;
   const query = await searchParams;
+  // Opened from the Today screen? Then "back" leads there.
+  const from = readFrom(query.from);
   const inv = await getInvoice(id);
   if (!inv) notFound();
   const history = await getInvoiceHistory(inv.id);
@@ -58,15 +61,19 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
-        <BackLink
-          href={inv.appointment ? `/calendar/appointments/${inv.appointment.id}` : `/patients/${inv.patient.id}`}
-          label={inv.appointment ? tBack("appointment") : tBack("patients")}
-        />
+        {from ? (
+          <BackLink href="/" label={tBack("today")} />
+        ) : (
+          <BackLink
+            href={inv.appointment ? `/calendar/appointments/${inv.appointment.id}` : `/patients/${inv.patient.id}`}
+            label={inv.appointment ? tBack("appointment") : tBack("patients")}
+          />
+        )}
         <div className="flex flex-wrap items-start gap-3">
           <div>
             <p className="font-mono text-xs text-muted-foreground">{invoiceLabel(inv.invoiceNumber)}</p>
             <h1 className="text-2xl font-semibold">
-              <Link href={`/patients/${inv.patient.id}`} className="underline-offset-4 hover:underline">
+              <Link href={withFrom(`/patients/${inv.patient.id}`, from)} className="underline-offset-4 hover:underline">
                 {inv.patient.fullName}
               </Link>
             </h1>
@@ -80,7 +87,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
               )}
             </p>
           </div>
-          <Link href={`/invoices/${inv.id}/edit`} className={buttonVariants({ variant: "outline", className: "ml-auto" })}>
+          <Link href={withFrom(`/invoices/${inv.id}/edit`, from)} className={buttonVariants({ variant: "outline", className: "ml-auto" })}>
             {t("edit")}
           </Link>
         </div>

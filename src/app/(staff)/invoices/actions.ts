@@ -14,6 +14,7 @@ import { formatKyat } from "@/lib/money";
 import { priceRangesFor } from "@/lib/invoices/queries";
 import { readInvoiceForm, validateInvoice, type InvoiceInput } from "@/lib/invoices/validation";
 import type { InvoiceFormState } from "@/lib/invoices/form-state";
+import { readFrom, withFrom } from "@/lib/back";
 import { balanceOf, validatePayment, validateReversalReason, type PaymentError } from "@/lib/payments/payments";
 
 /** An invoice can be made once the patient has arrived. */
@@ -107,7 +108,7 @@ export async function createInvoiceAction(
   }
 
   revalidatePath(`/calendar/appointments/${appointmentId}`);
-  redirect(`/invoices/${id}?saved=created`);
+  redirect(withFrom(`/invoices/${id}?saved=created`, readFrom(formData.get("from"))));
 }
 
 /**
@@ -201,7 +202,7 @@ export async function updateInvoiceAction(
   }
 
   revalidatePath(`/invoices/${id}`);
-  redirect(`/invoices/${id}?saved=edited`);
+  redirect(withFrom(`/invoices/${id}?saved=edited`, readFrom(formData.get("from"))));
 }
 
 // ---------------------------------------------------------------- payments ----

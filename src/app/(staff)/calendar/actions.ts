@@ -21,6 +21,7 @@ import type { BookingFormError, BookingFormState, PatientChoice } from "@/lib/ap
 import type { RankedDentist } from "@/lib/appointments/availability";
 import { canCancel, canChange, canEdit, type Status } from "@/lib/appointments/status";
 import { calendarDayHref } from "@/lib/appointments/links";
+import { readFrom, withFrom } from "@/lib/back";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -236,11 +237,20 @@ async function applyStatusChange(id: string, from: Status, to: Status, version: 
   return null;
 }
 
-/** On the appointment page: change the status, then show the appointment again. */
-export async function changeStatusAction(id: string, from: Status, to: Status, version: string): Promise<void> {
+/**
+ * On the appointment page: change the status, then show the appointment
+ * again (still knowing it was opened from the Today screen, if it was).
+ */
+export async function changeStatusAction(
+  id: string,
+  from: Status,
+  to: Status,
+  version: string,
+  back: string = "",
+): Promise<void> {
   const error = await applyStatusChange(id, from, to, version);
-  const page = `/calendar/appointments/${id}`;
-  redirect(error ? `${page}?error=${error}` : page);
+  const page = withFrom(`/calendar/appointments/${id}`, readFrom(back));
+  redirect(error ? `${page}${page.includes("?") ? "&" : "?"}error=${error}` : page);
 }
 
 /** On the Today screen: change the status, then stay on the Today screen. */
@@ -255,7 +265,12 @@ export type CancelState = {
 };
 
 /** Cancels an appointment with a reason. The row is kept (status Cancelled); its time is free again. */
-export async function cancelAppointmentAction(id: string, _prev: CancelState, formData: FormData): Promise<CancelState> {
+export async function cancelAppointmentAction(
+  id: string,
+  back: string,
+  _prev: CancelState,
+  formData: FormData,
+): Promise<CancelState> {
   const staff = await getStaff();
   const reason = String(formData.get("reason") ?? "").trim();
   if (!reason) return { error: "reasonRequired", reason };
@@ -289,7 +304,7 @@ export async function cancelAppointmentAction(id: string, _prev: CancelState, fo
     return { error: "saveFailed", reason };
   }
   revalidatePath("/calendar");
-  redirect(`/calendar/appointments/${id}`);
+  redirect(withFrom(`/calendar/appointments/${id}`, readFrom(back)));
 }
 
 type Reschedule = {

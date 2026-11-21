@@ -9,6 +9,7 @@ import { formatKyat } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import { StaffHeader } from "@/components/staff-header";
 import { BackLink } from "@/components/back-link";
+import { readFrom, withFrom } from "@/lib/back";
 import { updateInvoiceAction } from "../../actions";
 import { InvoiceForm } from "../../invoice-form";
 
@@ -16,9 +17,10 @@ import { InvoiceForm } from "../../invoice-form";
 // so it waits for the server on purpose (no instant navigation).
 export const instant = false;
 
-export default async function EditInvoicePage({ params }: PageProps<"/invoices/[id]/edit">) {
+export default async function EditInvoicePage({ params, searchParams }: PageProps<"/invoices/[id]/edit">) {
   const staff = await getStaff();
   const { id } = await params;
+  const from = readFrom((await searchParams).from);
   const inv = await getInvoice(id);
   if (!inv) notFound();
 
@@ -42,7 +44,7 @@ export default async function EditInvoicePage({ params }: PageProps<"/invoices/[
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
-        <BackLink href={`/invoices/${inv.id}`} label={tBack("invoice")} />
+        <BackLink href={withFrom(`/invoices/${inv.id}`, from)} label={tBack("invoice")} />
         <div>
           <h1 className="text-2xl font-semibold">{t("editTitle", { number: invoiceLabel(inv.invoiceNumber) })}</h1>
           <p className="text-sm text-muted-foreground">{inv.patient.fullName}</p>
@@ -62,7 +64,8 @@ export default async function EditInvoicePage({ params }: PageProps<"/invoices/[
               : undefined
           }
           version={inv.updatedAt.toISOString()}
-          cancelHref={`/invoices/${inv.id}`}
+          cancelHref={withFrom(`/invoices/${inv.id}`, from)}
+          from={from ?? undefined}
           submitLabel={tForm("save")}
           initialValues={{
             items: inv.items.map((i) => ({

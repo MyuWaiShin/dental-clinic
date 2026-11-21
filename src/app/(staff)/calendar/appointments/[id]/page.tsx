@@ -8,6 +8,7 @@ import { getStaff } from "@/lib/auth/staff";
 import { getAppointment, getAppointmentHistory, minutesOf } from "@/lib/appointments/queries";
 import { canCancel, canEdit, nextSteps } from "@/lib/appointments/status";
 import { calendarDayHref } from "@/lib/appointments/links";
+import { readFrom, withFrom } from "@/lib/back";
 import { formatInterval } from "@/lib/dentists/format";
 import { isoWeekday } from "@/lib/dentists/schedule";
 import { clinicDateAndMinute, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
@@ -44,6 +45,9 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
   const staff = await getStaff();
   const { id } = await params;
   const query = await searchParams;
+  // Opened from the Today screen? Then "back" leads there, and the note is passed on.
+  const from = readFrom(query.from);
+  const back = from ?? "";
   const a = await getAppointment(id);
   if (!a) notFound();
   const [history, invoice] = await Promise.all([getAppointmentHistory(a.id), getInvoiceForAppointment(a.id)]);
@@ -118,12 +122,16 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
-        <BackLink href={calendarDayHref(date, todayInClinic())} label={tBack("calendar")} />
+        {from ? (
+          <BackLink href="/" label={tBack("today")} />
+        ) : (
+          <BackLink href={calendarDayHref(date, todayInClinic())} label={tBack("calendar")} />
+        )}
         <div className="flex flex-wrap items-start gap-3">
           <div>
             <p className="font-mono text-xs text-muted-foreground">{patientLabel(a.patient.patientNumber)}</p>
             <h1 className="text-2xl font-semibold">
-              <Link href={`/patients/${a.patient.id}`} className="underline-offset-4 hover:underline">
+              <Link href={withFrom(`/patients/${a.patient.id}`, from)} className="underline-offset-4 hover:underline">
                 {a.patient.fullName}
               </Link>
             </h1>
@@ -174,7 +182,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                 )}
                 {a.status === "CANCELLED" && a.cancelReason && <span>· {a.cancelReason}</span>}
                 {undo && (
-                  <form action={changeStatusAction.bind(null, a.id, a.status, undo.to, version)} className="ml-auto">
+                  <form action={changeStatusAction.bind(null, a.id, a.status, undo.to, version, back)} className="ml-auto">
                     <Button type="submit" variant="ghost" size="sm">
                       ↩ {t(`undo.${a.status}`)}
                     </Button>
@@ -224,12 +232,12 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                 {forward || undo ? (
                   <div className="flex flex-wrap items-center gap-3 border-t pt-4">
                     {forward && (
-                      <form action={changeStatusAction.bind(null, a.id, a.status, forward.to, version)}>
+                      <form action={changeStatusAction.bind(null, a.id, a.status, forward.to, version, back)}>
                         <Button type="submit">{t(`step.${forward.to}`)}</Button>
                       </form>
                     )}
                     {undo && (
-                      <form action={changeStatusAction.bind(null, a.id, a.status, undo.to, version)} className="ml-auto">
+                      <form action={changeStatusAction.bind(null, a.id, a.status, undo.to, version, back)} className="ml-auto">
                         <Button type="submit" variant="ghost" size="sm" className="text-muted-foreground">
                           ↩ {t("progress.undo")}
                         </Button>
@@ -266,7 +274,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                 )}
                 {noShow ? (
                   <ConfirmAction
-                    action={changeStatusAction.bind(null, a.id, a.status, "NO_SHOW", version)}
+                    action={changeStatusAction.bind(null, a.id, a.status, "NO_SHOW", version, back)}
                     trigger={t("change.noShow")}
                     title={t("change.noShowTitle", { name: a.patient.fullName })}
                     description={t("change.noShowBody")}
@@ -278,7 +286,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                     {t("change.noShow")}
                   </Button>
                 )}
-                {canCancel(a.status) && <CancelForm action={cancelAppointmentAction.bind(null, a.id)} version={version} />}
+                {canCancel(a.status) && <CancelForm action={cancelAppointmentAction.bind(null, a.id, back)} version={version} />}
               </div>
               {/* Why some options are greyed out right now. */}
               {(!canEdit(a.status) || !noShow) && (
@@ -316,14 +324,14 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                     </Badge>
                   );
                 })()}
-                <Link href={`/invoices/${invoice.id}`} className={buttonVariants({ variant: "outline", className: "ml-auto" })}>
+                <Link href={withFrom(`/invoices/${invoice.id}`, from)} className={buttonVariants({ variant: "outline", className: "ml-auto" })}>
                   {t("invoice.open")}
                 </Link>
               </div>
             ) : a.status === "ARRIVED" || a.status === "IN_TREATMENT" || a.status === "COMPLETED" ? (
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 <span className="text-muted-foreground">{t("invoice.none")}</span>
-                <Link href={`/invoices/new?appointment=${a.id}`} className={buttonVariants({ className: "ml-auto" })}>
+                <Link href={withFrom(`/invoices/new?appointment=${a.id}`, from)} className={buttonVariants({ className: "ml-auto" })}>
                   {t("invoice.create")}
                 </Link>
               </div>

@@ -18,6 +18,7 @@ import { patientLabel } from "@/lib/patients/format";
 import { ageInYears, clinicDateAndMinute, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
 import { BackLink } from "@/components/back-link";
+import { readFrom } from "@/lib/back";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +34,10 @@ export const instant = false;
 export default async function PatientPage({ params, searchParams }: PageProps<"/patients/[id]">) {
   const staff = await getStaff();
   const { id } = await params;
-  const { saved } = await searchParams;
+  const { saved, from: fromParam } = await searchParams;
+  // Opened from the Today screen? Then "back" and Done lead there.
+  const from = readFrom(fromParam);
+  const tBack = await getTranslations("back");
   const patient = await getPatient(id);
   if (!patient) notFound();
 
@@ -88,7 +92,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
     <>
       <StaffHeader staff={staff} />
       <main className="flex flex-col gap-4 p-4">
-        <BackLink href="/patients" label={t("backToList")} />
+        {from ? <BackLink href="/" label={tBack("today")} /> : <BackLink href="/patients" label={t("backToList")} />}
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <p className="font-mono text-xs text-muted-foreground">
@@ -127,7 +131,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                 destructive
               />
             )}
-            <Link href="/patients" className={buttonVariants()}>
+            <Link href={from ? "/" : "/patients"} className={buttonVariants()}>
               {t("done")}
             </Link>
           </div>

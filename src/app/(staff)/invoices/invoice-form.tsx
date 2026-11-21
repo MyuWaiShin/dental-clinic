@@ -35,6 +35,8 @@ type Props = {
   version?: string;
   cancelHref: string;
   submitLabel: string;
+  /** Opened from the Today screen: passed on so "back" still leads there after saving */
+  from?: string;
 };
 
 export function InvoiceForm(props: Props) {
@@ -52,6 +54,7 @@ function Fields({
   version,
   cancelHref,
   submitLabel,
+  from,
   state,
   formAction,
   pending,
@@ -114,6 +117,7 @@ function Fields({
   return (
     <form action={formAction} noValidate className="flex max-w-3xl flex-col gap-5">
       {version && <input type="hidden" name="version" value={version} />}
+      {from && <input type="hidden" name="from" value={from} />}
 
       {state.formError && (
         <Alert variant="destructive">

@@ -536,7 +536,8 @@
     "calendar": "Calendar",
     "appointment": "Appointment",
     "invoice": "Invoice",
-    "admin": "Admin"
+    "admin": "Admin",
+    "today": "Today"
   },
   "appointmentStatus": {
     "BOOKED": "Booked",

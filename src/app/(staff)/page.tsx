@@ -231,7 +231,7 @@ async function Row({ a, nowMinute, today }: { a: TodayAppointment; nowMinute: nu
         <span className="w-24 font-medium tabular-nums">{formatInterval(a.start, a.end)}</span>
         <span className="flex items-center gap-2">
           <span className="font-mono text-xs text-muted-foreground">{patientLabel(a.patient.patientNumber)}</span>
-          <Link href={`/patients/${a.patient.id}`} className={cn("font-medium underline-offset-4 hover:underline", a.status === "NO_SHOW" && "line-through")}>
+          <Link href={`/patients/${a.patient.id}?from=today`} className={cn("font-medium underline-offset-4 hover:underline", a.status === "NO_SHOW" && "line-through")}>
             {a.patient.fullName}
           </Link>
         </span>
@@ -264,17 +264,17 @@ async function Row({ a, nowMinute, today }: { a: TodayAppointment; nowMinute: nu
           )}
           {/* Finished: the invoice, or a reminder to make one. */}
           {a.status === "COMPLETED" && !a.invoice && (
-            <Link href={`/invoices/new?appointment=${a.id}`} className={buttonVariants({ size: "sm" })}>
+            <Link href={`/invoices/new?appointment=${a.id}&from=today`} className={buttonVariants({ size: "sm" })}>
               {t("createInvoice")}
             </Link>
           )}
           {a.invoice && invoiceBalance && invoiceBalance.due > 0 && (
-            <Link href={`/invoices/${a.invoice.id}`} className={buttonVariants({ size: "sm", variant: "outline" })}>
+            <Link href={`/invoices/${a.invoice.id}?from=today`} className={buttonVariants({ size: "sm", variant: "outline" })}>
               {t("takePayment", { amount: formatKyat(invoiceBalance.due) })}
             </Link>
           )}
           {a.invoice && invoiceBalance && invoiceBalance.due <= 0 && <Badge>{t("paid")}</Badge>}
-          <Link href={`/calendar/appointments/${a.id}`} className={buttonVariants({ size: "sm", variant: "ghost" })}>
+          <Link href={`/calendar/appointments/${a.id}?from=today`} className={buttonVariants({ size: "sm", variant: "ghost" })}>
             {t("open")}
           </Link>
         </span>
@@ -289,7 +289,7 @@ async function Row({ a, nowMinute, today }: { a: TodayAppointment; nowMinute: nu
             </span>
           ))}
           {a.owedBefore > 0 && (
-            <Link href={`/patients/${a.patient.id}`} className="rounded-md bg-muted px-2 py-0.5 text-xs underline-offset-4 hover:underline">
+            <Link href={`/patients/${a.patient.id}?from=today`} className="rounded-md bg-muted px-2 py-0.5 text-xs underline-offset-4 hover:underline">
               💰 {t("owedBefore", { amount: formatKyat(a.owedBefore) })}
             </Link>
           )}
