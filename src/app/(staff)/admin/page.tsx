@@ -19,6 +19,9 @@ export default async function AdminPage() {
       <main className="flex flex-col gap-2 p-4">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
                 <div className="flex flex-wrap gap-2">
+          <Link href="/admin/clinic" className={buttonVariants({ variant: "outline" })}>
+            {t("clinicDetails")}
+          </Link>
           <Link href="/dentists" className={buttonVariants({ variant: "outline" })}>
             {t("manageDentists")}
           </Link>

@@ -22,6 +22,7 @@ import { ageInYears, formatCalendarDate, formatMoment } from "@/lib/dates";
 import { readPatientSort } from "@/lib/patients/sort";
 import { ListOptions } from "./list-options";
 import { BookedWeek } from "./booked-week";
+import { OwesMoney } from "./owes-money";
 import { cn } from "@/lib/utils";
 
 /** The date part (DD/MM/YYYY, Myanmar time) of a moment. */
@@ -38,7 +39,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
   const t = await getTranslations("patients");
   const params = await searchParams;
   // Two tabs: All patients (the list) and Booked this week.
-  const view = params.view === "week" ? "week" : "list";
+  const view = params.view === "week" ? "week" : params.view === "outstanding" ? "outstanding" : "list";
 
   const header = (
     <>
@@ -53,6 +54,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
           [
             ["list", "/patients", t("tabAll")],
             ["week", "/patients?view=week", t("tabWeek")],
+            ["outstanding", "/patients?view=outstanding", t("tabOutstanding")],
           ] as const
         ).map(([key, href, label]) => (
           <Link
@@ -70,6 +72,18 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
       </nav>
     </>
   );
+
+  if (view === "outstanding") {
+    return (
+      <>
+        <StaffHeader staff={staff} />
+        <main className="flex flex-col gap-4 p-4">
+          {header}
+          <OwesMoney />
+        </main>
+      </>
+    );
+  }
 
   if (view === "week") {
     return (

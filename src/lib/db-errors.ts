@@ -5,6 +5,8 @@
 //   23514 = a check rule was broken (bad value)
 export const PG_UNIQUE = "23505";
 export const PG_OVERLAP = "23P01";
+/** A check rule was broken, e.g. "paid more than the invoice total". */
+export const PG_CHECK = "23514";
 
 /**
  * The name of the database rule that refused a change, when PostgreSQL gives

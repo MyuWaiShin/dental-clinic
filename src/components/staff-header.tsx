@@ -11,7 +11,7 @@ export async function StaffHeader({ staff }: { staff: Staff }) {
   const tRoles = await getTranslations("roles");
 
   return (
-    <header className="flex flex-wrap items-center gap-4 border-b px-4 py-3">
+    <header className="flex flex-wrap items-center gap-4 border-b px-4 py-3 print:hidden">
       <NavLinks
         label={t("menu")}
         items={[

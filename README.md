@@ -14,9 +14,10 @@ The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 | **Patients** | Search, sort (incl. last visit / next appointment), medical alerts, duplicate warning, visit history, **Booked this week** with call links |
 | **Dentists** | Week view of working hours, weekly hours with start and end dates, leave and extra shifts, warnings when appointments are affected |
 | **Booking types** | Length, fixed price or price range, colour, which dentists can do it; price history |
-| **Admin** | Restore deleted patients, dentists and booking types |
+| **Invoices and payments** | One invoice per visit (items from booking types, X-ray, medication or typed in; discount by amount or %); payments by cash, KBZPay, WavePay, AYA Pay, CB Pay, card, bank transfer or other, in full or in part; reversals with a reason (payments are never changed or deleted); printable receipts; each patient's balance and an **Outstanding balances** list |
+| **Admin** | Clinic details for receipts (name, address, phone, opening hours, message); restore deleted patients, dentists and booking types |
 
-Still to come (see PLAN.md): invoices and payments (Step 6), the Today screen and daily summary (Step 7), Burmese (Step 8), going online (Step 9).
+Still to come (see PLAN.md): the Today screen and daily summary (Step 7), Burmese (Step 8), going online (Step 9).
 
 ## Built with
 
@@ -54,7 +55,7 @@ the database is missing a change: run `npx prisma migrate deploy`. If it shows
 
 - Every input is checked; double bookings are blocked by the database itself.
 - Nothing is ever erased: "deleting" hides a record (`archived_at`) and the admin can restore it.
-- Payments are never edited or deleted; mistakes are fixed with reversal entries.
+- Payments are never edited or deleted; mistakes are fixed with reversal entries. An invoice is never paid more than its total, and its total always equals its items minus the discount (both checked by the database).
 - Money is stored as whole Kyat (MMK). Dates are shown as DD/MM/YYYY, in Myanmar time (Asia/Yangon),
   whatever time zone the computer is in (Myanmar is always UTC+06:30).
 - Appointments are never deleted: they are cancelled (with a reason) or marked no-show.

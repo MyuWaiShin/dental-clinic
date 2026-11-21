@@ -23,6 +23,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cancelAppointmentAction, changeStatusAction } from "../../actions";
 import { CancelForm } from "./cancel-form";
+import { getInvoiceForAppointment } from "@/lib/invoices/queries";
+import { invoiceLabel } from "@/lib/invoices/totals";
+import { formatKyat } from "@/lib/money";
+import { balanceOf } from "@/lib/payments/payments";
 import { ConfirmAction } from "@/components/confirm-action";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +46,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
   const query = await searchParams;
   const a = await getAppointment(id);
   if (!a) notFound();
-  const history = await getAppointmentHistory(a.id);
+  const [history, invoice] = await Promise.all([getAppointmentHistory(a.id), getInvoiceForAppointment(a.id)]);
 
   const t = await getTranslations("appointment");
   const tTypes = await getTranslations("bookingTypes");
@@ -51,6 +55,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
   const tDay = await getTranslations("weekday");
   const tBack = await getTranslations("back");
   const tCommon = await getTranslations("common");
+  const tPay = await getTranslations("payments");
 
   const { date } = clinicDateAndMinute(a.startsAt);
   const { start, end } = minutesOf(a);
@@ -291,6 +296,42 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
             </CardContent>
           </Card>
         )}
+
+        {/* Box 3: the invoice for this visit (once the patient has arrived). */}
+        <Card className="max-w-2xl">
+          <CardHeader>
+            <CardTitle>{t("invoice.title")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {invoice ? (
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <span className="font-mono text-xs text-muted-foreground">{invoiceLabel(invoice.invoiceNumber)}</span>
+                <span>{t("invoice.total", { amount: formatKyat(invoice.total) })}</span>
+                {(() => {
+                  const b = balanceOf(invoice.total, invoice.payments);
+                  return (
+                    <Badge variant={b.status === "PAID" ? "default" : "outline"}>
+                      {tPay(`status.${b.status}`)}
+                      {b.status === "PART_PAID" && ` · ${tPay("dueShort", { amount: formatKyat(b.due) })}`}
+                    </Badge>
+                  );
+                })()}
+                <Link href={`/invoices/${invoice.id}`} className={buttonVariants({ variant: "outline", className: "ml-auto" })}>
+                  {t("invoice.open")}
+                </Link>
+              </div>
+            ) : a.status === "ARRIVED" || a.status === "IN_TREATMENT" || a.status === "COMPLETED" ? (
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <span className="text-muted-foreground">{t("invoice.none")}</span>
+                <Link href={`/invoices/new?appointment=${a.id}`} className={buttonVariants({ className: "ml-auto" })}>
+                  {t("invoice.create")}
+                </Link>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("invoice.notYet")}</p>
+            )}
+          </CardContent>
+        </Card>
 
         {a.outsideHours && <p className="max-w-2xl text-sm text-muted-foreground">{t("outsideHoursNote")}</p>}
 

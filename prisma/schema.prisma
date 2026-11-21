@@ -57,6 +57,8 @@ model Patient {
   updatedById           String         @map("updated_by_id")
   medicalAlerts         MedicalAlert[]
   appointments          Appointment[]
+  invoices              Invoice[]
+  payments              Payment[]
 
   @@index([phone])
   @@index([archivedAt, fullName])
@@ -167,6 +169,7 @@ model BookingType {
   updatedById     String               @map("updated_by_id")
   dentists        BookingTypeDentist[]
   appointments    Appointment[]
+  invoiceItems    InvoiceItem[]
 
   @@index([archivedAt, name])
   @@map("booking_types")
@@ -260,6 +263,7 @@ model Appointment {
   dentist         Dentist           @relation(fields: [dentistId], references: [id], onDelete: Restrict)
   bookingTypeId   String            @map("booking_type_id") @db.Uuid
   bookingType     BookingType       @relation(fields: [bookingTypeId], references: [id], onDelete: Restrict)
+  invoice         Invoice?
   /// Exact start and end moments (shown in Myanmar time)
   startsAt        DateTime          @map("starts_at") @db.Timestamptz(3)
   endsAt          DateTime          @map("ends_at") @db.Timestamptz(3)
@@ -285,4 +289,136 @@ model Appointment {
   @@index([dentistId, startsAt])
   @@index([patientId, startsAt])
   @@map("appointments")
+}
+
+/// What a visit costs: one invoice per appointment, made of line items, with
+/// an optional discount on the whole invoice. Amounts are whole Kyat (MMK).
+/// subtotal / discountAmount / total are kept up to date with the items in
+/// the same transaction; the database checks they always add up.
+/// Invoices are never deleted.
+model Invoice {
+  id              String        @id @default(uuid()) @db.Uuid
+  /// Short number shown to staff, e.g. INV-000012
+  invoiceNumber   Int           @unique @default(autoincrement()) @map("invoice_number")
+  patientId       String        @map("patient_id") @db.Uuid
+  patient         Patient       @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  /// The visit this invoice is for (at most one invoice per appointment)
+  appointmentId   String?       @unique @map("appointment_id") @db.Uuid
+  appointment     Appointment?  @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  /// Sum of the items (not counting removed ones)
+  subtotal        Int           @default(0)
+  /// Discount as a percentage (1-100), when given that way
+  discountPercent Int?          @map("discount_percent")
+  /// The discount in Kyat (worked out from the percentage, or typed in)
+  discountAmount  Int           @default(0) @map("discount_amount")
+  discountReason  String?       @map("discount_reason")
+  /// subtotal - discountAmount
+  total           Int           @default(0)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById     String        @map("created_by_id")
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedById     String        @map("updated_by_id")
+  items           InvoiceItem[]
+  payments        Payment[]
+
+  @@index([patientId])
+  @@map("invoices")
+}
+
+/// One line on an invoice, e.g. "Scaling 1 × 25,000". Removing a line keeps
+/// the row (archived_at), so the history shows what was there.
+model InvoiceItem {
+  id            String       @id @default(uuid()) @db.Uuid
+  invoiceId     String       @map("invoice_id") @db.Uuid
+  invoice       Invoice      @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  /// The booking type it came from, if any (free-text lines have none)
+  bookingTypeId String?      @map("booking_type_id") @db.Uuid
+  bookingType   BookingType? @relation(fields: [bookingTypeId], references: [id], onDelete: Restrict)
+  description   String
+  quantity      Int
+  unitPrice     Int          @map("unit_price")
+  /// quantity × unitPrice
+  amount        Int
+  /// Order on the invoice
+  position      Int
+  archivedAt    DateTime?    @map("archived_at") @db.Timestamptz(3)
+  archivedById  String?      @map("archived_by_id")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById   String       @map("created_by_id")
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+/// How a payment was made.
+enum PaymentMethod {
+  CASH
+  KBZPAY
+  WAVEPAY
+  AYAPAY
+  CBPAY
+  CARD
+  BANK_TRANSFER
+  OTHER
+}
+
+/// A payment, or the reversal of one.
+enum PaymentKind {
+  /// Money received (amount > 0)
+  PAYMENT
+  /// Undoes one payment exactly (amount = minus that payment), with a reason
+  REVERSAL
+}
+
+/// Money received for an invoice. Payments are NEVER changed or deleted (the
+/// database refuses): a mistake is fixed by adding a REVERSAL that cancels
+/// one payment exactly. What's paid on an invoice (the sum of its rows) is
+/// never more than the invoice total.
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  /// Receipt number shown to staff and patients, e.g. R-000012
+  receiptNumber Int           @unique @default(autoincrement()) @map("receipt_number")
+  invoiceId     String        @map("invoice_id") @db.Uuid
+  invoice       Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  /// The invoice's patient (kept here too, for balances per patient)
+  patientId     String        @map("patient_id") @db.Uuid
+  patient       Patient       @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  kind          PaymentKind
+  method        PaymentMethod
+  /// Whole Kyat: positive for a payment, negative for a reversal
+  amount        Int
+  /// REVERSAL: the payment it cancels (each payment can be reversed once)
+  reversesId    String?       @unique @map("reverses_id") @db.Uuid
+  reverses      Payment?      @relation("Reversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy    Payment?      @relation("Reversal")
+  /// REVERSAL: why (required)
+  reason        String?
+  /// Optional, e.g. a transfer reference
+  note          String?
+  receivedAt    DateTime      @default(now()) @map("received_at") @db.Timestamptz(3)
+  createdById   String        @map("created_by_id")
+  /// Who took the payment, as shown on the receipt
+  createdByName String        @map("created_by_name")
+
+  @@index([invoiceId])
+  @@index([patientId])
+  @@index([receivedAt])
+  @@map("payments")
+}
+
+/// The clinic's own details, shown on receipts. Exactly one row (id = 1),
+/// changed by the admin under Admin → Clinic details.
+model ClinicSettings {
+  id            Int      @id @default(1)
+  name          String
+  address       String?
+  phone         String?
+  /// The line at the bottom of receipts, e.g. "Thank you"
+  /// Opening times, printed at the bottom of receipts, e.g. "Mon–Sat 9:00–18:00"
+  openingHours  String?  @map("opening_hours")
+  receiptFooter String?  @map("receipt_footer")
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedById   String   @map("updated_by_id")
+
+  @@map("clinic_settings")
 }

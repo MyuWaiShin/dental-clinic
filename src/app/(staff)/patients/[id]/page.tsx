@@ -9,9 +9,13 @@ import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { getPatient, getPatientHistory } from "@/lib/patients/queries";
 import { getPatientAppointments } from "@/lib/appointments/queries";
+import { getPatientInvoices } from "@/lib/invoices/queries";
+import { invoiceLabel } from "@/lib/invoices/totals";
+import { balanceOf } from "@/lib/payments/payments";
+import { formatKyat } from "@/lib/money";
 import { formatInterval } from "@/lib/dentists/format";
 import { patientLabel } from "@/lib/patients/format";
-import { ageInYears, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
+import { ageInYears, clinicDateAndMinute, formatCalendarDate, formatMoment, todayInClinic } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
 import { BackLink } from "@/components/back-link";
 import { ConfirmAction } from "@/components/confirm-action";
@@ -33,7 +37,13 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   const patient = await getPatient(id);
   if (!patient) notFound();
 
-  const [history, visits] = await Promise.all([getPatientHistory(patient.id), getPatientAppointments(patient.id)]);
+  const [history, visits, invoices] = await Promise.all([
+    getPatientHistory(patient.id),
+    getPatientAppointments(patient.id),
+    getPatientInvoices(patient.id),
+  ]);
+  const invoiceRows = invoices.map((inv) => ({ ...inv, ...balanceOf(inv.total, inv.payments) }));
+  const totalRemaining = invoiceRows.reduce((sum, r) => sum + Math.max(r.due, 0), 0);
   // Coming up: today or later, and not finished, cancelled or a no-show; soonest first.
   const today = todayInClinic();
   const isUpcoming = (v: (typeof visits)[number]) =>
@@ -47,6 +57,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   const tGender = await getTranslations("gender");
   const tCommon = await getTranslations("common");
   const tStatus = await getTranslations("appointmentStatus");
+  const tPay = await getTranslations("payments");
 
   const deleted = patient.archivedAt !== null;
   const alerts = patient.medicalAlerts;
@@ -240,7 +251,46 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
                 ),
               )
             )}
-            <p className="text-xs text-muted-foreground">{t("balanceLater")}</p>
+          </CardContent>
+        </Card>
+
+        {/* Invoices and what remains to be paid. */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex flex-wrap items-center gap-3">
+              {t("invoicesTitle")}
+              {totalRemaining > 0 ? (
+                <Badge variant="outline">{t("totalRemaining", { amount: formatKyat(totalRemaining) })}</Badge>
+              ) : (
+                invoiceRows.length > 0 && <Badge>{t("allPaid")}</Badge>
+              )}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {invoiceRows.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("invoicesNone")}</p>
+            ) : (
+              <ul className="flex flex-col divide-y rounded-lg border">
+                {invoiceRows.map((r) => (
+                  <li key={r.id}>
+                    <Link
+                      href={`/invoices/${r.id}`}
+                      className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 text-sm hover:bg-muted"
+                    >
+                      <span className="font-mono text-xs text-muted-foreground">{invoiceLabel(r.invoiceNumber)}</span>
+                      <span className="tabular-nums">
+                        {formatCalendarDate(r.appointment ? clinicDateAndMinute(r.appointment.startsAt).date : clinicDateAndMinute(r.createdAt).date)}
+                      </span>
+                      <span className="tabular-nums">{t("invoiceLine", { total: formatKyat(r.total), paid: formatKyat(r.paid) })}</span>
+                      <Badge variant={r.status === "PAID" ? "default" : "outline"} className="ml-auto">
+                        {tPay(`status.${r.status}`)}
+                        {r.status !== "PAID" && ` · ${tPay("dueShort", { amount: formatKyat(r.due) })}`}
+                      </Badge>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
 

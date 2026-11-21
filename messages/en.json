@@ -70,7 +70,8 @@
     "deletedBookingTypes": "Deleted booking types",
     "deletedBookingTypesIntro": "Booking types deleted by the admin. Restore one if it was deleted by mistake.",
     "deletedBookingTypesNone": "No deleted booking types.",
-    "restoreBookingTypeNameTaken": "This booking type can't be restored: another booking type now has the same name. Rename one of them first."
+    "restoreBookingTypeNameTaken": "This booking type can't be restored: another booking type now has the same name. Rename one of them first.",
+    "clinicDetails": "Clinic details"
   },
   "noAccess": {
     "title": "No access",
@@ -144,7 +145,8 @@
     "tabAll": "All patients",
     "tabWeek": "Booked this week",
     "lastVisit": "Last visit",
-    "nextVisit": "Next appointment"
+    "nextVisit": "Next appointment",
+    "tabOutstanding": "Outstanding balances"
   },
   "patientForm": {
     "newTitle": "New patient",
@@ -227,7 +229,11 @@
       "upcoming": "Coming up",
       "past": "Past and cancelled"
     },
-    "balanceLater": "Payments and the balance arrive in Step 6."
+    "invoicesTitle": "Invoices",
+    "invoicesNone": "No invoices yet.",
+    "totalRemaining": "{amount} MMK remaining",
+    "allPaid": "All paid",
+    "invoiceLine": "Total {total} · paid {paid} MMK"
   },
   "colors": {
     "blue": "Blue",
@@ -533,7 +539,9 @@
     "dentists": "All dentists",
     "bookingTypes": "All booking types",
     "calendar": "Calendar",
-    "appointment": "Appointment"
+    "appointment": "Appointment",
+    "invoice": "Invoice",
+    "admin": "Admin"
   },
   "appointmentStatus": {
     "BOOKED": "Booked",
@@ -701,6 +709,14 @@
       "whyArrivedReschedule": "Reschedule: the patient has arrived. To reschedule, first use “↩ Undo last step” above.",
       "whyArrivedNoShow": "No-show: the patient has arrived, so this isn't a no-show.",
       "whyFutureNoShow": "No-show: can be marked on the day of the appointment."
+    },
+    "invoice": {
+      "title": "Invoice",
+      "total": "Total {amount} MMK",
+      "open": "Open invoice",
+      "none": "No invoice yet for this visit.",
+      "create": "Create invoice",
+      "notYet": "An invoice can be created once the patient has arrived."
     }
   },
   "alertRows": {
@@ -730,5 +746,221 @@
     "today": "today",
     "hasAlerts": "This patient has medical alerts",
     "call": "Call {name} on {phone}"
+  },
+  "invoice": {
+    "newTitle": "New invoice",
+    "editTitle": "Change invoice {number}",
+    "visit": "Visit {date} with {dentist}",
+    "edit": "Edit items",
+    "savedCreated": "Invoice created. Check the items and total below.",
+    "savedEdited": "Changes saved.",
+    "items": "Items",
+    "description": "Item",
+    "quantity": "Qty",
+    "unitPrice": "Price",
+    "amount": "Amount",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "historyTitle": "History",
+    "history": {
+      "created": "Invoice created",
+      "items": "Items: {before} → {after}",
+      "discount": "Discount: {before} → {after} MMK",
+      "total": "Total: {before} → {after} MMK",
+      "changed": "Changed"
+    }
+  },
+  "invoiceForm": {
+    "create": "Create invoice",
+    "save": "Save changes",
+    "fixErrors": "Please correct the highlighted items.",
+    "openExisting": "Open that invoice",
+    "description": "Item",
+    "descriptionPlaceholder": "e.g. X-ray",
+    "quantity": "Qty",
+    "unitPrice": "Price (MMK)",
+    "amount": "Amount",
+    "typePrice": "Type the price",
+    "removeLine": "Remove this item",
+    "usualPrice": "Usual price: {price}",
+    "rangeOk": "This price is outside the usual range. I've checked it.",
+    "addItem": "Add item",
+    "addOther": "Something else (type it in)",
+    "discount": "Discount",
+    "discountKind": {
+      "none": "No discount",
+      "amount": "Amount (MMK)",
+      "percent": "Percentage (%)"
+    },
+    "discountValue": "Discount",
+    "discountReason": "Reason for the discount (optional)",
+    "discountReasonPlaceholder": "Reason (optional), e.g. Regular patient",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "formErrors": {
+      "saveFailed": "The invoice could not be saved. Check the internet connection and try again.",
+      "notFound": "This invoice or appointment no longer exists.",
+      "notAllowed": "An invoice can only be created once the patient has arrived.",
+      "alreadyInvoiced": "This visit already has an invoice (someone may have just made it).",
+      "changedElsewhere": "Someone else changed this invoice while you were editing. Reload the page to see their changes, then make yours again.",
+      "belowPaid": "The new total would be less than what's already been paid. Reverse a payment first, or keep the total at least as much as what's been paid."
+    },
+    "addTreatments": "Treatments",
+    "addExtras": "Other items",
+    "extras": {
+      "xray": "X-ray",
+      "medication": "Medication"
+    }
+  },
+  "invoiceErrors": {
+    "required": "This is required.",
+    "tooLong": "This is too long.",
+    "invalidChoice": "Choose one of the options.",
+    "priceInvalid": "Enter the price in whole Kyat, using numbers only, for example 25000 or 25,000.",
+    "priceTooHigh": "This is more than 100,000,000 Kyat. Check the number of zeros.",
+    "quantityInvalid": "The quantity must be a whole number from 1 to 99.",
+    "priceOutsideRange": "This price is outside the treatment's usual range. Check it, then tick “I've checked it”.",
+    "noItems": "Add at least one item.",
+    "tooManyItems": "An invoice can have at most 30 items.",
+    "discountTooBig": "The discount can't be more than the subtotal.",
+    "percentInvalid": "The percentage must be a whole number from 1 to 100.",
+    "reasonRequired": "Write the reason for the discount.",
+    "totalTooBig": "The total is too large. Check the prices and quantities."
+  },
+  "paymentMethod": {
+    "CASH": "Cash",
+    "KBZPAY": "KBZPay",
+    "WAVEPAY": "WavePay",
+    "AYAPAY": "AYA Pay",
+    "CBPAY": "CB Pay",
+    "CARD": "Card",
+    "BANK_TRANSFER": "Bank transfer",
+    "OTHER": "Other"
+  },
+  "payments": {
+    "title": "Payments",
+    "status": {
+      "UNPAID": "Unpaid",
+      "PART_PAID": "Part paid",
+      "PAID": "Paid"
+    },
+    "paid": "Total paid",
+    "due": "Remaining",
+    "dueShort": "{amount} MMK remaining",
+    "nothingOwed": "Nothing remaining on this invoice.",
+    "by": "by {name}",
+    "record": "Record payment",
+    "recordButton": "Record payment",
+    "amount": "Amount",
+    "amountHint": "Remaining: {due} MMK. Lower it for a part payment.",
+    "method": "How was it paid?",
+    "chooseMethod": "Choose how it was paid.",
+    "note": "Note",
+    "optional": "optional",
+    "notePlaceholder": "e.g. transfer reference",
+    "reverse": "Reverse",
+    "reverseLabel": "Reverse payment {receipt}",
+    "reverseNote": "Reversing adds a matching minus entry. The payment stays in the records, crossed through.",
+    "reverseReason": "Why is it reversed? e.g. recorded twice",
+    "reverseConfirm": "Reverse payment",
+    "reversedLine": "Reversed ({receipt}) {when} by {name}: {reason}",
+    "formErrors": {
+      "saveFailed": "The payment could not be saved. Check the internet connection and try again.",
+      "overpaid": "This would be more than what's remaining (someone may have just taken a payment). The page shows the latest; check the amount.",
+      "notFound": "This invoice no longer exists."
+    },
+    "reverseErrors": {
+      "required": "Write why the payment is reversed.",
+      "tooLong": "Please keep the reason under 300 characters.",
+      "alreadyReversed": "This payment has already been reversed.",
+      "notFound": "This payment no longer exists.",
+      "saveFailed": "It could not be reversed. Check the internet connection and try again."
+    },
+    "receipt": "Receipt",
+    "recorded": "Payment {receipt} recorded.",
+    "printReceipt": "Print receipt"
+  },
+  "paymentErrors": {
+    "required": "This is required.",
+    "priceInvalid": "Enter the amount in whole Kyat, using numbers only, for example 25000 or 25,000.",
+    "priceTooHigh": "This is more than 100,000,000 Kyat. Check the number of zeros.",
+    "amountZero": "The amount must be more than 0.",
+    "moreThanDue": "This is more than what's remaining.",
+    "invalidChoice": "Choose one of the options.",
+    "tooLong": "This is too long."
+  },
+  "owesMoney": {
+    "intro": "Patients with an outstanding balance on their invoices, largest first.",
+    "none": "No outstanding balances. All invoices are paid.",
+    "patient": "Patient",
+    "phone": "Phone",
+    "remaining": "Outstanding",
+    "invoices": "Open invoices",
+    "oldest": "Oldest open invoice",
+    "total": "Total outstanding: {amount} MMK from {count, plural, one {# patient} other {# patients}}",
+    "deleted": "deleted",
+    "call": "Call {name} on {phone}"
+  },
+  "receipt": {
+    "title": "Receipt",
+    "reversalTitle": "Reversal",
+    "print": "Print",
+    "date": "Date",
+    "patient": "Patient",
+    "invoice": "Invoice no.",
+    "reverses": "Reverses",
+    "item": "Item",
+    "qty": "Qty",
+    "amount": "Amount (MMK)",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "thisPayment": "This payment",
+    "reversed": "Reversed",
+    "method": "Paid by",
+    "paidSoFar": "Total paid",
+    "remaining": "Remaining",
+    "note": "Note: {note}",
+    "reversedBanner": "REVERSED ({receipt}) on {when}: {reason}",
+    "phone": "Tel: {phone}",
+    "visitDate": "Visit date",
+    "dentist": "Dentist",
+    "openingHours": "Opening hours: {hours}"
+  },
+  "clinic": {
+    "title": "Clinic details",
+    "intro": "Shown at the top and bottom of every receipt. Changes apply straight away, also to receipts printed again later.",
+    "saved": "Saved. Receipts now show these details.",
+    "required": "required",
+    "name": "Clinic name",
+    "nameHint": "As it should appear at the top of receipts.",
+    "address": "Address",
+    "addressHint": "Optional. Press Enter for a new line.",
+    "phone": "Phone",
+    "phoneHint": "Optional. Any clinic number, e.g. 01 234 567 or 09 123 456 789; several separated by commas.",
+    "receiptFooter": "Receipt message",
+    "receiptFooterHint": "Optional. The last line of receipts, e.g. “Thank you”.",
+    "historyTitle": "History",
+    "historyEmpty": "No changes recorded yet.",
+    "historyChanged": "Changed: {what}",
+    "field": {
+      "name": "name",
+      "address": "address",
+      "phone": "phone",
+      "receiptFooter": "receipt message",
+      "openingHours": "opening hours"
+    },
+    "formErrors": {
+      "saveFailed": "The details could not be saved. Check the internet connection and try again.",
+      "changedElsewhere": "Someone else changed the clinic details while you were editing. Reload the page to see their changes, then make yours again."
+    },
+    "openingHours": "Opening hours",
+    "openingHoursHint": "Optional. Printed at the bottom of receipts, e.g. Mon–Sat 9:00–18:00, Sun closed."
+  },
+  "clinicErrors": {
+    "required": "This is required.",
+    "tooLong": "This is too long.",
+    "phoneInvalid": "Use only numbers, spaces and + - ( ) , / in the phone number."
   }
 }
