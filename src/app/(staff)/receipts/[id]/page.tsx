@@ -15,7 +15,7 @@ import { formatKyat } from "@/lib/money";
 import { patientLabel } from "@/lib/patients/format";
 import { StaffHeader } from "@/components/staff-header";
 import { buttonVariants } from "@/components/ui/button";
-import { PrintButton } from "./print-button";
+import { PrintButton } from "@/components/print-button";
 
 // Every staff page checks the login on the server before showing anything,
 // so it waits for the server on purpose (no instant navigation).

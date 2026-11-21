@@ -26,7 +26,7 @@ export function PaymentForm({ action, due }: Props) {
       {state.saved && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
           <span>✓ {t("recorded", { receipt: receiptLabel(state.saved.receiptNumber) })}</span>
-          <Link href={`/receipts/${state.saved.id}`} className={buttonVariants({ size: "sm", className: "ml-auto" })}>
+          <Link href={`/receipts/${state.saved.id}`} target="_blank" className={buttonVariants({ size: "sm", className: "ml-auto" })}>
             🧾 {t("printReceipt")}
           </Link>
         </div>

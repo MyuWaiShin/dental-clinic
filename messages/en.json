@@ -21,7 +21,7 @@
     "receptionist": "Receptionist"
   },
   "nav": {
-    "home": "Home",
+    "home": "Today",
     "patients": "Patients",
     "admin": "Admin",
     "signOut": "Sign out",
@@ -46,11 +46,6 @@
       "tooManyAttempts": "Too many attempts. Please wait a minute, then try again.",
       "serverError": "Could not reach the login service. Check the internet connection and try again."
     }
-  },
-  "home": {
-    "title": "Welcome, {name}",
-    "placeholder": "The Today screen will appear here (Step 7).",
-    "goToPatients": "Go to patients"
   },
   "admin": {
     "title": "Admin settings",
@@ -962,5 +957,58 @@
     "required": "This is required.",
     "tooLong": "This is too long.",
     "phoneInvalid": "Use only numbers, spaces and + - ( ) , / in the phone number."
+  },
+  "today": {
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "newAppointment": "New appointment",
+    "newPatient": "New patient",
+    "glance": "Today at a glance",
+    "tiles": {
+      "booked": "Booked (not here yet)",
+      "waiting": "Waiting",
+      "inTreatment": "In treatment",
+      "completed": "Completed",
+      "noShow": "No-show",
+      "received": "Received today"
+    },
+    "appointmentsTitle": "Today's appointments",
+    "nobodyToday": "No dentist is working today and nothing is booked.",
+    "notWorking": "not working today",
+    "count": "{count, plural, =0 {nothing booked} one {# appointment} other {# appointments}}",
+    "noAppointments": "No appointments yet.",
+    "late": "Late {minutes} min",
+    "open": "Open",
+    "createInvoice": "Create invoice",
+    "takePayment": "Take payment ({amount} MMK)",
+    "paid": "Paid",
+    "owedBefore": "Owes {amount} MMK from earlier visits",
+    "noInvoice": "Finished, no invoice yet",
+    "summary": {
+      "title": "Daily summary · {date}",
+      "print": "Print summary",
+      "none": "No payments received today yet.",
+      "method": "Method",
+      "payments": "Payments",
+      "amount": "Amount",
+      "reversals": "Reversals",
+      "net": "Total received today",
+      "cash": "Cash that should be in the drawer: {amount}",
+      "printedAt": "As of {when} · {name}",
+      "pageTitle": "Daily summary",
+      "previousDay": "Previous day",
+      "nextDay": "Next day",
+      "today": "Today",
+      "printTip": "Tip: if printing doesn't work, open this page in Chrome or Edge (a preview window inside another app can't print).",
+      "netDay": "Total received this day",
+      "listTitle": "All payments",
+      "time": "Time",
+      "receipt": "Receipt",
+      "patient": "Patient · invoice",
+      "reversalNote": "reversal: {reason}"
+    }
   }
 }

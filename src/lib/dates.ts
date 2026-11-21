@@ -104,3 +104,8 @@ export function clinicDateAndMinute(moment: Date): { date: Date; minute: number 
     minute: local.getUTCHours() * 60 + local.getUTCMinutes(),
   };
 }
+
+/** Right now in Myanmar: today's clinic date and minutes after midnight. */
+export function nowInClinic(): { date: Date; minute: number } {
+  return clinicDateAndMinute(new Date());
+}

@@ -167,7 +167,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                         <span className={cn("font-medium tabular-nums", reversal && "line-through")}>{amount(p.amount)}</span>
                         <span className="text-xs">{tPay("by", { name: p.createdByName })}</span>
                         {p.note && <span className="text-xs">· {p.note}</span>}
-                        <Link href={`/receipts/${p.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                        <Link href={`/receipts/${p.id}`} target="_blank" className={buttonVariants({ variant: "outline", size: "sm" })}>
                           🧾 {tPay("receipt")}
                         </Link>
                         {!reversal && (

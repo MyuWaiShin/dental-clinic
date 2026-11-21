@@ -9,6 +9,7 @@ The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 
 | Area | What staff can do |
 |---|---|
+| **Today** (home page) | Today's appointments per dentist with one-click check-in, late patients highlighted, medical alerts and unpaid balances flagged, finished visits without an invoice flagged; the **daily summary** of money received by method (printable, any day) |
 | **Calendar** | **Today**: today's appointments, one column per working dentist. **Book appointment**: a week of dentists' hours with how many are booked; open any day to book or view. Book an existing or a new patient on one page; the app suggests a free dentist who does the treatment; **Find next available slot**; drag an appointment to move it. Double bookings are refused by the database |
 | **Appointments** | Visit progress (Arrived → In treatment → Completed, with who and when), reschedule, no-show, cancel with a reason, full history |
 | **Patients** | Search, sort (incl. last visit / next appointment), medical alerts, duplicate warning, visit history, **Booked this week** with call links |
@@ -17,7 +18,7 @@ The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 | **Invoices and payments** | One invoice per visit (items from booking types, X-ray, medication or typed in; discount by amount or %); payments by cash, KBZPay, WavePay, AYA Pay, CB Pay, card, bank transfer or other, in full or in part; reversals with a reason (payments are never changed or deleted); printable receipts; each patient's balance and an **Outstanding balances** list |
 | **Admin** | Clinic details for receipts (name, address, phone, opening hours, message); restore deleted patients, dentists and booking types |
 
-Still to come (see PLAN.md): the Today screen and daily summary (Step 7), Burmese (Step 8), going online (Step 9).
+Still to come (see PLAN.md): Burmese (Step 8), going online with backups (Step 9).
 
 ## Built with
 

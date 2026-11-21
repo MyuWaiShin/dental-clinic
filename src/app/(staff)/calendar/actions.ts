@@ -201,24 +201,20 @@ class ChangedElsewhere extends Error {}
 /**
  * Moves an appointment one step (e.g. Booked → Arrived), or undoes a step.
  * Saved only if the appointment is still in the status shown on screen and
- * nobody changed it meanwhile. Goes back to the appointment's page, with
- * ?error=… if it couldn't be done.
+ * nobody changed it meanwhile. Returns a problem code, or null when saved.
+ * Shared by the appointment page and the Today screen.
  */
-export async function changeStatusAction(id: string, from: Status, to: Status, version: string): Promise<void> {
+async function applyStatusChange(id: string, from: Status, to: Status, version: string): Promise<string | null> {
   const staff = await getStaff();
-  const page = `/calendar/appointments/${id}`;
   const current = await prisma.appointment.findUnique({
     where: { id },
     select: { status: true, startsAt: true, updatedAt: true },
   });
-  if (!current) redirect("/calendar");
+  if (!current) return "notAllowed";
   const { date } = clinicDateAndMinute(current.startsAt);
-  if (current.status !== from || String(version ?? "") !== current.updatedAt.toISOString()) {
-    redirect(`${page}?error=changedElsewhere`);
-  }
-  if (!canChange(from, to, date, todayInClinic())) redirect(`${page}?error=notAllowed`);
+  if (current.status !== from || String(version ?? "") !== current.updatedAt.toISOString()) return "changedElsewhere";
+  if (!canChange(from, to, date, todayInClinic())) return "notAllowed";
 
-  let error: string | null = null;
   try {
     await prisma.$transaction(async (tx) => {
       const { count } = await tx.appointment.updateMany({
@@ -229,16 +225,28 @@ export async function changeStatusAction(id: string, from: Status, to: Status, v
       await writeAudit(tx, staff, "UPDATE", "appointments", id, { status: [from, to] });
     });
   } catch (err) {
-    if (err instanceof ChangedElsewhere) error = "changedElsewhere";
+    if (err instanceof ChangedElsewhere) return "changedElsewhere";
     // Undoing a no-show when the time has been booked by someone else since.
-    else if (pgErrorCode(err) === PG_OVERLAP) error = "slotTaken";
-    else {
-      console.error("Changing status failed:", err);
-      error = "saveFailed";
-    }
+    if (pgErrorCode(err) === PG_OVERLAP) return "slotTaken";
+    console.error("Changing status failed:", err);
+    return "saveFailed";
   }
   revalidatePath("/calendar");
+  revalidatePath("/");
+  return null;
+}
+
+/** On the appointment page: change the status, then show the appointment again. */
+export async function changeStatusAction(id: string, from: Status, to: Status, version: string): Promise<void> {
+  const error = await applyStatusChange(id, from, to, version);
+  const page = `/calendar/appointments/${id}`;
   redirect(error ? `${page}?error=${error}` : page);
+}
+
+/** On the Today screen: change the status, then stay on the Today screen. */
+export async function todayStatusAction(id: string, from: Status, to: Status, version: string): Promise<void> {
+  const error = await applyStatusChange(id, from, to, version);
+  redirect(error ? `/?error=${error}` : "/");
 }
 
 export type CancelState = {
