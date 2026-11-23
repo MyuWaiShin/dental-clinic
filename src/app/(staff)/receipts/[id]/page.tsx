@@ -31,7 +31,9 @@ export default async function ReceiptPage({ params }: PageProps<"/receipts/[id]"
   const tMethod = await getTranslations("paymentMethod");
   const tBack = await getTranslations("back");
   const inv = p.invoice;
-  const mmk = (n: number) => `${formatKyat(n)} MMK`;
+  const tMoney = await getTranslations("bookingTypes");
+  // "25,000 MMK" / "25,000 ကျပ်", from the translation files
+  const mmk = (n: number) => tMoney("amount", { amount: formatKyat(n) });
   // As of this receipt: every payment and reversal up to and including it.
   const paidSoFar = inv.payments.filter((x) => x.receiptNumber <= p.receiptNumber).reduce((s, x) => s + x.amount, 0);
   const remaining = Math.max(inv.total - paidSoFar, 0);

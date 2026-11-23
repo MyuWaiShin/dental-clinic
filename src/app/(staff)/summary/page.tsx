@@ -39,7 +39,9 @@ export default async function SummaryPage({ searchParams }: PageProps<"/summary"
   const [clinic, payments] = await Promise.all([getClinicSettings(), paymentsOn(date)]);
   const summary = summarisePayments(payments);
   const cash = netByMethod(payments).get("CASH") ?? 0;
-  const mmk = (n: number) => `${formatKyat(n)} MMK`;
+  const tMoney = await getTranslations("bookingTypes");
+  // "25,000 MMK" / "25,000 ကျပ်", from the translation files
+  const mmk = (n: number) => tMoney("amount", { amount: formatKyat(n) });
 
   return (
     <>

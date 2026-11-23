@@ -19,6 +19,7 @@ import {
 
 export async function OwesMoney() {
   const t = await getTranslations("owesMoney");
+  const tMoney = await getTranslations("bookingTypes");
   const rows = await listOwing();
   const total = rows.reduce((sum, r) => sum + r.remaining, 0);
 
@@ -58,7 +59,7 @@ export async function OwesMoney() {
                   📞 {r.patient.phone}
                 </a>
               </TableCell>
-              <TableCell className="text-right font-medium tabular-nums">{formatKyat(r.remaining)} MMK</TableCell>
+              <TableCell className="text-right font-medium tabular-nums">{tMoney("amount", { amount: formatKyat(r.remaining) })}</TableCell>
               <TableCell className="text-right tabular-nums">{r.invoices}</TableCell>
               <TableCell className="tabular-nums">{formatCalendarDate(clinicDateAndMinute(r.oldest).date)}</TableCell>
             </TableRow>

@@ -18,7 +18,9 @@ The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 | **Invoices and payments** | One invoice per visit (items from booking types, X-ray, medication or typed in; discount by amount or %); payments by cash, KBZPay, WavePay, AYA Pay, CB Pay, card, bank transfer or other, in full or in part; reversals with a reason (payments are never changed or deleted); printable receipts; each patient's balance and an **Outstanding balances** list |
 | **Admin** | Clinic details for receipts (name, address, phone, opening hours, message); restore deleted patients, dentists and booking types |
 
-Still to come (see PLAN.md): Burmese (Step 8), going online with backups (Step 9).
+Every screen is available in **English and Burmese** (switch at the top; each browser remembers its choice).
+
+Still to come (see PLAN.md): going online with backups (Step 9).
 
 ## Built with
 
@@ -26,7 +28,7 @@ Still to come (see PLAN.md): Burmese (Step 8), going online with backups (Step 9
 - **PostgreSQL** on **Neon**, through **Prisma** (`prisma/schema.prisma`)
 - **Neon Auth** for staff login (admin and receptionist)
 - **Tailwind CSS** and **shadcn/ui** for the interface
-- **next-intl** for translations (`messages/en.json`; Burmese comes later)
+- **next-intl** for translations (`messages/en.json` and `messages/my.json`)
 
 ## Running it on your computer
 
@@ -60,7 +62,7 @@ the database is missing a change: run `npx prisma migrate deploy`. If it shows
 - Money is stored as whole Kyat (MMK). Dates are shown as DD/MM/YYYY, in Myanmar time (Asia/Yangon),
   whatever time zone the computer is in (Myanmar is always UTC+06:30).
 - Appointments are never deleted: they are cancelled (with a reason) or marked no-show.
-- All on-screen text comes from the translation files.
+- All on-screen text comes from the translation files. When adding text, add it to **both** `messages/en.json` and `messages/my.json` (`npm test` fails if Burmese is missing one).
 
 Try database changes on a Neon test branch first: `neon checkout <name> --create`,
 test, then `neon checkout production`. Test branches delete themselves after 7 days.

@@ -1011,5 +1011,10 @@
       "patient": "Patient · invoice",
       "reversalNote": "reversal: {reason}"
     }
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "my": "မြန်မာ"
   }
 }

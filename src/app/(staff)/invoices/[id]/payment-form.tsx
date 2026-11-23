@@ -54,6 +54,7 @@ function Fields({
   const tMethod = useTranslations("paymentMethod");
   const tErr = useTranslations("paymentErrors");
   const tCommon = useTranslations("common");
+  const tMoney = useTranslations("bookingTypes");
   const values = state.values;
   const [method, setMethod] = useState(values?.method ?? "");
   const errors = state.errors ?? {};
@@ -80,7 +81,7 @@ function Fields({
             aria-invalid={errors.amount ? true : undefined}
             className="w-44"
           />
-          <span className="text-sm text-muted-foreground">MMK</span>
+          <span className="text-sm text-muted-foreground">{tMoney("currency")}</span>
           <span className="text-xs text-muted-foreground">{t("amountHint", { due: formatKyat(due) })}</span>
         </div>
         {errors.amount && <p className="text-sm text-destructive">{tErr(errors.amount)}</p>}

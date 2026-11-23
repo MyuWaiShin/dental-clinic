@@ -267,3 +267,12 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
   - [x] **Daily summary**: payments received today by method (count and amount), reversals, total received today, and the cash that should be in the drawer; **Print summary** opens the printable **daily summary page** (`/summary`, any day with `?date=`, previous / next day) in a new tab: clinic name, totals by method, reversals, cash for the drawer, and every payment of the day. Receipts also open in a new tab. (A preview window inside another app can't print; a new tab in Chrome or Edge can.)
   - [x] **Back to Today**: pages opened from the Today screen (patient, appointment, invoice, new invoice) say "← Today" and lead back there, also after saving or changing a status (`?from=today`, passed on from page to page; `src/lib/back.ts`)
   - [x] No database change needed. Tested: 111 automatic tests; the board and the money checked read-only on real data. The screen itself still needs a browser check
+- [ ] Step 8: Burmese translation (built; waiting for a Burmese speaker to check the wording)
+  - [x] **Burmese text** for every screen (`messages/my.json`, all 836 texts). Payment app names (KBZPay, WavePay…) stay as they are; MMK is shown as **ကျပ်**; numbers and dates keep Western digits (25,000 · 05/09/2026)
+  - [x] **Language switch** "English | မြန်မာ" in the top bar and under the sign-in box. Remembered per browser (a `locale` cookie, kept a year), so each computer at the desk can use its own language
+  - [x] **Safety nets**: anything missing in Burmese shows the English text instead of breaking the page (`src/i18n/request.ts`); an automatic test (`src/i18n/messages.test.ts`) checks every English text has a Burmese one, the message syntax is valid, and the placeholders (names, amounts, dates) are the same
+  - [x] **Burmese font** (Noto Sans Myanmar, only downloaded when Burmese is shown) and taller lines for Burmese so the letters aren't cut off; the page's `lang` is set (en / my)
+  - [x] The five places that had "MMK" typed into the code (Today, daily summary, receipt, Outstanding balances, payment form) now take it from the translation files
+  - [ ] A Burmese speaker checks the wording on screen, especially dental and medical words (alerts, treatments) and the receipt
+  - [ ] Browser check of every screen in Burmese (long words fitting in buttons and tables, printing a receipt)
+  - Notes: tested with 116 automatic tests; the sign-in page checked in English, Burmese and with an unknown cookie value (falls back to English). No database change

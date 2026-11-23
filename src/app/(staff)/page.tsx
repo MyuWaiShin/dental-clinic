@@ -52,7 +52,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
   const count = (s: string) => board.appointments.filter((a) => a.status === s).length;
   const greeting = now.minute < 12 * 60 ? "morning" : now.minute < 17 * 60 ? "afternoon" : "evening";
-  const mmk = (n: number) => `${formatKyat(n)} MMK`;
+  const tMoney = await getTranslations("bookingTypes");
+  // "25,000 MMK" / "25,000 ကျပ်", from the translation files
+  const mmk = (n: number) => tMoney("amount", { amount: formatKyat(n) });
 
   const tiles: [string, number | string, string?][] = [
     [t("tiles.booked"), count("BOOKED")],
