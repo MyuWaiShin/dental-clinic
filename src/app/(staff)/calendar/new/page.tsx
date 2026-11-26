@@ -48,13 +48,13 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/c
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <BackLink href={calendarDayHref(date, todayInClinic())} label={tBack("calendar")} />
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         {/* The key starts a fresh form for every new slot clicked (another
             time, dentist or patient), instead of keeping the last one's choices. */}
         {bookingTypes.length === 0 ? (
-          <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("noBookingTypes")}</p>
+          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{t("noBookingTypes")}</p>
         ) : (
           <BookingForm
             key={formKey}

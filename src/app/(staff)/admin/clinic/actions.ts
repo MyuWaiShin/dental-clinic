@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/staff";
 import { prisma } from "@/lib/prisma";
 import { diff, writeAudit } from "@/lib/audit";
+import { checkLogo, MAX_LOGO_BYTES, type LogoError } from "@/lib/clinic/logo";
 import { readClinicForm, validateClinic, type ClinicField, type ClinicFieldError, type ClinicValues } from "@/lib/clinic/validation";
 
 export type ClinicFormState = {
@@ -52,4 +53,47 @@ export async function updateClinicAction(_prev: ClinicFormState, formData: FormD
 
   revalidatePath("/admin/clinic");
   redirect("/admin/clinic?saved=1");
+}
+
+// ---- The logo ----
+
+export type LogoFormState = { error?: LogoError | "saveFailed"; saved?: boolean };
+
+/** Upload a new logo (replaces the old one), recorded in the history. */
+export async function uploadLogoAction(_prev: LogoFormState, formData: FormData): Promise<LogoFormState> {
+  const staff = await requireAdmin();
+  const file = formData.get("logo");
+  if (!(file instanceof File) || file.size === 0) return { error: "logoMissing" };
+  if (file.size > MAX_LOGO_BYTES) return { error: "logoTooBig" };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const check = checkLogo(bytes);
+  if (!check.ok) return { error: check.error };
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.clinicLogo.upsert({
+        where: { id: 1 },
+        update: { data: bytes, contentType: check.type, updatedById: staff.id },
+        create: { id: 1, data: bytes, contentType: check.type, updatedById: staff.id },
+      });
+      await writeAudit(tx, staff, "UPDATE", "clinic_settings", "1", { logo: "changed" });
+    });
+  } catch (err) {
+    console.error("Saving the logo failed:", err);
+    return { error: "saveFailed" };
+  }
+  revalidatePath("/", "layout");
+  return { saved: true };
+}
+
+export async function removeLogoAction(): Promise<void> {
+  const staff = await requireAdmin();
+  await prisma.$transaction(async (tx) => {
+    const { count } = await tx.clinicLogo.updateMany({
+      where: { id: 1, data: { not: null } },
+      data: { data: null, contentType: null, updatedById: staff.id },
+    });
+    if (count === 1) await writeAudit(tx, staff, "UPDATE", "clinic_settings", "1", { logo: "removed" });
+  });
+  revalidatePath("/", "layout");
+  redirect("/admin/clinic");
 }

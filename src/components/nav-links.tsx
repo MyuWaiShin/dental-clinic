@@ -1,7 +1,7 @@
 "use client";
 // The links in the top bar. The section you are in (e.g. Dentists, also on a
-// dentist's page or "New dentist") gets a soft grey background, so it's easy
-// to see where you are without adding colour.
+// dentist's page or "New dentist") is shown in the accent colour, so it's
+// easy to see where you are.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -19,7 +19,7 @@ export function NavLinks({ items, label }: { items: Item[]; label: string }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={label} className="flex flex-wrap items-center gap-1">
+    <nav aria-label={label} className="flex items-center gap-1 whitespace-nowrap">
       {items.map((item) => {
         const current = inSection(pathname, item.href);
         return (
@@ -30,7 +30,7 @@ export function NavLinks({ items, label }: { items: Item[]; label: string }) {
             className={cn(
               "rounded-md px-3 py-1.5 transition-colors",
               current
-                ? "bg-muted text-foreground"
+                ? "bg-primary/10 font-medium text-primary"
                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
             )}
           >

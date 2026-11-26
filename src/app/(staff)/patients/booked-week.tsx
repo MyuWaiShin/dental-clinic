@@ -1,6 +1,7 @@
 // "Booked this week" on the Patients page: everyone with an appointment still
 // to come this week (today to Sunday) or next week (Monday to Sunday),
 // grouped by day, with their phone number as a call link.
+import { Phone, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { appointmentsBetween } from "@/lib/appointments/queries";
@@ -56,7 +57,7 @@ export async function BookedWeek({ which }: { which: "this" | "next" }) {
       </div>
 
       {rows.length === 0 ? (
-        <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("none")}</p>
+        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{t("none")}</p>
       ) : (
         [...days.entries()].map(([key, list]) => {
           const date = new Date(key);
@@ -84,17 +85,17 @@ export async function BookedWeek({ which }: { which: "this" | "next" }) {
                       </Link>
                       {a.patient._count.medicalAlerts > 0 && (
                         <Badge className={ALERT_CLASSES.badge} title={t("hasAlerts")}>
-                          ⚠
+                          <TriangleAlert aria-label={t("hasAlerts")} className="size-3" />
                         </Badge>
                       )}
                     </span>
                     {/* Click to call (on a phone, or a computer with a calling app). */}
                     <a
                       href={phoneCallHref(a.patient.phone)}
-                      className="tabular-nums underline-offset-4 hover:underline"
+                      className="inline-flex items-center gap-1 tabular-nums underline-offset-4 hover:underline"
                       aria-label={t("call", { name: a.patient.fullName, phone: a.patient.phone })}
                     >
-                      📞 {a.patient.phone}
+                      <Phone aria-hidden className="size-3.5 text-muted-foreground" /> {a.patient.phone}
                     </a>
                     <span className="flex items-center gap-1.5 text-muted-foreground">
                       <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: a.bookingType.color }} />

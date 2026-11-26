@@ -43,7 +43,7 @@ export default async function EditInvoicePage({ params, searchParams }: PageProp
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <BackLink href={withFrom(`/invoices/${inv.id}`, from)} label={tBack("invoice")} />
         <div>
           <h1 className="text-2xl font-semibold">{t("editTitle", { number: invoiceLabel(inv.invoiceNumber) })}</h1>

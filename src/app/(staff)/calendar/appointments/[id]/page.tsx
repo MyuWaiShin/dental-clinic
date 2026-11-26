@@ -1,6 +1,8 @@
 // One appointment: who, with whom, what, when, and the patient's medical
 // alerts; the next status step(s) and undo; Edit / reschedule (while Booked);
 // Cancel with a reason; and the history of changes.
+import { Check, TriangleAlert, Undo2 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -121,7 +123,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         {from ? (
           <BackLink href="/" label={tBack("today")} />
         ) : (
@@ -143,9 +145,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
         </div>
 
         {query.saved === "1" && (
-          <div role="status" className="max-w-2xl rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-            ✓ {t("saved")}
-          </div>
+          <Notice className="max-w-2xl">{t("saved")}</Notice>
         )}
         {error && (
           <Alert variant="destructive" className="max-w-2xl">
@@ -157,7 +157,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
           <section aria-label={t("alerts")} className="flex max-w-2xl flex-col gap-1.5">
             {a.patient.medicalAlerts.map((m) => (
               <div key={m.id} className={`flex flex-wrap items-center gap-2 text-sm ${ALERT_CLASSES.item}`}>
-                <Badge className={ALERT_CLASSES.badge}>⚠ {tKind(m.kind)}</Badge>
+                <Badge className={ALERT_CLASSES.badge}><TriangleAlert aria-hidden className="size-3" /> {tKind(m.kind)}</Badge>
                 <span className="font-medium">{m.details}</span>
               </div>
             ))}
@@ -184,7 +184,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                 {undo && (
                   <form action={changeStatusAction.bind(null, a.id, a.status, undo.to, version, back)} className="ml-auto">
                     <Button type="submit" variant="ghost" size="sm">
-                      ↩ {t(`undo.${a.status}`)}
+                      <Undo2 aria-hidden /> {t(`undo.${a.status}`)}
                     </Button>
                   </form>
                 )}
@@ -208,7 +208,11 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                               !done && !current && "text-muted-foreground",
                             )}
                           >
-                            {done || (current && s === "COMPLETED") ? "✓" : current ? "●" : ""}
+                            {done || (current && s === "COMPLETED") ? (
+                              <Check className="size-3.5" />
+                            ) : current ? (
+                              <span className="size-2 rounded-full bg-foreground" />
+                            ) : null}
                           </span>
                           {i < PROGRESS.length - 1 && (
                             <span aria-hidden className={cn("h-px flex-1", done ? "bg-foreground" : "bg-border")} />
@@ -239,7 +243,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                     {undo && (
                       <form action={changeStatusAction.bind(null, a.id, a.status, undo.to, version, back)} className="ml-auto">
                         <Button type="submit" variant="ghost" size="sm" className="text-muted-foreground">
-                          ↩ {t("progress.undo")}
+                          <Undo2 aria-hidden /> {t("progress.undo")}
                         </Button>
                       </form>
                     )}

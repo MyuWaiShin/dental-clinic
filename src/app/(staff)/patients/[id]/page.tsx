@@ -3,6 +3,8 @@
 // details and medical alerts are added on the New patient form and changed
 // with Edit. After adding or editing, this page opens to check the result
 // (?saved=added or ?saved=edited); Done goes back to the patients list.
+import { TriangleAlert } from "lucide-react";
+import { Notice } from "@/components/notice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -72,7 +74,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
     return (
       <>
         <StaffHeader staff={staff} />
-        <main className="flex flex-col items-start gap-3 p-4">
+        <main className="mx-auto flex w-full max-w-7xl flex-col items-start gap-3 p-4 md:p-6">
           <h1 className="text-2xl font-semibold">{patient.fullName}</h1>
           <Alert>
             <AlertDescription>{t("deletedNotice")}</AlertDescription>
@@ -91,7 +93,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         {from ? <BackLink href="/" label={tBack("today")} /> : <BackLink href="/patients" label={t("backToList")} />}
         <div className="flex flex-wrap items-center gap-3">
           <div>
@@ -139,9 +141,7 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
 
         {/* Just added or edited: say so, and ask to check the details. */}
         {!deleted && (saved === "added" || saved === "edited") && (
-          <div role="status" className="rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-            ✓ {saved === "added" ? t("savedAdded") : t("savedEdited")}
-          </div>
+          <Notice>{saved === "added" ? t("savedAdded") : t("savedEdited")}</Notice>
         )}
 
         {deleted && (
@@ -154,8 +154,8 @@ export default async function PatientPage({ params, searchParams }: PageProps<"/
         {/* Medical alerts: shown first; each alert is marked in orange so
             nobody misses it, while the box itself stays plain. */}
         <section aria-labelledby="alerts-title" className="rounded-xl border p-4">
-          <h2 id="alerts-title" className="mb-2 text-lg font-semibold">
-            {alerts.length ? "⚠ " : ""}
+          <h2 id="alerts-title" className="mb-2 flex items-center gap-2 text-lg font-semibold">
+            {alerts.length > 0 && <TriangleAlert aria-hidden className="size-5 text-orange-600" />}
             {t("alertsTitle")}
           </h2>
           {alerts.length === 0 ? (

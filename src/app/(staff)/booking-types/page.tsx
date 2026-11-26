@@ -1,6 +1,7 @@
 // Booking types (Checkup, Scaling, Filling…) with their usual length and
 // price. Every staff member can see the list (handy when a patient phones to
 // ask a price); only the admin can add, change or delete.
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
@@ -33,19 +34,19 @@ export default async function BookingTypesPage() {
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
           {isAdmin && (
             <Link href="/booking-types/new" className={buttonVariants({ className: "ml-auto" })}>
-              {t("newType")}
+              <Plus aria-hidden /> {t("newType")}
             </Link>
           )}
         </div>
-        <p className="text-muted-foreground">{isAdmin ? t("introAdmin") : t("intro")}</p>
+        <p className="text-muted-foreground">{t("intro")}</p>
 
         {types.length === 0 ? (
-          <p className="rounded-lg border p-6 text-center text-muted-foreground">
+          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
             {isAdmin ? t("noneAdmin") : t("none")}
           </p>
         ) : (

@@ -7,6 +7,8 @@
 //   finished without an invoice flagged.
 // - The daily summary for closing up: money received today by method.
 // Refreshes itself every minute.
+import { Plus } from "lucide-react";
+import { Printer, ReceiptText, TriangleAlert, Wallet } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
@@ -69,7 +71,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
     <>
       <StaffHeader staff={staff} />
       <AutoRefresh seconds={60} />
-      <main className="flex flex-col gap-5 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-5 p-4 md:p-6">
         {/* Greeting, date, quick buttons */}
         <div className="flex flex-wrap items-center gap-3 print:hidden">
           <div>
@@ -80,10 +82,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           </div>
           <div className="ml-auto flex flex-wrap gap-2">
             <Link href="/calendar/new" className={buttonVariants()}>
-              {t("newAppointment")}
+              <Plus aria-hidden /> {t("newAppointment")}
             </Link>
             <Link href="/patients/new" className={buttonVariants({ variant: "outline" })}>
-              {t("newPatient")}
+              <Plus aria-hidden /> {t("newPatient")}
             </Link>
           </div>
         </div>
@@ -108,7 +110,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         <section className="flex flex-col gap-4 print:hidden">
           <h2 className="text-lg font-semibold">{t("appointmentsTitle")}</h2>
           {board.dentists.length === 0 ? (
-            <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("nobodyToday")}</p>
+            <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{t("nobodyToday")}</p>
           ) : (
             board.dentists.map((d) => {
               const list = board.appointments.filter((a) => a.dentistId === d.id);
@@ -150,7 +152,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
               {t("summary.title", { date: formatCalendarDate(now.date) })}
               <span className="ml-auto print:hidden">
                 <Link href="/summary" target="_blank" className={buttonVariants({ variant: "outline" })}>
-                  🖨 {t("summary.print")}
+                  <Printer aria-hidden /> {t("summary.print")}
                 </Link>
               </span>
             </CardTitle>
@@ -286,17 +288,19 @@ async function Row({ a, nowMinute, today }: { a: TodayAppointment; nowMinute: nu
       {(a.patient.medicalAlerts.length > 0 || a.owedBefore > 0 || (a.status === "COMPLETED" && !a.invoice)) && (
         <div className="flex flex-wrap gap-2 pl-0 sm:pl-27">
           {a.patient.medicalAlerts.map((m, i) => (
-            <span key={i} className={cn("rounded-md px-2 py-0.5 text-xs", ALERT_CLASSES.badge)}>
-              ⚠ {tKind(m.kind)}: {m.details}
+            <span key={i} className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs", ALERT_CLASSES.badge)}>
+              <TriangleAlert aria-hidden className="size-3" /> {tKind(m.kind)}: {m.details}
             </span>
           ))}
           {a.owedBefore > 0 && (
-            <Link href={`/patients/${a.patient.id}?from=today`} className="rounded-md bg-muted px-2 py-0.5 text-xs underline-offset-4 hover:underline">
-              💰 {t("owedBefore", { amount: formatKyat(a.owedBefore) })}
+            <Link href={`/patients/${a.patient.id}?from=today`} className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs underline-offset-4 hover:underline">
+              <Wallet aria-hidden className="size-3" /> {t("owedBefore", { amount: formatKyat(a.owedBefore) })}
             </Link>
           )}
           {a.status === "COMPLETED" && !a.invoice && (
-            <span className="rounded-md bg-muted px-2 py-0.5 text-xs">🧾 {t("noInvoice")}</span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs">
+              <ReceiptText aria-hidden className="size-3" /> {t("noInvoice")}
+            </span>
           )}
         </div>
       )}

@@ -16,9 +16,13 @@ The full plan and the progress checklist are in [PLAN.md](PLAN.md).
 | **Dentists** | Week view of working hours, weekly hours with start and end dates, leave and extra shifts, warnings when appointments are affected |
 | **Booking types** | Length, fixed price or price range, colour, which dentists can do it; price history |
 | **Invoices and payments** | One invoice per visit (items from booking types, X-ray, medication or typed in; discount by amount or %); payments by cash, KBZPay, WavePay, AYA Pay, CB Pay, card, bank transfer or other, in full or in part; reversals with a reason (payments are never changed or deleted); printable receipts; each patient's balance and an **Outstanding balances** list |
-| **Admin** | Clinic details for receipts (name, address, phone, opening hours, message); restore deleted patients, dentists and booking types |
+| **Admin** | Settings listed line by line: clinic details for receipts (name, address, phone, opening hours, message); **staff accounts** (add staff, change role, set a new password, deactivate / reactivate); restore deleted patients, dentists and booking types |
 
 Every screen is available in **English and Burmese** (switch at the top; each browser remembers its choice).
+
+Each clinic sets its own name, logo, details and staff under **Admin**; nothing clinic-specific is in the code.
+
+Before going online, the whole app is checked by hand with the test plan in [TESTING.md](TESTING.md).
 
 Still to come (see PLAN.md): going online with backups (Step 9).
 

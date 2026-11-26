@@ -2,6 +2,8 @@
 // "Record payment" on an invoice: the amount (starts as what's still owed;
 // lower it for a part payment), how it was paid, and an optional note.
 
+import { ReceiptText } from "lucide-react";
+import { Notice } from "@/components/notice";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -24,12 +26,12 @@ export function PaymentForm({ action, due }: Props) {
     <div className="flex flex-col gap-3">
       {/* Just recorded: say so, with its receipt right there. */}
       {state.saved && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-          <span>✓ {t("recorded", { receipt: receiptLabel(state.saved.receiptNumber) })}</span>
+        <Notice>
+          <span>{t("recorded", { receipt: receiptLabel(state.saved.receiptNumber) })}</span>
           <Link href={`/receipts/${state.saved.id}`} target="_blank" className={buttonVariants({ size: "sm", className: "ml-auto" })}>
-            🧾 {t("printReceipt")}
+            <ReceiptText aria-hidden /> {t("printReceipt")}
           </Link>
-        </div>
+        </Notice>
       )}
       {due > 0 && (
         // A new key after each payment starts the form fresh (with the new amount owed).

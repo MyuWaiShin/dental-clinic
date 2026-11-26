@@ -5,6 +5,8 @@
 //   (the same view as the Dentists page) with how many are booked; pick a
 //   week or month ahead, then click a day (?tab=book&day=DD-MM-YYYY) to open
 //   it, book in a free spot, or open an appointment.
+import { Plus } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
@@ -15,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { StaffHeader } from "@/components/staff-header";
 import { buttonVariants } from "@/components/ui/button";
 import { WeekPanel } from "../dentists/week-panel";
-import { DayView } from "./day-view";
+import { CalendarLegend, DayView } from "./day-view";
 
 // Every staff page checks the login on the server before showing anything,
 // so it waits for the server on purpose (no instant navigation).
@@ -34,11 +36,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
           <Link href="/calendar/new" className={buttonVariants({ className: "ml-auto" })}>
-            {t("newAppointment")}
+            <Plus aria-hidden /> {t("newAppointment")}
           </Link>
         </div>
 
@@ -85,7 +87,7 @@ async function BookDay({ raw, dentistId }: { raw: string; dentistId: string }) {
       <div className="flex flex-col items-start gap-3">
         <p className="text-sm text-destructive">{tErr(parsed.error)}</p>
         <Link href="/calendar?tab=book" className={buttonVariants({ variant: "outline" })}>
-          ← {t("backToWeek")}
+          <ArrowLeft aria-hidden /> {t("backToWeek")}
         </Link>
       </div>
     );
@@ -118,7 +120,7 @@ async function OneDay({ date, mode, dentistId }: { date: Date; mode: "today" | "
           href={`/calendar?tab=book&date=${toDateParam(date)}${keep}`}
           className="self-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
-          ← {t("backToWeek")}
+          <ArrowLeft aria-hidden /> {t("backToWeek")}
         </Link>
       )}
       <div className="flex flex-wrap items-center gap-3">
@@ -131,10 +133,10 @@ async function OneDay({ date, mode, dentistId }: { date: Date; mode: "today" | "
           {mode === "book" && (
             <>
               <Link href={dayHref(addDays(date, -1))} className={buttonVariants({ variant: "outline" })}>
-                ← {t("previousDay")}
+                <ChevronLeft aria-hidden /> {t("previousDay")}
               </Link>
               <Link href={dayHref(addDays(date, 1))} className={buttonVariants({ variant: "outline" })}>
-                {t("nextDay")} →
+                {t("nextDay")} <ChevronRight aria-hidden />
               </Link>
             </>
           )}
@@ -145,11 +147,11 @@ async function OneDay({ date, mode, dentistId }: { date: Date; mode: "today" | "
       </div>
 
       {shownColumns.length === 0 ? (
-        <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("nobodyWorking")}</p>
+        <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{t("nobodyWorking")}</p>
       ) : (
         <>
           <DayView date={date} columns={shownColumns} appointments={appointments} />
-          <p className="text-xs text-muted-foreground">{t("hint")}</p>
+          <CalendarLegend />
         </>
       )}
     </section>

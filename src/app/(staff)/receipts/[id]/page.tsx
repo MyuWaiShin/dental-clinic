@@ -2,12 +2,14 @@
 // "Paid so far" and "Remaining" are as of this receipt (payments up to and
 // including its number), so reprinting it later shows the same figures.
 // The menu and the buttons are hidden when printing.
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
 import { getReceipt } from "@/lib/invoices/queries";
 import { getClinicSettings } from "@/lib/clinic/settings";
+import { getLogoVersion } from "@/lib/clinic/logo-store";
 import { invoiceLabel } from "@/lib/invoices/totals";
 import { receiptLabel } from "@/lib/payments/payments";
 import { clinicDateAndMinute, formatCalendarDate, formatMoment } from "@/lib/dates";
@@ -24,7 +26,7 @@ export const instant = false;
 export default async function ReceiptPage({ params }: PageProps<"/receipts/[id]">) {
   const staff = await getStaff();
   const { id } = await params;
-  const [p, clinic] = await Promise.all([getReceipt(id), getClinicSettings()]);
+  const [p, clinic, logoVersion] = await Promise.all([getReceipt(id), getClinicSettings(), getLogoVersion()]);
   if (!p) notFound();
 
   const t = await getTranslations("receipt");
@@ -42,16 +44,20 @@ export default async function ReceiptPage({ params }: PageProps<"/receipts/[id]"
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4 print:p-0">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6 print:p-0">
         <div className="flex flex-wrap gap-2 print:hidden">
           <Link href={`/invoices/${inv.id}`} className={buttonVariants({ variant: "outline" })}>
-            ← {tBack("invoice")}
+            <ArrowLeft aria-hidden /> {tBack("invoice")}
           </Link>
           <PrintButton label={t("print")} />
         </div>
 
         <article className="mx-auto flex w-full max-w-xl flex-col gap-4 rounded-lg border p-6 text-sm print:max-w-none print:border-0 print:p-0">
           <header className="flex flex-col items-center gap-0.5 border-b pb-3 text-center">
+            {logoVersion && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/clinic-logo?v=${logoVersion}`} alt="" className="mb-1 max-h-14 max-w-40 object-contain" />
+            )}
             <p className="text-lg font-semibold">{clinic.name}</p>
             {clinic.address && <p className="whitespace-pre-line text-xs text-muted-foreground">{clinic.address}</p>}
             {clinic.phone && <p className="text-xs text-muted-foreground">{t("phone", { phone: clinic.phone })}</p>}

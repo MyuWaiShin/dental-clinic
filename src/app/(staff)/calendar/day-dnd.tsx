@@ -6,6 +6,7 @@
 // says why and nothing moves. Works with a mouse (not on touch screens: use
 // Edit / reschedule there).
 
+import { X } from "lucide-react";
 import Link from "next/link";
 import { createContext, useContext, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -39,6 +40,7 @@ const Ctx = createContext<{
 export function DayDnD({ date, children }: { date: string; children: React.ReactNode }) {
   const t = useTranslations("calendar.dnd");
   const tErr = useTranslations("booking.formErrors");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const [dragging, setDragging] = useState<Dragged | null>(null);
   const [hover, setHover] = useState<Target | null>(null);
@@ -75,8 +77,8 @@ export function DayDnD({ date, children }: { date: string; children: React.React
           <Alert variant="destructive">
             <AlertDescription className="flex flex-wrap items-center gap-2">
               {error}
-              <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setError(null)}>
-                ✕
+              <Button type="button" variant="ghost" size="sm" className="ml-auto" aria-label={tCommon("close")} onClick={() => setError(null)}>
+                <X aria-hidden />
               </Button>
             </AlertDescription>
           </Alert>

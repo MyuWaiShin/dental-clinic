@@ -14,7 +14,8 @@
     "errorTitle": "Something went wrong",
     "errorBody": "The change was not saved. Check the internet connection and try again.",
     "tryAgain": "Try again",
-    "working": "Working…"
+    "working": "Working…",
+    "close": "Close"
   },
   "roles": {
     "admin": "Admin",
@@ -29,7 +30,8 @@
     "dentists": "Dentists",
     "bookingTypes": "Booking types",
     "menu": "Main menu",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "account": "Account"
   },
   "signIn": {
     "title": "Sign in",
@@ -50,23 +52,36 @@
   "admin": {
     "title": "Admin settings",
     "deletedPatients": "Deleted patients",
-    "deletedPatientsIntro": "Patients deleted by staff. Restore one if it was deleted by mistake.",
+    "deletedPatientsIntro": "Restore a patient deleted by mistake.",
     "deletedNone": "No deleted patients.",
     "deletedOn": "Deleted",
     "deletedBy": "By",
     "backToAdmin": "Back to admin",
     "manageDentists": "Dentists and working hours",
     "deletedDentists": "Deleted dentists",
-    "deletedDentistsIntro": "Dentists deleted by the admin. Restore one if it was deleted by mistake.",
+    "deletedDentistsIntro": "Restore a dentist deleted by mistake.",
     "deletedDentistsNone": "No deleted dentists.",
     "dentistName": "Name",
     "restoreNameTaken": "This dentist can't be restored: another dentist now has the same name. Rename one of them first.",
     "manageBookingTypes": "Booking types and prices",
     "deletedBookingTypes": "Deleted booking types",
-    "deletedBookingTypesIntro": "Booking types deleted by the admin. Restore one if it was deleted by mistake.",
+    "deletedBookingTypesIntro": "Restore a booking type deleted by mistake.",
     "deletedBookingTypesNone": "No deleted booking types.",
     "restoreBookingTypeNameTaken": "This booking type can't be restored: another booking type now has the same name. Rename one of them first.",
-    "clinicDetails": "Clinic details"
+    "clinicDetails": "Clinic details",
+    "groupClinic": "Clinic",
+    "groupSetup": "Treatments and schedules",
+    "groupDeleted": "Deleted records",
+    "staffAccounts": "Staff accounts",
+    "desc": {
+      "clinicDetails": "Name, address, phone and opening hours printed on receipts",
+      "staff": "Who can sign in, as admin or receptionist",
+      "dentists": "Dentists, their weekly hours and leave",
+      "bookingTypes": "Treatments, how long they take and what they cost",
+      "deletedPatients": "See and restore patients deleted by staff",
+      "deletedDentists": "See and restore deleted dentists",
+      "deletedBookingTypes": "See and restore deleted booking types"
+    }
   },
   "noAccess": {
     "title": "No access",
@@ -147,9 +162,9 @@
     "newTitle": "New patient",
     "editTitle": "Edit patient {number}",
     "fullName": "Full name",
-    "fullNameHint": "As the patient writes it. Burmese or English.",
+    "fullNameHint": "Burmese or English.",
     "dateOfBirth": "Date of birth",
-    "dateOfBirthHint": "DD/MM/YYYY. Leave empty if not known.",
+    "dateOfBirthHint": "DD/MM/YYYY. Leave empty if unknown.",
     "gender": "Gender",
     "phone": "Phone",
     "phoneHint": "09… or +959…",
@@ -157,7 +172,7 @@
     "emergencyContactName": "Emergency contact name",
     "emergencyContactPhone": "Emergency contact phone",
     "notes": "Notes",
-    "notesHint": "Anything the front desk should know. Medical alerts go on the patient page.",
+    "notesHint": "For the front desk. Medical alerts go on the patient page.",
     "required": "required",
     "fixErrors": "Please correct the highlighted fields.",
     "duplicatesTitle": "This may be a patient who is already registered",
@@ -175,7 +190,7 @@
       "changedElsewhere": "Someone else changed this patient while you were editing. Reload the page to see their changes, then make yours again."
     },
     "duplicateDeleted": "deleted: ask the admin to restore this patient instead",
-    "notesHintNew": "Anything the front desk should know. Medical alerts go in their own section below."
+    "notesHintNew": "For the front desk. Medical alerts go below."
   },
   "patient": {
     "number": "Patient {number}",
@@ -209,16 +224,16 @@
     "updatedAt": "Last changed {date}",
     "delete": "Delete patient",
     "deleteTitle": "Delete {name}?",
-    "deleteBody": "{name} will be removed from all screens and searches. If this was a mistake, the admin can restore the patient from “Deleted patients”.",
+    "deleteBody": "{name} will be hidden everywhere. The admin can restore them from Deleted patients.",
     "deletedTitle": "This patient was deleted on {date}",
     "deletedBody": "They don't appear in searches or bookings. Restore them to use the record again.",
-    "deletedNotice": "This patient has been deleted. Ask the admin if they need to be restored.",
+    "deletedNotice": "This patient was deleted. Ask the admin to restore them.",
     "backToList": "All patients",
     "bookAppointment": "Book appointment",
     "done": "Done",
     "savedAdded": "Patient added. Check the details below, then press Done.",
     "savedEdited": "Changes saved. Check the details below, then press Done.",
-    "alertsEditHint": "To add or remove medical alerts, use Edit.",
+    "alertsEditHint": "Use Edit to add or remove alerts.",
     "visitsNone": "No appointments yet. Use “Book appointment” to make one.",
     "visits": {
       "upcoming": "Coming up",
@@ -296,7 +311,7 @@
     "showFor": "Dentist",
     "goTo": "Go to",
     "everyone": "Everyone",
-    "calendarHint": "Coloured blocks are working hours, with leave already taken out. Click a block to open that dentist.",
+    "calendarHint": "Blocks are working hours. Click one to open the dentist.",
     "noActiveDentists": "No active dentists yet.",
     "nobodyWorkingWeek": "No dentist is working this week.",
     "nobodyWorkingWeekOne": "{name} is not working this week.",
@@ -312,16 +327,16 @@
     "active": "Active",
     "inactive": "Inactive",
     "bookedCount": "{count, plural, =0 {nothing booked} one {# booked} other {# booked}}",
-    "bookingHint": "Coloured blocks are working hours, with how many are booked. Click a day (its heading or any block) to open it: book in a free spot, or open an appointment."
+    "bookingHint": "Blocks are working hours, with the number booked. Click a day to open it."
   },
   "dentistForm": {
     "newTitle": "New dentist",
     "editTitle": "Edit {name}",
     "name": "Name",
-    "nameHint": "As it should appear on the calendar, e.g. Dr. Aye Aye.",
+    "nameHint": "As shown on the calendar, e.g. Dr. Aye Aye.",
     "color": "Colour on the calendar",
     "active": "Active",
-    "activeHint": "Untick when the dentist no longer works here. Their past appointments stay; they won't be offered for new ones.",
+    "activeHint": "Untick if they no longer work here. Past appointments stay.",
     "required": "required",
     "fixErrors": "Please correct the highlighted fields.",
     "formErrors": {
@@ -334,16 +349,16 @@
     "inactiveConfirm": "Make the dentist inactive anyway"
   },
   "dentist": {
-    "deletedNotice": "This dentist has been deleted. Ask the admin if they need to be restored.",
+    "deletedNotice": "This dentist was deleted. Ask the admin to restore them.",
     "restore": "Restore dentist",
     "restoreTitle": "Restore {name}?",
     "restoreBody": "The dentist will appear in the list and on the calendar again.",
     "delete": "Delete dentist",
     "deleteTitle": "Delete {name}?",
-    "deleteBody": "{name} will be removed from all screens. If this was a mistake, restore them from Admin → Deleted dentists. If they have just left the clinic, choose Edit and untick “Active” instead.",
+    "deleteBody": "{name} will be hidden everywhere. To undo, restore them from Admin → Deleted dentists. If they've left the clinic, untick “Active” instead.",
     "deletedTitle": "This dentist was deleted on {date}",
     "deletedBody": "They don't appear in the list or on the calendar. Restore them to use the record again.",
-    "inactiveNotice": "This dentist is inactive: they are not shown as working and can't get new appointments.",
+    "inactiveNotice": "Inactive: not shown as working and can't be booked.",
     "nextDays": "Next {count} days",
     "onLeave": "On leave",
     "notWorking": "Not working",
@@ -402,7 +417,7 @@
     "lastDayHint": "Leave empty for a single day.",
     "wholeDay": "Whole day",
     "note": "Note",
-    "noteHint": "Optional, e.g. “sick” or “conference”.",
+    "noteHint": "e.g. “sick” or “conference”.",
     "addLeaveButton": "Add leave",
     "addExtraButton": "Add extra shift",
     "exceptionErrors": {
@@ -446,8 +461,7 @@
   "bookingTypes": {
     "title": "Booking types",
     "newType": "New booking type",
-    "intro": "The kinds of appointment the clinic offers, with their usual length and price.",
-    "introAdmin": "The kinds of appointment the clinic offers, with their usual length and price. The length and price are filled in when booking, and can be changed for one booking.",
+    "intro": "Treatments, their usual length and price.",
     "none": "No booking types yet. The admin adds them.",
     "noneAdmin": "No booking types yet. Add the first one with “New booking type”, e.g. Checkup, Scaling or Filling.",
     "name": "Name",
@@ -473,23 +487,23 @@
     "newTitle": "New booking type",
     "editTitle": "Edit {name}",
     "name": "Name",
-    "nameHint": "As it should appear when booking, e.g. Scaling or Root canal.",
+    "nameHint": "As shown when booking, e.g. Scaling.",
     "required": "required",
     "duration": "Usual length",
     "price": "Price",
-    "priceHint": "Whole Kyat. Use 0 for a free visit.",
+    "priceHint": "Whole Kyat. 0 = free.",
     "color": "Colour on the calendar",
     "whoCanDo": "Who can do it",
     "anyDentist": "Any dentist",
     "someDentists": "Only some dentists",
     "noDentists": "No dentists yet. Add dentists first.",
     "active": "Active",
-    "activeHint": "Untick to stop offering this for new bookings. Past bookings keep it.",
+    "activeHint": "Untick to stop offering it. Past bookings keep it.",
     "fixErrors": "Please correct the highlighted fields.",
-    "priceChangeNote": "Changing the price or length only affects new bookings. Bookings already made keep the price they were made with. For a price range, the actual price is entered when booking.",
+    "priceChangeNote": "Changes apply to new bookings only.",
     "delete": "Delete booking type",
     "deleteTitle": "Delete {name}?",
-    "deleteBody": "{name} will be removed from all screens and can't be chosen for new bookings. If this was a mistake, restore it from Admin → Deleted booking types. To stop offering it for a while, untick “Active” instead.",
+    "deleteBody": "{name} will be hidden everywhere and can't be booked. To undo, restore it from Admin → Deleted booking types. To pause it, untick “Active” instead.",
     "restore": "Restore",
     "restoreTitle": "Restore {name}?",
     "restoreBody": "The booking type will appear in the list and can be chosen for bookings again.",
@@ -527,7 +541,7 @@
     "priceFixed": "Price",
     "priceFrom": "From",
     "priceTo": "To",
-    "priceToHint": "Optional. Leave empty for “From …” with no upper limit."
+    "priceToHint": "Leave empty for no upper limit."
   },
   "back": {
     "patients": "All patients",
@@ -537,7 +551,8 @@
     "appointment": "Appointment",
     "invoice": "Invoice",
     "admin": "Admin",
-    "today": "Today"
+    "today": "Today",
+    "staff": "All staff"
   },
   "appointmentStatus": {
     "BOOKED": "Booked",
@@ -554,7 +569,6 @@
     "newAppointment": "New appointment",
     "count": "{count, plural, =0 {No appointments} one {# appointment} other {# appointments}}",
     "nobodyWorking": "No dentist is working on this day. Use “New appointment” to book anyway (you'll be warned).",
-    "hint": "White = working hours; grey = not working. Click an empty spot to book that dentist at that time; click an appointment to open it, or drag a booked one to another time or dentist to move it. ⚠ = the patient has medical alerts. A dashed border = outside the dentist's working hours.",
     "partLeave": "leave part of the day",
     "notWorking": "Not working",
     "bookSlot": "Book {dentist} at {time}",
@@ -571,6 +585,13 @@
       "outsideBody": "The dentist isn't working at that time. Move the appointment there anyway? (Only if the dentist has agreed.)",
       "keep": "Don't move",
       "moveAnyway": "Move anyway"
+    },
+    "legend": {
+      "working": "Working",
+      "notWorking": "Not working",
+      "alert": "Medical alert",
+      "outside": "Outside working hours",
+      "actions": "Click a free spot to book · drag an appointment to move it"
     }
   },
   "booking": {
@@ -601,7 +622,7 @@
     "outsideBody": "Only if the dentist has agreed. The appointment will be marked on the calendar.",
     "outsideRequired": "This dentist isn't working then. Tick “Book anyway” to continue, or choose another dentist or time.",
     "notes": "Notes",
-    "notesHint": "Optional, e.g. “bring X-rays”.",
+    "notesHint": "e.g. “bring X-rays”.",
     "book": "Book appointment",
     "booking": "Booking…",
     "formErrors": {
@@ -626,7 +647,7 @@
     "typeToNarrow": "Showing the first 50 (A–Z). Type to find others.",
     "choosePatient": "Choose a patient from the list, or register a new one.",
     "useThisPatient": "Use this patient",
-    "newPatientNote": "The patient is registered when you book. Address, emergency contact and notes can be added later with Edit on the patient's page.",
+    "newPatientNote": "Other details can be added later on the patient's page.",
     "saveChanges": "Save changes",
     "findSlot": "Find next available slot",
     "findSlotWith": "For which dentist",
@@ -669,7 +690,7 @@
     "cancel": "Cancel appointment",
     "cancelReason": "Why is it cancelled?",
     "cancelReasonPlaceholder": "e.g. Patient ill, will call back",
-    "cancelNote": "The appointment stays in the records, marked Cancelled. Its time becomes free for other bookings.",
+    "cancelNote": "It stays in the records as Cancelled, and the time becomes free.",
     "cancelConfirm": "Cancel appointment",
     "cancelKeep": "Keep appointment",
     "cancelErrors": {
@@ -698,11 +719,11 @@
     },
     "change": {
       "title": "Change or cancel",
-      "hint": "If the patient needs another time, didn't come, or can't come at all.",
+      "hint": "Another time, didn't come, or can't come.",
       "noShow": "Mark as no-show",
       "noShowTitle": "Mark {name} as a no-show?",
       "noShowBody": "The patient didn't come. The time becomes free for other bookings. This can be undone.",
-      "whyArrivedReschedule": "Reschedule: the patient has arrived. To reschedule, first use “↩ Undo last step” above.",
+      "whyArrivedReschedule": "Reschedule: the patient has arrived. To reschedule, first use “Undo last step” above.",
       "whyArrivedNoShow": "No-show: the patient has arrived, so this isn't a no-show.",
       "whyFutureNoShow": "No-show: can be marked on the day of the appointment."
     },
@@ -718,7 +739,7 @@
   "alertRows": {
     "title": "Medical alerts",
     "optional": "optional",
-    "hint": "Allergies, conditions or medications the dentist must know. Leave empty if there are none.",
+    "hint": "Allergies, conditions or medicines the dentist must know.",
     "type": "Type",
     "choose": "Type…",
     "details": "Details",
@@ -857,7 +878,7 @@
     "notePlaceholder": "e.g. transfer reference",
     "reverse": "Reverse",
     "reverseLabel": "Reverse payment {receipt}",
-    "reverseNote": "Reversing adds a matching minus entry. The payment stays in the records, crossed through.",
+    "reverseNote": "Adds a matching minus entry. The payment stays, crossed through.",
     "reverseReason": "Why is it reversed? e.g. recorded twice",
     "reverseConfirm": "Reverse payment",
     "reversedLine": "Reversed ({receipt}) {when} by {name}: {reason}",
@@ -887,7 +908,7 @@
     "tooLong": "This is too long."
   },
   "owesMoney": {
-    "intro": "Patients with an outstanding balance on their invoices, largest first.",
+    "intro": "Patients with unpaid invoices, largest first.",
     "none": "No outstanding balances. All invoices are paid.",
     "patient": "Patient",
     "phone": "Phone",
@@ -926,17 +947,17 @@
   },
   "clinic": {
     "title": "Clinic details",
-    "intro": "Shown at the top and bottom of every receipt. Changes apply straight away, also to receipts printed again later.",
+    "intro": "Printed on every receipt.",
     "saved": "Saved. Receipts now show these details.",
     "required": "required",
     "name": "Clinic name",
-    "nameHint": "As it should appear at the top of receipts.",
+    "nameHint": "Printed at the top of receipts.",
     "address": "Address",
-    "addressHint": "Optional. Press Enter for a new line.",
+    "addressHint": "Press Enter for a new line.",
     "phone": "Phone",
-    "phoneHint": "Optional. Any clinic number, e.g. 01 234 567 or 09 123 456 789; several separated by commas.",
+    "phoneHint": "Separate several numbers with commas.",
     "receiptFooter": "Receipt message",
-    "receiptFooterHint": "Optional. The last line of receipts, e.g. “Thank you”.",
+    "receiptFooterHint": "e.g. “Thank you”.",
     "historyTitle": "History",
     "historyEmpty": "No changes recorded yet.",
     "historyChanged": "Changed: {what}",
@@ -945,14 +966,30 @@
       "address": "address",
       "phone": "phone",
       "receiptFooter": "receipt message",
-      "openingHours": "opening hours"
+      "openingHours": "opening hours",
+      "logo": "logo"
     },
     "formErrors": {
       "saveFailed": "The details could not be saved. Check the internet connection and try again.",
       "changedElsewhere": "Someone else changed the clinic details while you were editing. Reload the page to see their changes, then make yours again."
     },
     "openingHours": "Opening hours",
-    "openingHoursHint": "Optional. Printed at the bottom of receipts, e.g. Mon–Sat 9:00–18:00, Sun closed."
+    "openingHoursHint": "e.g. Mon–Sat 9:00–18:00, Sun closed.",
+    "logoTitle": "Logo",
+    "logoHint": "PNG, JPEG or WebP, up to 500 KB. Shown in the top bar, on the sign-in page and on receipts.",
+    "logoNone": "No logo",
+    "logoChoose": "Choose a picture…",
+    "logoUpload": "Upload logo",
+    "logoSaved": "Logo saved.",
+    "logoRemove": "Remove logo",
+    "logoRemoveTitle": "Remove the logo?",
+    "logoRemoveBody": "The clinic name is shown on its own. You can upload a logo again at any time.",
+    "logoErrors": {
+      "logoMissing": "Choose a picture first.",
+      "logoTooBig": "This picture is larger than 500 KB. Choose a smaller one.",
+      "logoType": "Use a PNG, JPEG or WebP picture.",
+      "saveFailed": "Couldn't save the logo. Check the internet connection and try again."
+    }
   },
   "clinicErrors": {
     "required": "This is required.",
@@ -1003,7 +1040,6 @@
       "previousDay": "Previous day",
       "nextDay": "Next day",
       "today": "Today",
-      "printTip": "Tip: if printing doesn't work, open this page in Chrome or Edge (a preview window inside another app can't print).",
       "netDay": "Total received this day",
       "listTitle": "All payments",
       "time": "Time",
@@ -1016,5 +1052,88 @@
     "label": "Language",
     "en": "English",
     "my": "မြန်မာ"
+  },
+  "staffAdmin": {
+    "title": "Staff accounts",
+    "intro": "Who can sign in.",
+    "add": "Add staff member",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "added": "Added",
+    "roleNone": "No access",
+    "active": "Active",
+    "inactive": "Deactivated",
+    "you": "(you)",
+    "none": "No staff accounts yet.",
+    "newTitle": "New staff member",
+    "nameHint": "As shown in the app.",
+    "emailHint": "Used to sign in. Can't be changed later.",
+    "password": "Password",
+    "passwordHint": "At least {min} characters.",
+    "confirm": "Type the password again",
+    "roleHint": "Receptionist: everything except Admin. Admin: everything.",
+    "choose": "Choose…",
+    "required": "required",
+    "create": "Add staff member",
+    "creating": "Adding…",
+    "savedCreated": "Account added. They can sign in now with this email and the password you gave them.",
+    "saved": "Changes saved.",
+    "savedDeactivated": "Account deactivated. They have been signed out.",
+    "savedReactivated": "Account reactivated. They can sign in again.",
+    "detailsTitle": "Details",
+    "emailFixed": "The email can't be changed. To use another one, add a new account and deactivate this one.",
+    "roleChangeNote": "They'll be signed out so the new role applies.",
+    "selfNote": "Your own account: you can't change your role or deactivate yourself.",
+    "noRoleNotice": "This account has no access yet: choose a role and save.",
+    "passwordTitle": "Set a new password",
+    "passwordIntro": "They'll be signed out and use the new one next time.",
+    "newPassword": "New password",
+    "setPassword": "Set new password",
+    "passwordSaved": "New password set. They have been signed out.",
+    "accessTitle": "Access",
+    "activeNotice": "Can sign in.",
+    "inactiveNotice": "Deactivated: can't sign in. Their history stays.",
+    "deactivate": "Deactivate account",
+    "deactivateTitle": "Deactivate {name}?",
+    "deactivateBody": "{name} is signed out at once and can't sign in. Nothing is removed; you can reactivate them any time.",
+    "reactivate": "Reactivate account",
+    "reactivateTitle": "Reactivate {name}?",
+    "reactivateBody": "{name} can sign in again with their current password.",
+    "historyTitle": "History",
+    "historyEmpty": "No changes recorded yet.",
+    "history": {
+      "CREATE": "Account added",
+      "UPDATE": "Changed: {what}",
+      "ARCHIVE": "Deactivated",
+      "RESTORE": "Reactivated"
+    },
+    "field": {
+      "name": "name",
+      "role": "role",
+      "password": "password"
+    },
+    "errors": {
+      "required": "This field is required.",
+      "tooLong": "That's too long.",
+      "emailInvalid": "Enter a valid email address, e.g. name@example.com.",
+      "emailTaken": "This email already has an account.",
+      "passwordShort": "Use at least {min} characters.",
+      "passwordLong": "That's too long (at most 128 characters).",
+      "passwordMismatch": "The two passwords are different.",
+      "invalidChoice": "Choose one of the options."
+    },
+    "formErrors": {
+      "saveFailed": "Couldn't save. Check the internet connection and try again.",
+      "notFound": "This account no longer exists.",
+      "notYourself": "You can't change your own role or deactivate yourself.",
+      "emailTaken": "This email already has an account."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist, or what it showed is no longer there.",
+    "home": "Go to Today"
   }
 }

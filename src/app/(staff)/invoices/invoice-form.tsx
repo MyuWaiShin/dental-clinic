@@ -5,6 +5,7 @@
 // totals, updated while typing. For a range-priced treatment the price must
 // be typed in; a price outside the usual range needs ticking "I've checked".
 
+import { X } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -203,7 +204,7 @@ function Fields({
                   aria-label={t("removeLine")}
                   onClick={() => setRows(rows.filter((x) => x.key !== r.key))}
                 >
-                  ✕
+                  <X aria-hidden />
                 </Button>
               </div>
               {/* The usual price of a range-priced treatment, and confirming a price outside it. */}

@@ -19,7 +19,7 @@ export default async function NewBookingTypePage() {
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <BackLink href="/booking-types" label={tBack("bookingTypes")} />
         <h1 className="text-2xl font-semibold">{t("newTitle")}</h1>
         <BookingTypeForm action={createBookingTypeAction} dentists={dentists} />

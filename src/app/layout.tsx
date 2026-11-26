@@ -1,32 +1,35 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Myanmar } from "next/font/google";
+import localFont from "next/font/local";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { getClinicSettings } from "@/lib/clinic/settings";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-});
+// The fonts are part of the app (not downloaded from Google when it starts),
+// so pages look the same everywhere, also offline or on a slow connection.
+// Geist (GeistSans, GeistMono) is for English letters and numbers.
 
 // Burmese letters: Geist has none, so the browser uses this font for them.
-// It's only downloaded when a page actually shows Burmese text.
-const notoMyanmar = Noto_Sans_Myanmar({
+// The browser only downloads it when a page actually shows Burmese text.
+const notoMyanmar = localFont({
+  src: [
+    { path: "../../node_modules/@fontsource/noto-sans-myanmar/files/noto-sans-myanmar-myanmar-400-normal.woff2", weight: "400" },
+    { path: "../../node_modules/@fontsource/noto-sans-myanmar/files/noto-sans-myanmar-myanmar-500-normal.woff2", weight: "500" },
+    { path: "../../node_modules/@fontsource/noto-sans-myanmar/files/noto-sans-myanmar-myanmar-600-normal.woff2", weight: "600" },
+    { path: "../../node_modules/@fontsource/noto-sans-myanmar/files/noto-sans-myanmar-myanmar-700-normal.woff2", weight: "700" },
+  ],
   variable: "--font-myanmar",
-  subsets: ["myanmar"],
-  weight: ["400", "500", "600", "700"],
   preload: false,
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-// The browser tab title, taken from the translation file.
+// The browser tab shows the clinic's own name (set under Admin → Clinic details).
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("metadata");
-  return { title: t("title"), description: t("description") };
+  const clinic = await getClinicSettings().catch(() => null);
+  return { title: clinic?.name ?? t("title"), description: t("description") };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -35,7 +38,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${notoMyanmar.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${notoMyanmar.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {/* Makes the translations available to components in the browser */}

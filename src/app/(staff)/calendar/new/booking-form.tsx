@@ -5,6 +5,7 @@
 // don't do this treatment, can't be chosen. A dentist who isn't working then
 // can be chosen only after ticking "Book anyway".
 
+import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
@@ -263,7 +264,7 @@ function Fields({
                 <ul className="flex flex-col gap-1.5">
                   {patient.alerts.map((al, i) => (
                     <li key={i} className={`flex flex-wrap items-center gap-2 text-sm ${ALERT_CLASSES.item}`}>
-                      <Badge className={ALERT_CLASSES.badge}>⚠ {tKind(al.kind)}</Badge>
+                      <Badge className={ALERT_CLASSES.badge}><TriangleAlert aria-hidden className="size-3" /> {tKind(al.kind)}</Badge>
                       <span>{al.details}</span>
                     </li>
                   ))}

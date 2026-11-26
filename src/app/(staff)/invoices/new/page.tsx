@@ -40,7 +40,7 @@ export default async function NewInvoicePage({ searchParams }: PageProps<"/invoi
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         {from ? (
           <BackLink href="/" label={tBack("today")} />
         ) : (

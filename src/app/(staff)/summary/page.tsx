@@ -3,6 +3,7 @@
 // and the cash for the drawer, then every payment of the day. Opens in a new
 // tab from the Today screen, so printing works even from a preview window.
 // The menu and buttons don't print.
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
@@ -46,10 +47,10 @@ export default async function SummaryPage({ searchParams }: PageProps<"/summary"
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4 print:p-0">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6 print:p-0">
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <Link href={`/summary?date=${toDateParam(addDays(date, -1))}`} className={buttonVariants({ variant: "outline" })}>
-            ← {t("previousDay")}
+            <ChevronLeft aria-hidden /> {t("previousDay")}
           </Link>
           {!isToday && (
             <Link href="/summary" className={buttonVariants({ variant: "outline" })}>
@@ -58,14 +59,13 @@ export default async function SummaryPage({ searchParams }: PageProps<"/summary"
           )}
           {!isToday && (
             <Link href={`/summary?date=${toDateParam(addDays(date, 1))}`} className={buttonVariants({ variant: "outline" })}>
-              {t("nextDay")} →
+              {t("nextDay")} <ChevronRight aria-hidden />
             </Link>
           )}
           <span className="ml-auto">
             <PrintButton label={t("print")} />
           </span>
         </div>
-        <p className="text-xs text-muted-foreground print:hidden">{t("printTip")}</p>
 
         <article className="mx-auto flex w-full max-w-2xl flex-col gap-4 rounded-lg border p-6 text-sm print:max-w-none print:border-0 print:p-0">
           <header className="flex flex-col items-center gap-0.5 border-b pb-3 text-center">
@@ -118,35 +118,37 @@ export default async function SummaryPage({ searchParams }: PageProps<"/summary"
 
               {/* Every payment of the day */}
               <h2 className="pt-2 font-semibold">{t("listTitle")}</h2>
-              <table className="w-full text-xs tabular-nums">
-                <thead className="border-b text-left text-muted-foreground">
-                  <tr>
-                    <th className="pb-1 font-medium">{t("time")}</th>
-                    <th className="pb-1 font-medium">{t("receipt")}</th>
-                    <th className="pb-1 font-medium">{t("patient")}</th>
-                    <th className="pb-1 font-medium">{t("method")}</th>
-                    <th className="pb-1 text-right font-medium">{t("amount")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {payments.map((p) => (
-                    <tr key={p.id} className={cn(p.kind === "REVERSAL" && "text-muted-foreground")}>
-                      <td className="py-1">{formatMinutes(clinicDateAndMinute(p.receivedAt).minute)}</td>
-                      <td className="py-1">
-                        <Link href={`/receipts/${p.id}`} target="_blank" className="underline-offset-4 hover:underline print:no-underline">
-                          {receiptLabel(p.receiptNumber)}
-                        </Link>
-                      </td>
-                      <td className="py-1">
-                        {p.patient.fullName} ({patientLabel(p.patient.patientNumber)}) · {invoiceLabel(p.invoice.invoiceNumber)}
-                        {p.kind === "REVERSAL" && <span> · {t("reversalNote", { reason: p.reason ?? "" })}</span>}
-                      </td>
-                      <td className="py-1">{tMethod(p.method)}</td>
-                      <td className="py-1 text-right">{mmk(p.amount)}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs tabular-nums">
+                  <thead className="border-b text-left text-muted-foreground">
+                    <tr>
+                      <th className="pb-1 font-medium">{t("time")}</th>
+                      <th className="pb-1 font-medium">{t("receipt")}</th>
+                      <th className="pb-1 font-medium">{t("patient")}</th>
+                      <th className="pb-1 font-medium">{t("method")}</th>
+                      <th className="pb-1 text-right font-medium">{t("amount")}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y">
+                    {payments.map((p) => (
+                      <tr key={p.id} className={cn(p.kind === "REVERSAL" && "text-muted-foreground")}>
+                        <td className="py-1">{formatMinutes(clinicDateAndMinute(p.receivedAt).minute)}</td>
+                        <td className="py-1">
+                          <Link href={`/receipts/${p.id}`} target="_blank" className="underline-offset-4 hover:underline print:no-underline">
+                            {receiptLabel(p.receiptNumber)}
+                          </Link>
+                        </td>
+                        <td className="py-1">
+                          {p.patient.fullName} ({patientLabel(p.patient.patientNumber)}) · {invoiceLabel(p.invoice.invoiceNumber)}
+                          {p.kind === "REVERSAL" && <span> · {t("reversalNote", { reason: p.reason ?? "" })}</span>}
+                        </td>
+                        <td className="py-1">{tMethod(p.method)}</td>
+                        <td className="py-1 text-right">{mmk(p.amount)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </>
           )}
 

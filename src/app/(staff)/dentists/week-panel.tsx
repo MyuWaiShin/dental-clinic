@@ -4,6 +4,7 @@
 // - Dentists (/dentists): clicking a block opens that dentist.
 // - Calendar → Book appointment (/calendar?tab=book): each block also says
 //   how many are booked, and clicking a day opens it to book or view.
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getWeekRoster } from "@/lib/dentists/queries";
@@ -71,7 +72,7 @@ export async function WeekPanel({ params, basePath, baseQuery = {}, forBooking =
   const years = [...new Set([thisYear - 1, thisYear, thisYear + 1, thisYear + 2, shownYear])].sort();
 
   if (dentists.length === 0) {
-    return <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("noActiveDentists")}</p>;
+    return <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{t("noActiveDentists")}</p>;
   }
 
   return (
@@ -120,7 +121,7 @@ export async function WeekPanel({ params, basePath, baseQuery = {}, forBooking =
         {/* 2. One week back or forward */}
         <ControlRow label={t("week")}>
           <Link href={href(addDays(monday, -7), chosen?.id)} className={buttonVariants({ variant: "outline", className: "bg-background" })}>
-            ← {t("previousWeek")}
+            <ChevronLeft aria-hidden /> {t("previousWeek")}
           </Link>
           {isThisWeek ? (
             // Stays in place (greyed out) so the buttons never jump around.
@@ -133,7 +134,7 @@ export async function WeekPanel({ params, basePath, baseQuery = {}, forBooking =
             </Link>
           )}
           <Link href={href(addDays(monday, 7), chosen?.id)} className={buttonVariants({ variant: "outline", className: "bg-background" })}>
-            {t("nextWeek")} →
+            {t("nextWeek")} <ChevronRight aria-hidden />
           </Link>
         </ControlRow>
 

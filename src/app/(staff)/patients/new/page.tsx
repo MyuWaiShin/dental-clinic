@@ -17,7 +17,7 @@ export default async function NewPatientPage() {
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <BackLink href="/patients" label={tBack("patients")} />
         <h1 className="text-2xl font-semibold">{t("newTitle")}</h1>
         <PatientForm action={createPatientAction} cancelHref="/patients" withAlerts />

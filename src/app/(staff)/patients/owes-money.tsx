@@ -1,6 +1,7 @@
 // "Outstanding balances" on the Patients page: everyone with something
 // remaining on their invoices, largest first, with a call link and the
 // oldest unpaid date.
+import { Phone } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { listOwing } from "@/lib/invoices/queries";
@@ -24,7 +25,7 @@ export async function OwesMoney() {
   const total = rows.reduce((sum, r) => sum + r.remaining, 0);
 
   if (rows.length === 0) {
-    return <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("none")}</p>;
+    return <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{t("none")}</p>;
   }
   return (
     <section className="flex flex-col gap-3">
@@ -53,10 +54,10 @@ export async function OwesMoney() {
               <TableCell>
                 <a
                   href={phoneCallHref(r.patient.phone)}
-                  className="tabular-nums underline-offset-4 hover:underline"
+                  className="inline-flex items-center gap-1 tabular-nums underline-offset-4 hover:underline"
                   aria-label={t("call", { name: r.patient.fullName, phone: r.patient.phone })}
                 >
-                  📞 {r.patient.phone}
+                  <Phone aria-hidden className="size-3.5 text-muted-foreground" /> {r.patient.phone}
                 </a>
               </TableCell>
               <TableCell className="text-right font-medium tabular-nums">{tMoney("amount", { amount: formatKyat(r.remaining) })}</TableCell>

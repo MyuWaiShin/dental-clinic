@@ -1,6 +1,8 @@
 // Patient list with search, sorting and a "medical alerts only" filter.
 // Everything is in the web address (?q=…&sort=…&alerts=1), so it works with
 // Enter, the browser's back button, and links.
+import { Plus } from "lucide-react";
+import { TriangleAlert, X } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
@@ -46,7 +48,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <Link href="/patients/new" className={buttonVariants({ className: "ml-auto" })}>
-          {t("newPatient")}
+          <Plus aria-hidden /> {t("newPatient")}
         </Link>
       </div>
       <nav aria-label={t("title")} className="flex gap-1 border-b">
@@ -77,7 +79,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
     return (
       <>
         <StaffHeader staff={staff} />
-        <main className="flex flex-col gap-4 p-4">
+        <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
           {header}
           <OwesMoney />
         </main>
@@ -89,7 +91,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
     return (
       <>
         <StaffHeader staff={staff} />
-        <main className="flex flex-col gap-4 p-4">
+        <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
           {header}
           <BookedWeek which={params.week === "next" ? "next" : "this"} />
         </main>
@@ -106,7 +108,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         {header}
 
         <form role="search" className="flex flex-wrap items-center gap-3" action="/patients">
@@ -129,7 +131,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
           <ListOptions sort={sort} alertsOnly={alertsOnly} />
           {filtered && (
             <Link href="/patients" className={buttonVariants({ variant: "ghost" })}>
-              ✕ {t("showAll")}
+              <X aria-hidden /> {t("showAll")}
             </Link>
           )}
         </form>
@@ -139,7 +141,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
         </p>
 
         {patients.length === 0 ? (
-          <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("noResults")}</p>
+          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{t("noResults")}</p>
         ) : (
           <Table>
             <TableHeader>
@@ -173,7 +175,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
                   <TableCell>
                     {p.medicalAlerts.length > 0 && (
                       <Badge className={ALERT_CLASSES.badge}>
-                        ⚠ {t("alertCount", { count: p.medicalAlerts.length })}
+                        <TriangleAlert aria-hidden className="size-3" /> {t("alertCount", { count: p.medicalAlerts.length })}
                       </Badge>
                     )}
                   </TableCell>

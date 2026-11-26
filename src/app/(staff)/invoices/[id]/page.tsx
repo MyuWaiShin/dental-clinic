@@ -1,5 +1,7 @@
 // One invoice: patient and visit, the lines, discount and total, and the
 // history of changes. (Payments and receipts come in Step 6b / 6c.)
+import { ReceiptText, Undo2 } from "lucide-react";
+import { Notice } from "@/components/notice";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -60,7 +62,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         {from ? (
           <BackLink href="/" label={tBack("today")} />
         ) : (
@@ -93,9 +95,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
         </div>
 
         {(query.saved === "created" || query.saved === "edited") && (
-          <div role="status" className="max-w-3xl rounded-lg border bg-muted/40 px-4 py-3 text-sm">
-            ✓ {query.saved === "created" ? t("savedCreated") : t("savedEdited")}
-          </div>
+          <Notice className="max-w-3xl">{query.saved === "created" ? t("savedCreated") : t("savedEdited")}</Notice>
         )}
 
         <Card className="max-w-3xl">
@@ -103,26 +103,28 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
             <CardTitle>{t("items")}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
-                <tr>
-                  <th className="pb-2 font-medium">{t("description")}</th>
-                  <th className="pb-2 text-right font-medium">{t("quantity")}</th>
-                  <th className="pb-2 text-right font-medium">{t("unitPrice")}</th>
-                  <th className="pb-2 text-right font-medium">{t("amount")}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y tabular-nums">
-                {inv.items.map((i) => (
-                  <tr key={i.id}>
-                    <td className="py-2">{i.description}</td>
-                    <td className="py-2 text-right">{i.quantity}</td>
-                    <td className="py-2 text-right">{formatKyat(i.unitPrice)}</td>
-                    <td className="py-2 text-right">{amount(i.amount)}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-left text-xs text-muted-foreground">
+                  <tr>
+                    <th className="pb-2 font-medium">{t("description")}</th>
+                    <th className="pb-2 text-right font-medium">{t("quantity")}</th>
+                    <th className="pb-2 text-right font-medium">{t("unitPrice")}</th>
+                    <th className="pb-2 text-right font-medium">{t("amount")}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y tabular-nums">
+                  {inv.items.map((i) => (
+                    <tr key={i.id}>
+                      <td className="py-2">{i.description}</td>
+                      <td className="py-2 text-right">{i.quantity}</td>
+                      <td className="py-2 text-right">{formatKyat(i.unitPrice)}</td>
+                      <td className="py-2 text-right">{amount(i.amount)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <dl className="ml-auto grid w-full max-w-xs grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm tabular-nums">
               <dt className="text-muted-foreground">{t("subtotal")}</dt>
               <dd className="text-right">{amount(inv.subtotal)}</dd>
@@ -175,7 +177,7 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                         <span className="text-xs">{tPay("by", { name: p.createdByName })}</span>
                         {p.note && <span className="text-xs">· {p.note}</span>}
                         <Link href={`/receipts/${p.id}`} target="_blank" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                          🧾 {tPay("receipt")}
+                          <ReceiptText aria-hidden /> {tPay("receipt")}
                         </Link>
                         {!reversal && (
                           <span className="ml-auto">
@@ -187,8 +189,8 @@ export default async function InvoicePage({ params, searchParams }: PageProps<"/
                         )}
                       </div>
                       {reversal && (
-                        <p className="text-xs text-muted-foreground">
-                          ↩{" "}
+                        <p className="flex items-start gap-1 text-xs text-muted-foreground">
+                          <Undo2 aria-hidden className="mt-0.5 size-3 shrink-0" />
                           {tPay("reversedLine", {
                             receipt: receiptLabel(reversal.receiptNumber),
                             when: formatMoment(reversal.receivedAt),

@@ -1,9 +1,10 @@
 "use client";
 // Medical alerts while registering a patient: one row per alert (type +
-// details), "+ Add another medical alert" for more, ✕ to remove a row.
+// details), "+ Add another medical alert" for more, X to remove a row.
 // Rows left empty are ignored when saving. Used on the New patient page and
 // on the booking form's "New patient".
 
+import { X } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -84,7 +85,7 @@ export function MedicalAlertRows({
                   }
                 }}
               >
-                ✕
+                <X aria-hidden />
               </Button>
             </div>
             {(e.kind || e.details) && (

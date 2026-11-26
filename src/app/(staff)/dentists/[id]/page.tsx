@@ -53,7 +53,7 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
     return (
       <>
         <StaffHeader staff={staff} />
-        <main className="flex flex-col items-start gap-3 p-4">
+        <main className="mx-auto flex w-full max-w-7xl flex-col items-start gap-3 p-4 md:p-6">
           <h1 className="text-2xl font-semibold">{dentist.name}</h1>
           <Alert>
             <AlertDescription>{t("deletedNotice")}</AlertDescription>
@@ -100,7 +100,7 @@ export default async function DentistPage({ params }: PageProps<"/dentists/[id]"
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <BackLink href="/dentists" label={tBack("dentists")} />
         <div className="flex flex-wrap items-center gap-3">
           <span aria-hidden className="size-5 rounded-full" style={{ backgroundColor: dentist.color }} />

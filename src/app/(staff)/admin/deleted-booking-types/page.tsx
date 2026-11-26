@@ -1,5 +1,5 @@
 // Admin only: booking types that were deleted, with a Restore button for mistakes.
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/lib/auth/staff";
 import { listDeletedBookingTypes } from "@/lib/booking-types/queries";
@@ -7,7 +7,6 @@ import { formatMoment } from "@/lib/dates";
 import { StaffHeader } from "@/components/staff-header";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -33,13 +32,9 @@ export default async function DeletedBookingTypesPage({ searchParams }: PageProp
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">{t("deletedBookingTypes")}</h1>
-          <Link href="/admin" className={buttonVariants({ variant: "outline", className: "ml-auto" })}>
-            {t("backToAdmin")}
-          </Link>
-        </div>
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
+        <BackLink href="/admin" label={t("title")} />
+        <h1 className="text-2xl font-semibold">{t("deletedBookingTypes")}</h1>
         <p className="text-muted-foreground">{t("deletedBookingTypesIntro")}</p>
 
         {params.error === "nameTaken" && (
@@ -49,7 +44,7 @@ export default async function DeletedBookingTypesPage({ searchParams }: PageProp
         )}
 
         {types.length === 0 ? (
-          <p className="rounded-lg border p-6 text-center text-muted-foreground">{t("deletedBookingTypesNone")}</p>
+          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">{t("deletedBookingTypesNone")}</p>
         ) : (
           <Table>
             <TableHeader>

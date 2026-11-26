@@ -4,6 +4,7 @@
 // 15 minutes is a link to book that dentist at that time; appointments sit
 // on top as blocks (click one to open it, or drag a Booked one to move it:
 // see day-dnd.tsx).
+import { TriangleAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { DayAppointment } from "@/lib/appointments/queries";
 import { calendarHourRange, formatMinutes, isWorkingDuring, TIME_STEP, type Interval } from "@/lib/dentists/schedule";
@@ -143,7 +144,7 @@ export async function DayView({
                       <span className="tabular-nums text-muted-foreground">{formatInterval(a.start, a.end)}</span>
                       {a.patient._count.medicalAlerts > 0 && (
                         <span className={cn("rounded px-1 text-[0.65rem]", ALERT_CLASSES.badge)} title={t("hasAlerts")}>
-                          ⚠
+                          <TriangleAlert aria-label={t("hasAlerts")} className="my-0.5 size-3" />
                         </span>
                       )}
                       {a.status !== "BOOKED" && (
@@ -162,5 +163,34 @@ export async function DayView({
       </div>
     </div>
     </DayDnD>
+  );
+}
+
+/** The key under the calendar: what the colours and marks mean. */
+export async function CalendarLegend() {
+  const t = await getTranslations("calendar");
+  const swatch = "inline-block size-3.5 rounded-sm border";
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden className={cn(swatch, "bg-background")} />
+        {t("legend.working")}
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden className={swatch} style={{ backgroundColor: NOT_WORKING_BG }} />
+        {t("legend.notWorking")}
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden className={cn("rounded px-1 py-0.5", ALERT_CLASSES.badge)}>
+          <TriangleAlert className="size-3" />
+        </span>
+        {t("legend.alert")}
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden className={cn(swatch, "border-dashed border-foreground/40")} />
+        {t("legend.outside")}
+      </span>
+      <span>{t("legend.actions")}</span>
+    </div>
   );
 }

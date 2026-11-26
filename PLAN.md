@@ -119,7 +119,7 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
   - [x] Accounts: Myu (admin), Marcel (receptionist)
   - [x] Tested in a real browser (Edge): sign-in, wrong password, roles, admin page blocked for receptionist, no-role account, reload, sign-out
   - Notes:
-    - To add a staff member later: `neon neon-auth config email-password update --disable-sign-up false`, then `npm run create-staff` in your own terminal, then `neon neon-auth user set-role <user-id> --roles receptionist` (or `admin`), then switch sign-up off again with `--disable-sign-up true`. (A "Staff" admin screen can replace this later.)
+    - Staff are now added and managed in the app: **Admin → Staff accounts** (see below). The old way (`npm run create-staff` with sign-up switched on briefly) still works but isn't needed
     - A role change can take up to 5 minutes to reach someone who is already signed in (the login is cached in their cookie). Signing them out and in again applies it at once.
     - The cookie secret `NEON_AUTH_COOKIE_SECRET` is in `.env.local` only. When the app goes online (Step 9) it must be set there too.
 - [x] Step 2: patients
@@ -276,3 +276,27 @@ It is used by one receptionist to manage patients, bookings, dentist schedules a
   - [ ] A Burmese speaker checks the wording on screen, especially dental and medical words (alerts, treatments) and the receipt
   - [ ] Browser check of every screen in Burmese (long words fitting in buttons and tables, printing a receipt)
   - Notes: tested with 116 automatic tests; the sign-in page checked in English, Burmese and with an unknown cookie value (falls back to English). No database change
+- [x] Admin settings, before Step 9 (asked for by the user)
+  - [x] **Admin page tidied**: settings listed line by line in three groups (Clinic · Treatments and schedules · Deleted records), each row with an icon, a one-line description and ›, instead of a row of buttons
+  - [x] **Staff accounts** (`/admin/staff`, admin only): everyone who can sign in, with role (Admin / Receptionist / No access), Active or Deactivated, and date added
+    - **Add staff member**: name, sign-in email, first password (at least 10 characters, typed twice), role. Works with public sign-up switched off
+    - Each account: change the **name** or **role** (they are signed out so the new role applies at once), **set a new password** (signs them out), **deactivate** (signed out at once, can't sign in; asks first) or **reactivate**; **history** of every change (who and when; never the password itself)
+    - Accounts are never removed, only deactivated, so the history of who did what stays complete
+    - Safety: the admin can't change their own role or deactivate themselves (so the clinic can't be left without an admin); only "admin" and "receptionist" can be given as roles (Neon Auth itself would accept any word); every action checks the admin again on the server, and Neon Auth also refuses these calls for anyone who isn't an admin
+    - Accounts live in Neon Auth (its admin features, called as the signed-in admin: `src/lib/staff/accounts.ts`); the history is in our `audit_log` (entity `staff`). No database change
+  - Tested: 120 automatic tests (form checks in `src/lib/staff/validation.test.ts`); every Neon Auth admin call tried on test branch `e2e-staff` (adding with sign-up off, duplicate email refused, role change, new password, deactivate blocks sign-in and ends the current session, reactivate, a receptionist refused). The screens still need a browser check
+- [x] Ready for other clinics: wording and look (before Step 9, asked for by the user)
+  - Decision: the app may be sold to other clinics. Plan: **one separate copy per clinic** (its own database and web address), so one clinic's data can never reach another. Everything clinic-specific (name, logo, address, phone, opening hours, receipt message, staff) is set in Admin, not in the code
+  - [x] **Wording**: 53 on-screen hints and introductions shortened to one short line; 3 removed (the calendar's long explanation, now a small colour key; the printing tip; a duplicate intro). Error messages were left detailed
+  - [x] **Icons instead of typed symbols and emoji** (✓ ⚠ ↩ ✕ ← → 🧾 🖨 📞 💰), from the same icon set everywhere (lucide)
+  - [x] **One "Saved" box** for every page (`src/components/notice.tsx`)
+  - [x] **Accent colour**: a calm dark teal for main buttons, the current menu item and "Saved" boxes; orange stays for medical alerts only
+  - [x] **Top bar**: the clinic's logo and name on the left; the menu; an **account menu** on the right (name, role, language, sign out). On narrow screens the menu gets its own row and scrolls sideways
+  - [x] **Branding**: the clinic's name in the browser tab and on the sign-in page; a new app icon (a tooth, `src/app/icon.svg`)
+  - [x] **Logo** (Admin → Clinic details): upload a PNG, JPEG or WebP up to 500 KB (checked by its content, not its name; SVG refused as it can hold scripts), preview before uploading, remove; shown in the top bar, on the sign-in page and on receipts; changes in the history. Table `clinic_logo` (migration `20261123120000_clinic_logo`): one row, can't be deleted, type and size checked by the database. If the table is missing, the app shows no logo instead of failing
+  - [x] **Same layout on every page**: pages centred with a maximum width; the same back link everywhere (the Deleted pages too); a + icon on every add/new button; one style for empty lists; wide tables scroll sideways on small screens
+  - [x] A friendly **Page not found** page
+  - Tested: 122 automatic tests; the logo table's rules tried on test branch `e2e-staff` (SVG, too big, picture without type, second row and deleting all refused); the sign-in page, app icon and logo address checked
+  - [x] **Logo table added to the production database** (26/11/2026, with the user's approval). Windows Application Control blocks Prisma's migration tool (`schema-engine-windows.exe`, "spawn UNKNOWN"), so the migration's SQL was run in one transaction and recorded in `_prisma_migrations` with the same checksum Prisma uses
+  - [x] Fonts are part of the app (`geist`, `@fontsource/noto-sans-myanmar`), not downloaded from Google; the sign-in page builds fresh on each visit (`instant = false`)
+  - [ ] Browser check by the user, following [TESTING.md](TESTING.md)

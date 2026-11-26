@@ -25,7 +25,7 @@ export default async function EditDentistPage({ params }: PageProps<"/dentists/[
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <BackLink href="/dentists" label={tBack("dentists")} />
         <h1 className="text-2xl font-semibold">{t("editTitle", { name: dentist.name })}</h1>
         <DentistForm

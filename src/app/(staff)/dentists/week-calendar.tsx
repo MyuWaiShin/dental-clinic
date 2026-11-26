@@ -1,6 +1,7 @@
 // A week of working hours: one column per day (Monday first), hours running
 // down the left. Each dentist's hours are a block in their own colour; when
 // several dentists work the same day their blocks sit side by side.
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { WeekRosterDentist } from "@/lib/dentists/queries";
@@ -62,8 +63,8 @@ export async function WeekCalendar({
                 );
                 // On the Calendar, the day's heading opens that day.
                 return dayHref ? (
-                  <Link href={dayHref(day)} className={cn("text-sm underline-offset-4 hover:underline", isToday && "font-semibold")}>
-                    {label} →
+                  <Link href={dayHref(day)} className={cn("inline-flex items-center gap-0.5 text-sm underline-offset-4 hover:underline", isToday && "font-semibold")}>
+                    {label} <ChevronRight aria-hidden className="size-3.5" />
                   </Link>
                 ) : (
                   <span className={cn("text-sm", isToday && "font-semibold")}>{label}</span>

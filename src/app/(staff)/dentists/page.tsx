@@ -2,6 +2,7 @@
 // - Calendar (the default): a week of working hours, one colour per dentist,
 //   optionally for one dentist only (?dentist=<id>).
 // - All dentists (?view=list): the list with each dentist's weekly hours.
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { getStaff } from "@/lib/auth/staff";
@@ -35,12 +36,12 @@ export default async function DentistsPage({ searchParams }: PageProps<"/dentist
   return (
     <>
       <StaffHeader staff={staff} />
-      <main className="flex flex-col gap-4 p-4">
+      <main className="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold">{t("title")}</h1>
           {staff.role === "admin" && (
             <Link href="/dentists/new" className={buttonVariants({ className: "ml-auto" })}>
-              {t("newDentist")}
+              <Plus aria-hidden /> {t("newDentist")}
             </Link>
           )}
         </div>
@@ -86,7 +87,7 @@ async function ListTab({ isAdmin }: { isAdmin: boolean }) {
 
   if (dentists.length === 0) {
     return (
-      <p className="rounded-lg border p-6 text-center text-muted-foreground">
+      <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
         {isAdmin ? t("noneAdmin") : t("none")}
       </p>
     );
